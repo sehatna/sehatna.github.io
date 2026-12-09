@@ -99,7 +99,8 @@
     if (act === 'min') { setOpen(false); return; }
     if (act === 'back') { state.view = 'home'; state.item = null; render(); return; }
     if (act === 'home') { state.view = 'home'; state.item = null; state.q = ''; var inp = panel.querySelector('#aiwInput'); if (inp) inp.value = ''; render(); return; }
-    if (act === 'search') { state.q = panel.querySelector('#aiwInput').value; state.view = 'results'; render(); return; }
+    if (act === 'search') { state.q = panel.querySelector('#aiwInput').value; state.view = 'results'; state.aiAnswer = ''; state.aiError = ''; render(); return; }
+    if (act === 'ai') { askAI(); return; }
     var tab = b.getAttribute('data-tab');
     if (tab) { state.tab = tab; state.view = 'home'; render(); return; }
     var cat = b.getAttribute('data-cat');
@@ -155,6 +156,31 @@
       '<span class="aiw-item-c">' + esc(CATS[it.cat] || '') + '</span></button>';
   }
 
+  function aiBlock() {
+    if (!window.PhaiAI || !window.PhaiAI.enabled()) return '';
+    if (state.aiBusy) return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي</div><p class="aiw-ai-p">بفكر…</p></div>';
+    if (state.aiError === 'declined') return '<div class="aiw-ai"><p class="aiw-ai-p">تمام، مفيش إرسال. تقدر ترجع لبنك الأسئلة أو تجرب كلمة تانية.</p></div>';
+    if (state.aiError) return '<div class="aiw-ai"><p class="aiw-ai-p">مش لاقي إجابة دلوقتي. جرّب كلمة تانية، أو اسأل دكتور لو الموضوع مقلق.</p></div>';
+    if (state.aiAnswer) {
+      return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي <span class="aiw-ai-tag">Groq · مش بديل عن طبيب</span></div>' +
+        '<p class="aiw-ai-p">' + esc(state.aiAnswer).replace(/\n/g, '<br>') + '</p></div>';
+    }
+    return '<div class="aiw-ai"><button type="button" class="aiw-ai-btn" data-act="ai">' +
+      'مفيش إجابة في بنك الأسئلة — اسأل المساعد الذكي</button>' +
+      '<p class="aiw-ai-note">هيتبعت نص سؤالك بس لخدمة Groq، من غير أي بيانات من ملفك. أول مرة هيظهرلك طلب موافقة.</p></div>';
+  }
+
+  function askAI() {
+    if (!window.PhaiAI) return;
+    state.aiBusy = true; state.aiAnswer = ''; state.aiError = ''; render();
+    window.PhaiAI.ask(state.q).then(function (r) {
+      state.aiBusy = false;
+      if (r && r.answer) state.aiAnswer = r.answer;
+      else state.aiError = (r && r.error) || 'unavailable';
+      render();
+    });
+  }
+
   function render() {
     if (!bodyEl) return;
     if (!db) { bodyEl.innerHTML = '<div class="aiw-empty">بجيب قاعدة الأسئلة…</div>'; return; }
@@ -170,7 +196,7 @@
       if (!res.length) {
         bodyEl.innerHTML = head + '<div class="aiw-empty"><strong>مفيش إجابة عندي للسؤال ده.</strong>' +
           '<p>قاعدة الأسئلة بتتوسّع باستمرار، ومفيش عندي إجابة موثوقة للسؤال ده دلوقتي. جرّب كلمة تانية أو اختار قسم. ولو الموضوع صحي ومقلق، اسأل دكتور.</p>' +
-          '<button type="button" class="aiw-link" data-act="home">رجوع للأقسام</button></div>';
+          '<button type="button" class="aiw-link" data-act="home">رجوع للأقسام</button></div>' + aiBlock();
         return;
       }
       bodyEl.innerHTML = head + '<div class="aiw-list">' + res.slice(0, 40).map(itemRow).join('') + '</div>';

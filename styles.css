@@ -1147,3 +1147,11 @@ html[data-theme="dark"] .made-en{color:#8FB4D6}
 .seo-static a{color:var(--blue-500)}
 .seo-cta{margin:20px 0 10px}
 .seo-note{font-size:11.5px;color:var(--muted)}
+
+/* ---------- المساعد الذكي ---------- */
+.aiw-ai{margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:12px;background:rgba(90,200,250,.05)}
+.aiw-ai-h{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aiw-ai-tag{font-size:10.5px;font-weight:500;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:1px 6px}
+.aiw-ai-p{font-size:12.5px;line-height:1.9;color:var(--text-2);margin:0}
+.aiw-ai-btn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--blue-500);background:transparent;color:var(--blue-500);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.aiw-ai-note{font-size:10.5px;color:var(--muted);margin:8px 0 0;line-height:1.7}

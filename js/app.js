@@ -101,7 +101,7 @@
     viewEl.dataset.rendered = '1';
     const landingShown = route === 'dashboard' && !window.App.profile;
     document.getElementById('crumb').textContent = landingShown ? 'ابدأ' : (TITLES[route] || 'لوحة التحكم');
-    document.title = (landingShown ? 'صحتنا — خطة تمرين وأكل محسوبة على جسمك' : (TITLES[route] || 'لوحة التحكم') + ' — صحتنا');
+    document.title = (landingShown ? 'صحتنا — خطة أكل وتمرين محسوبة على جسمك ومتابعة يومية' : (TITLES[route] || 'لوحة التحكم') + ' — صحتنا');
     buildNav(route);
     window.Pages.afterRender(route);
     /* المحتوى الثابت للسيو بيظهر على شاشة البداية بس (ولمن الجافاسكريبت مقفول) */
