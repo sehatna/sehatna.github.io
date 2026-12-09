@@ -160,6 +160,7 @@
             '<circle cx="42" cy="42" r="34" class="vit-fill gold" style="--dash:70;stroke-dasharray:213.6;stroke-dashoffset:70"/></svg>' +
             '<span class="vit-ic">' + icon('moon') + '</span><b>٧:٣٠</b><small>نوم</small></div>' +
         '</div>' +
+        '<p class="lp-vitals-cap">ده شكل المؤشرات بعد ما تدخل أرقامك — الأرقام دي مثال، وأرقامك انت بتتحسب من طولك ووزنك وسنك.</p>' +
         '<div class="lp-strip" aria-hidden="true">' +
           '<span class="lp-strip-item">' + icon('dumbbell') + ' خطة تمرين</span>' +
           '<span class="lp-strip-item">' + icon('apple') + ' سعرات وماكروز</span>' +
