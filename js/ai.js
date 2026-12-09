@@ -50,8 +50,8 @@
 
   function configured() { return !!(cfg.AI_ENABLED === true && cfg.AI_FUNCTION_URL); }
   function signedIn() { return !!readSession(); }
-  /* المساعد الذكي بيبان بس للي مسجل دخول — بنك الأسئلة شغال للزوار عادي */
-  function enabled() { return configured() && signedIn(); }
+  /* المساعد الذكي متاح للزوار كمان، ولو فيه حساب بنبعت التوكن عشان الحد يبقى لكل مستخدم */
+  function enabled() { return configured(); }
   function consent() {
     try { return localStorage.getItem(CONSENT_KEY) === 'yes'; } catch (e) { return false; }
   }
@@ -91,19 +91,19 @@
 
   async function ask(question) {
     if (!configured()) return { error: 'off' };
-    var token = await authToken();
-    if (!token) return { error: 'auth' };
+    var token = await authToken();   // ممكن يكون null: زائر
     if (!consent()) {
       var ok = await askConsent();
       if (!ok) return { error: 'declined' };
     }
     try {
+      var headers = { 'Content-Type': 'application/json', apikey: SB.key };
+      if (token) headers.Authorization = 'Bearer ' + token;
       var r = await fetch(cfg.AI_FUNCTION_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: SB.key, Authorization: 'Bearer ' + token },
+        headers: headers,
         body: JSON.stringify({ message: String(question || '').slice(0, 500) })
       });
-      if (r.status === 401) return { error: 'auth' };
       var j = await r.json().catch(function () { return {}; });
       if (j && j.answer) return { answer: String(j.answer).slice(0, 900) };
       return { error: j && j.error ? j.error : 'unavailable' };

@@ -156,16 +156,15 @@
       '<span class="aiw-item-c">' + esc(CATS[it.cat] || '') + '</span></button>';
   }
 
+  var AI_LIMIT_MSG = 'وصلت لحد الأسئلة المسموح في الوقت ده. جرّب تاني بعد شوية، وبنك الأسئلة شغال عادي.';
+
   function aiBlock() {
-    if (!window.PhaiAI) return '';
-    if (window.PhaiAI.configured && window.PhaiAI.configured() && !window.PhaiAI.enabled()) {
-      return '<div class="aiw-ai"><p class="aiw-ai-note">المساعد الذكي متاح بعد ما تعمل حساب وتسجّل دخول. ' +
-        'بنك الأسئلة شغال عادي من غير حساب. <a href="#/settings">سجّل دخول من الإعدادات</a></p></div>';
-    }
-    if (!window.PhaiAI.enabled()) return '';
+    if (!window.PhaiAI || !window.PhaiAI.enabled()) return '';
     if (state.aiBusy) return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي</div><p class="aiw-ai-p">بفكر…</p></div>';
-    if (state.aiError === 'auth') return '<div class="aiw-ai"><p class="aiw-ai-p">محتاج تسجّل دخول تاني عشان تستخدم المساعد الذكي. <a href="#/settings">الإعدادات</a></p></div>';
     if (state.aiError === 'declined') return '<div class="aiw-ai"><p class="aiw-ai-p">تمام، مفيش إرسال. تقدر ترجع لبنك الأسئلة أو تجرب كلمة تانية.</p></div>';
+    if (state.aiError === 'guest_hour' || state.aiError === 'ip_hour' || state.aiError === 'ip_day' || state.aiError === 'user_day' || state.aiError === 'rate' || state.aiError === 'daily') {
+      return '<div class="aiw-ai"><p class="aiw-ai-p">' + AI_LIMIT_MSG + '</p></div>';
+    }
     if (state.aiError) return '<div class="aiw-ai"><p class="aiw-ai-p">مش لاقي إجابة دلوقتي. جرّب كلمة تانية، أو اسأل دكتور لو الموضوع مقلق.</p></div>';
     if (state.aiAnswer) {
       return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي <span class="aiw-ai-tag">Groq · مش بديل عن طبيب</span></div>' +
