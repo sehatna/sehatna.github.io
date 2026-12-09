@@ -13,8 +13,8 @@ window.PHAI_CONFIG = {
   /* رقم خط الدعم النفسي الرسمي: سيبها null لحد ما يتأكد من مصدر رسمي */
   MENTAL_HEALTH_HOTLINE: null,
 
-  /* المساعد الذكي (Groq): مقفول لحد ما الدالة تتفعّل والمفتاح يتحط في secrets */
-  AI_ENABLED: false,
+  /* المساعد الذكي (Groq): مفعّل — المفتاح في Supabase secrets، والدالة ai-ask على السيرفر */
+  AI_ENABLED: true,
   AI_FUNCTION_URL: 'https://ivhgwqfjwsttslbocapz.supabase.co/functions/v1/ai-ask',
 
   /* الإسعاف في مصر */
