@@ -130,6 +130,8 @@
     // A plan built from an incomplete profile is not worth caching: it would
     // keep showing empty targets after the profile is filled in.
     if (!built) return false;
+    var p = read('profile', null);
+    if (!p || !p.weightKg) return false; /* مفيش ملف صحي = مفيش خطة تتخزن (مهم بعد مسح البيانات) */
     if (kind === 'nutrition') return built.available !== false;
     return true;
   }
