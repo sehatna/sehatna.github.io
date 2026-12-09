@@ -6,4 +6,20 @@
   <url><loc>https://sehatna.github.io/privacy.html</loc><priority>0.4</priority></url>
   <url><loc>https://sehatna.github.io/terms.html</loc><priority>0.4</priority></url>
   <url><loc>https://sehatna.github.io/disclaimer.html</loc><priority>0.4</priority></url>
+  <url><loc>https://sehatna.github.io/articles/start-home.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/cardio-or-weights.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/protein-needs.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/weight-fluctuation.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/calorie-deficit.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/sleep.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/walking.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/fasting.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/food-label.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/gym-injuries.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/fiber.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/tracking-progress.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/sleep-recovery.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/articles/pre-post-meal.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/methodology.html</loc><priority>0.7</priority></url>
+  <url><loc>https://sehatna.github.io/articles/</loc><priority>0.6</priority></url>
 </urlset>

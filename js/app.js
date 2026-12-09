@@ -41,6 +41,7 @@
 
   var LEGAL_NAV = [
     { label: 'مين إحنا', href: '/about.html' },
+    { label: 'منهجية الحساب', href: '/methodology.html' },
     { label: 'تواصل معنا', href: '/contact.html' },
     { label: 'سياسة الخصوصية', href: '/privacy.html' },
     { label: 'شروط الاستخدام', href: '/terms.html' },
@@ -103,6 +104,9 @@
     document.title = (landingShown ? 'صحتنا — خطة تمرين وأكل محسوبة على جسمك' : (TITLES[route] || 'لوحة التحكم') + ' — صحتنا');
     buildNav(route);
     window.Pages.afterRender(route);
+    /* المحتوى الثابت للسيو بيظهر على شاشة البداية بس (ولمن الجافاسكريبت مقفول) */
+    var seo = document.getElementById('seoStatic');
+    if (seo) seo.hidden = !landingShown;
     window.scrollTo(0, 0);
     closeSidebar();
   }
