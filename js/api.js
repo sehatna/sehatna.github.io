@@ -1,0 +1,849 @@
+/* Local data layer.
+   The site is static: no server, no account, no network call of any kind.
+   Everything lives in this browser's localStorage, on this device only. */
+(function () {
+  'use strict';
+
+  var PREFIX = 'phai.v1.';
+
+  function read(key, dflt) {
+    try {
+      var raw = localStorage.getItem(PREFIX + key);
+      return raw ? JSON.parse(raw) : dflt;
+    } catch (e) { return dflt; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+  function lib() {
+    if (!window.LIB) throw new Error('الملف الأساسي مش محمّل. اعمل تحديث للصفحة.');
+    return window.LIB;
+  }
+  function sortByDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+
+  /* ---------- profile ---------- */
+  var TEXT_FIELDS = ['name', 'birthDate', 'sex', 'activityLevel', 'workNature', 'goal', 'sleepQuality', 'currentDiet', 'fitnessLevel', 'place'];
+  var NUM_FIELDS = ['heightCm', 'weightKg', 'waistCm', 'sleepHours'];
+  var LONG_FIELDS = ['chronicConditions', 'injuries', 'medications', 'allergies', 'notes'];
+  var LIST_FIELDS = ['equipment'];
+
+  function normalizeProfile(input) {
+    var out = {};
+    var src = input && typeof input === 'object' ? input : {};
+    TEXT_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = typeof v === 'string' ? v.trim().slice(0, 200) : '';
+    });
+    NUM_FIELDS.forEach(function (k) {
+      var v = Number(src[k]);
+      out[k] = isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : null;
+    });
+    LONG_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = typeof v === 'string' ? v.trim().slice(0, 2000) : '';
+    });
+    LIST_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }).map(function (x) { return x.trim().slice(0, 60); }).slice(0, 30) : [];
+    });
+    if (out.birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(out.birthDate)) out.birthDate = '';
+    if (out.place && out.place !== 'البيت' && out.place !== 'الجيم') out.place = '';
+    var av = src.avatar;
+    out.avatar = (typeof av === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(av) && av.length < 400000) ? av : '';
+    if (out.heightCm && (out.heightCm < 80 || out.heightCm > 250)) out.heightCm = null;
+    if (out.weightKg && (out.weightKg < 25 || out.weightKg > 350)) out.weightKg = null;
+    if (out.waistCm && (out.waistCm < 40 || out.waistCm > 200)) out.waistCm = null;
+    if (out.sleepHours && (out.sleepHours < 0 || out.sleepHours > 24)) out.sleepHours = null;
+    return out;
+  }
+
+  /* ---------- entries ---------- */
+  function clampInt(v, lo, hi) {
+    var n = Number(v);
+    if (!isFinite(n)) return null;
+    return Math.max(lo, Math.min(hi, Math.round(n)));
+  }
+  function clampNum(v, lo, hi) {
+    var n = Number(v);
+    if (!isFinite(n)) return null;
+    return Math.round(Math.max(lo, Math.min(hi, n)) * 10) / 10;
+  }
+  function upsertEntry(body) {
+    var date = String(body.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var e = {
+      date: date,
+      weight: clampNum(body.weight, 25, 350),
+      water: clampInt(body.water, 0, 30),
+      sleep: clampNum(body.sleep, 0, 24),
+      activity: clampInt(body.activity, 1, 5),
+      energy: clampInt(body.energy, 1, 5),
+      mood: clampInt(body.mood, 1, 5),
+      workouts: clampInt(body.workouts, 0, 10) || 0,
+      meals: clampInt(body.meals, 0, 10) || 0,
+      steps: clampInt(body.steps, 0, 100000),
+      symptoms: typeof body.symptoms === 'string' ? body.symptoms.trim().slice(0, 1000) : '',
+      notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
+    };
+    var all = read('entries', []).filter(function (x) { return x.date !== date; });
+    all.push(e);
+    all.sort(sortByDate);
+    write('entries', all);
+    if (session()) pushEntry(e).catch(function () {});
+    return e;
+  }
+  function listEntries(days) {
+    var n = Math.max(1, Math.min(400, Number(days) || 60));
+    return read('entries', []).slice().sort(sortByDate).slice(-n);
+  }
+
+  /* ---------- fitness tests ---------- */
+  function listTests() {
+    return read('tests', []).slice().sort(function (a, b) {
+      if (a.date === b.date) return (b.id || 0) - (a.id || 0);
+      return a.date < b.date ? 1 : -1;
+    }).slice(0, 50);
+  }
+  function addTest(body) {
+    var date = String(body.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var all = read('tests', []);
+    var maxId = all.reduce(function (m, t) { return Math.max(m, t.id || 0); }, 0);
+    all.push({
+      id: maxId + 1,
+      date: date,
+      plankSec: clampInt(body.plankSec, 0, 600),
+      pushups: clampInt(body.pushups, 0, 200),
+      squats: clampInt(body.squats, 0, 300),
+      balanceSec: clampInt(body.balanceSec, 0, 600),
+      sitReachCm: clampNum(body.sitReachCm, -30, 60),
+      note: typeof body.note === 'string' ? body.note.slice(0, 500) : ''
+    });
+    write('tests', all);
+    if (session()) pushTestRow(all[all.length - 1]).catch(function () {});
+    return listTests();
+  }
+
+  /* ---------- plans ---------- */
+  function usable(kind, built) {
+    // A plan built from an incomplete profile is not worth caching: it would
+    // keep showing empty targets after the profile is filled in.
+    if (!built) return false;
+    if (kind === 'nutrition') return built.available !== false;
+    return true;
+  }
+  function plan(kind) {
+    var cached = read(kind, null);
+    if (cached && usable(kind, cached)) return cached;
+    var profile = read('profile', null) || {};
+    var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
+    if (usable(kind, built)) write(kind, built);
+    return built;
+  }
+  function rebuild(kind) {
+    var profile = read('profile', null) || {};
+    var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
+    if (usable(kind, built)) write(kind, built);
+    return built;
+  }
+
+  /* ---------- derived ---------- */
+  function profileNow() { return read('profile', null) || {}; }
+  function scoresNow() {
+    return lib().computeScores(profileNow(), listEntries(400), listTests());
+  }
+  function context() {
+    var profile = profileNow();
+    var entries = listEntries(120);
+    var tests = listTests();
+    return {
+      profile: profile,
+      entries: entries,
+      tests: tests,
+      scores: lib().computeScores(profile, entries, tests),
+      workout: read('workout', null) || lib().buildProgram(profile),
+      nutrition: read('nutrition', null) || lib().buildNutrition(profile)
+    };
+  }
+
+  /* ---------- backup ---------- */
+  /* ---------- الحساب والمزامنة (Supabase) ---------- */
+  var SB = {
+    url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
+    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
+  };
+
+  function session() { return read('session', null); }
+  function setSession(s) { write('session', s); return s; }
+  function dropSession() { try { localStorage.removeItem(PREFIX + 'session'); } catch (e) {} }
+
+  function sessionFrom(json) {
+    if (!json || !json.access_token) return null;
+    return {
+      access_token: json.access_token,
+      refresh_token: json.refresh_token,
+      user_id: (json.user && json.user.id) || (json.id) || null,
+      email: (json.user && json.user.email) || json.email || '',
+      expires_at: Date.now() + (Number(json.expires_in || 3600) - 60) * 1000
+    };
+  }
+
+  async function sbAuth(path, body) {
+    var r = await fetch(SB.url + '/auth/v1/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var data = null;
+    try { data = await r.json(); } catch (e) { data = null; }
+    if (!r.ok) {
+      var msg = (data && (data.msg || data.message || data.error_description)) || 'مشكلة في الاتصال بالسيرفر.';
+      throw new Error(translateAuthError(msg, r.status));
+    }
+    return data;
+  }
+
+  function translateAuthError(msg, status) {
+    var m = String(msg || '');
+    if (/already registered|already exists/i.test(m)) return 'الإيميل ده معمول بيه حساب قبل كده. جرّب تسجيل الدخول.';
+    if (/Invalid login credentials/i.test(m)) return 'الإيميل أو كلمة السر غلط.';
+    if (/Password should be at least/i.test(m)) return 'كلمة السر قصيرة، لازم ٦ حروف على الأقل.';
+    if (/Unable to validate email|invalid format/i.test(m)) return 'اكتب إيميل صحيح.';
+    if (status === 429) return 'محاولات كتير في وقت قصير. استنى شوية وجرب تاني.';
+    return m || 'حصلت مشكلة، جرّب تاني.';
+  }
+
+  async function ensureToken() {
+    var s = session();
+    if (!s) return null;
+    if (s.expires_at && Date.now() < s.expires_at) return s;
+    if (!s.refresh_token) { dropSession(); return null; }
+    try {
+      var j = await sbAuth('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+      var next = sessionFrom(j);
+      if (next && !next.user_id) next.user_id = s.user_id;
+      if (next && !next.email) next.email = s.email;
+      setSession(next);
+      return next;
+    } catch (e) { dropSession(); return null; }
+  }
+
+  async function sb(path, opts) {
+    var s = await ensureToken();
+    if (!s) throw new Error('محتاج تسجل الدخول الأول.');
+    var o = opts || {};
+    var headers = Object.assign({
+      'apikey': SB.key,
+      'Authorization': 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    }, o.headers || {});
+    var r = await fetch(SB.url + '/rest/v1/' + path, {
+      method: o.method || 'GET', headers: headers,
+      body: o.body === undefined ? undefined : JSON.stringify(o.body)
+    });
+    if (!r.ok) {
+      var t = '';
+      try { t = await r.text(); } catch (e) {}
+      throw new Error('مزامنة: ' + (t ? t.slice(0, 160) : r.status));
+    }
+    if (o.raw) return r;
+    var txt = await r.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  function mergeFlag(on) { write('syncWanted', !!on); }
+
+  async function pushProfile(profile) {
+    if (!session()) return;
+    await sb('profiles?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { full_name: profile && profile.name ? profile.name : '', data: profile || {} }
+    });
+  }
+
+  async function pushEntry(entry) {
+    if (!session() || !entry || !entry.date) return;
+    await sb('daily_logs?on_conflict=user_id,log_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { log_date: entry.date, data: entry }
+    });
+  }
+
+  async function pushMealRow(m) {
+    if (!session() || !m) return;
+    await sb('meal_logs?on_conflict=user_id,client_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: {
+        client_id: m.id, log_date: m.date, slot: m.slot, food_id: m.foodId, name_ar: m.name,
+        grams: m.grams, kcal: m.kcal, protein_g: m.protein, carbs_g: m.carbs, fat_g: m.fat, fiber_g: m.fiber
+      }
+    });
+  }
+
+  async function deleteMealRow(id) {
+    if (!session()) return;
+    await sb('meal_logs?client_id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+  }
+
+  async function pushMeasurementRow(m) {
+    if (!session() || !m) return;
+    await sb('measurements?on_conflict=user_id,log_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: {
+        log_date: m.date, chest_cm: m.chest, arm_cm: m.arm, waist_cm: m.waist,
+        thigh_cm: m.thigh, shoulder_cm: m.shoulder, hip_cm: m.hip, note: m.note || null
+      }
+    });
+  }
+
+  async function pushTestRow(t) {
+    if (!session() || !t) return;
+    await sb('fitness_tests?on_conflict=user_id,test_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { test_date: t.date, data: t }
+    });
+  }
+
+  async function pushPhoto(p) {
+    var s = await ensureToken();
+    if (!s) return;
+    var bin = atob(String(p.data).split(',')[1] || '');
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var path = s.user_id + '/' + p.id + '.jpg';
+    var up = await fetch(SB.url + '/storage/v1/object/progress-photos/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+      body: bytes
+    });
+    if (!up.ok) throw new Error('رفع الصورة للسيرفر فشل.');
+    await sb('progress_photos?on_conflict=user_id,storage_path', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { log_date: p.date, storage_path: path, note: p.note || null }
+    });
+  }
+
+  /* رابط موقّع مؤقت لصورة على السيرفر (الـ bucket خاص، مفيش رابط دائم) */
+  async function signedPhotoUrl(path) {
+    var s = await ensureToken();
+    if (!s) return '';
+    var r = await fetch(SB.url + '/storage/v1/object/sign/progress-photos/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 604800 })
+    });
+    if (!r.ok) return '';
+    var j = null;
+    try { j = await r.json(); } catch (e) { return ''; }
+    var rel = (j && (j.signedURL || j.signedUrl)) || '';
+    if (!rel) return '';
+    return rel.charAt(0) === '/' ? SB.url + '/storage/v1' + rel : rel;
+  }
+
+  /* full sync: push everything on this device, then pull what this device is missing */
+  async function syncNow() {
+    var s = await ensureToken();
+    if (!s) throw new Error('محتاج تسجل الدخول الأول.');
+    var result = { pushed: 0, pulled: 0, at: new Date().toISOString() };
+
+    var prof = read('profile', null);
+    if (prof) { await pushProfile(prof); result.pushed++; }
+
+    var entries = read('entries', []);
+    for (var i = 0; i < entries.length; i++) { await pushEntry(entries[i]); result.pushed++; }
+
+    var meals = read('meals', []);
+    for (var j = 0; j < meals.length; j++) { await pushMealRow(meals[j]); result.pushed++; }
+
+    var meas = read('measurements', []);
+    for (var k = 0; k < meas.length; k++) { await pushMeasurementRow(meas[k]); result.pushed++; }
+
+    var tests = read('tests', []);
+    for (var t = 0; t < tests.length; t++) { await pushTestRow(tests[t]); result.pushed++; }
+
+    var photos = read('photos', []);
+    for (var p = 0; p < photos.length; p++) { try { await pushPhoto(photos[p]); result.pushed++; } catch (e) {} }
+
+    // pull: rows the server has and this device does not
+    var remoteProfile = await sb('profiles?select=full_name,data&limit=1');
+    if (Array.isArray(remoteProfile) && remoteProfile[0] && remoteProfile[0].data && Object.keys(remoteProfile[0].data).length) {
+      var rp = normalizeProfile(remoteProfile[0].data);
+      if (!prof) {
+        write('profile', rp);
+        result.pulled++;
+      } else if (!prof.avatar && rp.avatar) {
+        /* الصورة موجودة على السيرفر وجهاز جديد: بننزّلها لوحدها من غير ما نلمس باقي بياناته */
+        prof.avatar = rp.avatar;
+        write('profile', prof);
+        result.pulled++;
+      }
+    }
+    var remoteEntries = await sb('daily_logs?select=log_date,data');
+    if (Array.isArray(remoteEntries)) {
+      var local = read('entries', []);
+      var have = {};
+      local.forEach(function (e) { have[e.date] = true; });
+      var added = 0;
+      remoteEntries.forEach(function (row) {
+        if (!have[row.log_date] && row.data) { local.push(row.data); added++; }
+      });
+      if (added) { local.sort(sortByDate); write('entries', local); result.pulled += added; }
+    }
+    var remoteMeals = await sb('meal_logs?select=*');
+    if (Array.isArray(remoteMeals)) {
+      var lmeal = read('meals', []);
+      var ids = {};
+      lmeal.forEach(function (m) { ids[m.id] = true; });
+      var madded = 0;
+      remoteMeals.forEach(function (r) {
+        if (!ids[r.client_id]) {
+          lmeal.push({
+            id: r.client_id, date: r.log_date, slot: r.slot, foodId: r.food_id, name: r.name_ar,
+            grams: Number(r.grams), kcal: Number(r.kcal), protein: Number(r.protein_g),
+            carbs: Number(r.carbs_g), fat: Number(r.fat_g), fiber: Number(r.fiber_g), at: r.created_at
+          });
+          madded++;
+        }
+      });
+      if (madded) { write('meals', lmeal); result.pulled += madded; }
+    }
+    var remoteMeas = await sb('measurements?select=*');
+    if (Array.isArray(remoteMeas)) {
+      var lmeas = read('measurements', []);
+      var mdates = {};
+      lmeas.forEach(function (m) { mdates[m.date] = true; });
+      var xadded = 0;
+      remoteMeas.forEach(function (r) {
+        if (!mdates[r.log_date]) {
+          lmeas.push({ date: r.log_date, chest: r.chest_cm, arm: r.arm_cm, waist: r.waist_cm, thigh: r.thigh_cm, shoulder: r.shoulder_cm, hip: r.hip_cm, note: r.note || '' });
+          xadded++;
+        }
+      });
+      if (xadded) { lmeas.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); write('measurements', lmeas); result.pulled += xadded; }
+    }
+    /* الصور: بتتنزّل كروابط موقّعة عشان تظهر على أي جهاز بعد الرفع */
+    var remotePhotos = await sb('progress_photos?select=log_date,storage_path,note&order=log_date.desc');
+    if (Array.isArray(remotePhotos) && remotePhotos.length) {
+      var lph = read('photos', []);
+      var byId = {};
+      lph.forEach(function (p) { byId[p.id] = p; });
+      var pad = 0;
+      for (var pi = 0; pi < remotePhotos.length; pi++) {
+        var row = remotePhotos[pi];
+        var pid = String(row.storage_path || '').split('/').pop().replace(/\.jpg$/, '');
+        if (!pid || byId[pid]) continue;
+        var link = await signedPhotoUrl(row.storage_path);
+        if (!link) continue;
+        lph.push({ id: pid, date: row.log_date, data: '', url: link, note: row.note || '' });
+        byId[pid] = true;
+        pad++;
+      }
+      if (pad) { write('photos', lph); result.pulled += pad; }
+    }
+    write('lastSync', result);
+    return result;
+  }
+
+  function syncState() {
+    var s = session();
+    var last = read('lastSync', null);
+    return { signedIn: !!s, email: s ? s.email : '', userId: s ? s.user_id : '', last: last };
+  }
+
+  /* ---------- meal log ---------- */
+  var MEAL_SLOTS = ['فطار', 'غدا', 'عشا', 'سناك'];
+
+  function mealKey() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function listMeals() {
+    var all = read('meals', []);
+    return Array.isArray(all) ? all : [];
+  }
+
+  function addMeal(body) {
+    var b = body || {};
+    var date = String(b.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var slot = MEAL_SLOTS.indexOf(b.slot) > -1 ? b.slot : 'غدا';
+    var grams = Number(b.grams);
+    if (!isFinite(grams) || grams < 1 || grams > 3000) return null;
+    var nut = lib().forGrams(String(b.foodId || ''), grams);
+    if (!nut) return null;
+    var entry = {
+      id: mealKey(), date: date, slot: slot, foodId: nut.id, name: nut.name,
+      grams: nut.grams, kcal: nut.kcal, protein: nut.protein, carbs: nut.carbs,
+      fat: nut.fat, fiber: nut.fiber, at: new Date().toISOString()
+    };
+    var all = listMeals();
+    all.push(entry);
+    // keep the log bounded: newest 4000 meals is years of use
+    if (all.length > 4000) all = all.slice(all.length - 4000);
+    write('meals', all);
+    if (session()) pushMealRow(entry).catch(function () {});
+    return entry;
+  }
+
+  function deleteMeal(id) {
+    var all = listMeals();
+    var next = all.filter(function (m) { return m.id !== id; });
+    write('meals', next);
+    if (session()) deleteMealRow(id).catch(function () {});
+    return { ok: true, removed: all.length - next.length };
+  }
+
+  function mealsBetween(from, to) {
+    return listMeals().filter(function (m) { return (!from || m.date >= from) && (!to || m.date <= to); });
+  }
+
+  function mealTotals(meals) {
+    return meals.reduce(function (a, m) {
+      a.kcal += Number(m.kcal) || 0;
+      a.protein += Number(m.protein) || 0;
+      a.carbs += Number(m.carbs) || 0;
+      a.fat += Number(m.fat) || 0;
+      a.fiber += Number(m.fiber) || 0;
+      return a;
+    }, { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+  }
+
+
+  /* ---------- body tracking: weight, measurements, photos ---------- */
+  function entryFor(date) {
+    var all = read('entries', []);
+    for (var i = 0; i < all.length; i++) if (all[i].date === date) return all[i];
+    return null;
+  }
+
+  // weight is stored on the daily entry; merge so the rest of that day is kept
+  function saveWeight(date, weight) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return null;
+    var w = clampNum(weight, 25, 350);
+    if (w == null) return null;
+    var cur = entryFor(date) || { date: date };
+    var merged = Object.assign({}, cur, { weight: w });
+    return upsertEntry(merged);
+  }
+
+  var MEAS_FIELDS = ['chest', 'arm', 'waist', 'thigh', 'shoulder', 'hip'];
+
+  function normalizeMeas(input) {
+    var src = input || {};
+    var out = { date: String(src.date || '') };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(out.date)) return null;
+    var any = false;
+    MEAS_FIELDS.forEach(function (k) {
+      var v = clampNum(src[k], 20, 250);
+      out[k] = v;
+      if (v != null) any = true;
+    });
+    out.note = typeof src.note === 'string' ? src.note.trim().slice(0, 300) : '';
+    return any ? out : null;
+  }
+
+  function listMeasurements() {
+    var all = read('measurements', []);
+    return Array.isArray(all) ? all.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }) : [];
+  }
+
+  function saveMeasurement(input) {
+    var m = normalizeMeas(input);
+    if (!m) return null;
+    var all = listMeasurements().filter(function (x) { return x.date !== m.date; });
+    all.push(m);
+    all.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    write('measurements', all);
+    if (session()) pushMeasurementRow(m).catch(function () {});
+    return m;
+  }
+
+  function deleteMeasurement(date) {
+    var all = listMeasurements();
+    var next = all.filter(function (x) { return x.date !== date; });
+    write('measurements', next);
+    return { ok: true, removed: all.length - next.length };
+  }
+
+  function listPhotos() {
+    var all = read('photos', []);
+    return Array.isArray(all) ? all.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }) : [];
+  }
+
+  function addPhoto(input) {
+    var b = input || {};
+    var date = String(b.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'التاريخ مش صح.' };
+    var data = String(b.data || '');
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(data)) return { error: 'الصورة مش مقروءة. جرّب صورة تانية بصيغة JPG أو PNG.' };
+    if (data.length > 400000) return { error: 'الصورة لسه كبيرة بعد الضغط. جرّب صورة تانية أو صوّر بدقة أقل.' };
+    var all = listPhotos();
+    if (all.length >= 16) return { error: 'الحد الأقصى ١٦ صورة على الجهاز. امسح صورة قديمة الأول.' };
+    var rec = { id: 'p' + Date.now().toString(36), date: date, data: data, note: String(b.note || '').slice(0, 200) };
+    all.push(rec);
+    if (!write('photos', all)) {
+      all.pop();
+      return { error: 'مساحة المتصفح امتلت. امسح صورة قديمة وجرب تاني.' };
+    }
+    if (session()) pushPhoto(rec).catch(function () {});
+    return { photo: rec };
+  }
+
+  function deletePhoto(id) {
+    var all = listPhotos();
+    var next = all.filter(function (p) { return p.id !== id; });
+    write('photos', next);
+    return { ok: true, removed: all.length - next.length };
+  }
+
+  function exportPayload() {
+    return {
+      app: 'personal-health-ai',
+      exportedAt: new Date().toISOString(),
+      storage: 'local-browser',
+      profile: read('profile', null),
+      dailyEntries: read('entries', []),
+      fitnessTests: read('tests', []),
+      workoutPlan: read('workout', null),
+      nutritionPlan: read('nutrition', null),
+      messages: read('messages', []),
+      meals: read('meals', []),
+      measurements: read('measurements', []),
+      photos: read('photos', [])
+    };
+  }
+  function storageBytes() {
+    var n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) n += (k.length + (localStorage.getItem(k) || '').length) * 2;
+      }
+    } catch (e) { return 0; }
+    return n;
+  }
+  function clearAll() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
+      }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) { /* ignore */ }
+    return { ok: true, removed: keys.length };
+  }
+  function importPayload(obj) {
+    if (!obj || obj.app !== 'personal-health-ai') throw new Error('الملف ده مش نسخة احتياطية من الموقع.');
+    if (obj.profile) write('profile', normalizeProfile(obj.profile));
+    if (Array.isArray(obj.dailyEntries)) {
+      var list = obj.dailyEntries.map(function (e) { return upsertEntry(e); }).filter(Boolean);
+      write('entries', list.slice().sort(sortByDate));
+    }
+    if (Array.isArray(obj.fitnessTests)) {
+      write('tests', obj.fitnessTests.map(function (t, i) { return Object.assign({}, t, { id: t.id || i + 1 }); }));
+    }
+    if (obj.workoutPlan) write('workout', obj.workoutPlan);
+    if (obj.nutritionPlan) write('nutrition', obj.nutritionPlan);
+    if (Array.isArray(obj.messages)) write('messages', obj.messages);
+    if (Array.isArray(obj.measurements)) write('measurements', obj.measurements.filter(function (m) { return m && /^\d{4}-\d{2}-\d{2}$/.test(m.date); }));
+    if (Array.isArray(obj.photos)) write('photos', obj.photos.filter(function (p) { return p && p.id && p.date && /^data:image\//.test(String(p.data || '')); }).slice(0, 40));
+    if (Array.isArray(obj.meals)) {
+      var meals = obj.meals.filter(function (m) { return m && m.id && m.date && m.foodId; }).map(function (m) {
+        var nut = null;
+        try { nut = lib().forGrams(m.foodId, Number(m.grams)); } catch (e) { nut = null; }
+        return nut ? Object.assign({}, m, { name: nut.name, grams: nut.grams, kcal: nut.kcal, protein: nut.protein, carbs: nut.carbs, fat: nut.fat, fiber: nut.fiber }) : m;
+      });
+      write('meals', meals.slice(-4000));
+    }
+    return {
+      ok: true,
+      counts: {
+        entries: (obj.dailyEntries || []).length,
+        tests: (obj.fitnessTests || []).length,
+        profile: !!obj.profile
+      }
+    };
+  }
+
+  /* ---------- public API (same shapes the pages already use) ---------- */
+  window.API = {
+    me: function () {
+      var s = session();
+      return Promise.resolve({ authenticated: true, signupOpen: false, local: !s, user: s ? { email: s.email, id: s.user_id } : null });
+    },
+    signup: async function (email, password) {
+      var e = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(new Error('اكتب إيميل صحيح.'));
+      if (String(password || '').length < 6) return Promise.reject(new Error('كلمة السر لازم ٦ حروف على الأقل.'));
+      var j = await sbAuth('signup', { email: e, password: password });
+      var s = sessionFrom(j);
+      if (!s) return Promise.reject(new Error('الحساب اتعمل بس محتاج تأكيد الإيميل.'));
+      setSession(s);
+      return { ok: true, session: syncState() };
+    },
+    login: async function (email, password) {
+      var e = String(email || '').trim().toLowerCase();
+      var j = await sbAuth('token?grant_type=password', { email: e, password: password });
+      var s = sessionFrom(j);
+      if (!s) return Promise.reject(new Error('مقدرتش أسجل الدخول.'));
+      setSession(s);
+      return { ok: true, session: syncState() };
+    },
+    logout: function () {
+      var s = session();
+      dropSession();
+      return Promise.resolve({ ok: true, was: s ? s.email : '' });
+    },
+    accountState: function () { return Promise.resolve(syncState()); },
+    syncNow: async function () {
+      var r = await syncNow();
+      return { ok: true, result: r, state: syncState() };
+    },
+    changePassword: async function (password) {
+      var s = await ensureToken();
+      if (!s) return Promise.reject(new Error('محتاج تسجل الدخول الأول.'));
+      if (String(password || '').length < 6) return Promise.reject(new Error('كلمة السر لازم ٦ حروف على الأقل.'));
+      var r = await fetch(SB.url + '/auth/v1/user', {
+        method: 'PUT',
+        headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: password })
+      });
+      if (!r.ok) return Promise.reject(new Error('مقدرتش أغيّر كلمة السر.'));
+      return { ok: true };
+    },
+    deleteServerData: async function () {
+      var s = await ensureToken();
+      if (!s) return Promise.reject(new Error('محتاج تسجل الدخول الأول.'));
+      var tables = ['daily_logs', 'meal_logs', 'measurements', 'fitness_tests', 'progress_photos', 'achievements', 'challenge_progress', 'coach_messages'];
+      for (var i = 0; i < tables.length; i++) {
+        await sb(tables[i] + '?user_id=eq.' + s.user_id, { method: 'DELETE' });
+      }
+      await sb('profiles?user_id=eq.' + s.user_id, { method: 'DELETE' });
+      return { ok: true };
+    },
+
+    getProfile: function () { return Promise.resolve({ profile: read('profile', null) }); },
+    saveProfile: function (profile) {
+      var p = normalizeProfile(profile);
+      if (!p.name) return Promise.reject(new Error('الاسم مطلوب.'));
+      if (!write('profile', p)) return Promise.reject(new Error('مساحة المتصفح امتلت، مقدرتش أحفظ. امسح صور قديمة من «تطور الجسم» وجرب تاني.'));
+      if (session()) pushProfile(p).catch(function () {});
+      // the plans are built from the profile, so drop them and rebuild on next view
+      try { localStorage.removeItem(PREFIX + 'workout'); localStorage.removeItem(PREFIX + 'nutrition'); } catch (e) {}
+      return Promise.resolve({ profile: p, updatedAt: new Date().toISOString() });
+    },
+    /* الصورة لوحدها: مش محتاجة باقي الاستمارة، ومش بترفض لو الاسم لسه فاضي */
+    saveAvatar: function (dataUrl) {
+      var av = String(dataUrl || '');
+      if (av === '') { /* مسح الصورة */ }
+      else if (!/^data:image\/(png|jpeg|webp);base64,/.test(av)) return Promise.reject(new Error('الصيغة مش مدعومة. جرّب صورة JPG أو PNG.'));
+      if (av.length > 380000) return Promise.reject(new Error('الصورة كبيرة. جرّب صورة تانية.'));
+      var cur = read('profile', null) || {};
+      cur.avatar = av;
+      if (!write('profile', cur)) return Promise.reject(new Error('مساحة المتصفح امتلت، مقدرتش أحفظ الصورة.'));
+      if (session()) pushProfile(cur).catch(function () {});
+      return Promise.resolve({ avatar: av });
+    },
+    deleteAccount: function () { return Promise.resolve(clearAll()); },
+
+    getEntries: function (days) { return Promise.resolve({ entries: listEntries(days) }); },
+    saveEntry: function (entry) {
+      var e = upsertEntry(entry || {});
+      if (!e) return Promise.reject(new Error('التاريخ غير صحيح.'));
+      return Promise.resolve({ entry: e });
+    },
+
+    getTests: function () { return Promise.resolve({ tests: listTests() }); },
+    saveTest: function (t) {
+      var tests = addTest(t || {});
+      if (!tests) return Promise.reject(new Error('التاريخ غير صحيح.'));
+      return Promise.resolve({ tests: tests });
+    },
+
+    getScores: function () { return Promise.resolve({ scores: scoresNow() }); },
+    getWeeklyReport: function () {
+      return Promise.resolve({ report: lib().weeklyReport(profileNow(), listEntries(120)) });
+    },
+    getAchievements: function () {
+      return Promise.resolve({ achievements: lib().achievements(profileNow(), listEntries(365)) });
+    },
+
+    getWorkout: function () { var cached = !!read('workout', null); return Promise.resolve({ plan: plan('workout'), cached: cached }); },
+    rebuildWorkout: function () { return Promise.resolve({ plan: rebuild('workout'), cached: false }); },
+    getNutrition: function () { var cached = !!read('nutrition', null); return Promise.resolve({ plan: plan('nutrition'), cached: cached }); },
+    rebuildNutrition: function () { return Promise.resolve({ plan: rebuild('nutrition'), cached: false }); },
+
+    getMessages: function () { return Promise.resolve({ messages: read('messages', []), mode: 'local' }); },
+    chat: function (message) {
+      var text = String(message || '').trim().slice(0, 2000);
+      if (!text) return Promise.reject(new Error('اكتب سؤالك الأول.'));
+      var out = lib().assistantReply(text, context());
+      var all = read('messages', []);
+      var now = new Date().toISOString();
+      all.push({ role: 'user', content: text, at: now });
+      all.push({ role: 'assistant', content: out.text, at: new Date().toISOString() });
+      write('messages', all.slice(-200));
+      return Promise.resolve({ reply: out.text, intent: out.intent });
+    },
+    clearChat: function () { write('messages', []); return Promise.resolve({ ok: true }); },
+
+    exportData: function () {
+      var blob = new Blob([JSON.stringify(exportPayload(), null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'personal-health-export.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      return Promise.resolve({ ok: true });
+    },
+    importData: function (text) {
+      var obj;
+      try { obj = JSON.parse(text); } catch (e) { return Promise.reject(new Error('الملف مش JSON صالح.')); }
+      try { return Promise.resolve(importPayload(obj)); }
+      catch (e) { return Promise.reject(e); }
+    },
+    saveWeight: function (date, weight) {
+      var e = saveWeight(date, weight);
+      if (!e) return Promise.reject(new Error('اختار تاريخ ووزن صحيح.'));
+      return Promise.resolve({ entry: e });
+    },
+    getMeasurements: function () { return Promise.resolve({ measurements: listMeasurements(), fields: MEAS_FIELDS }); },
+    saveMeasurement: function (m) {
+      var r = saveMeasurement(m);
+      if (!r) return Promise.reject(new Error('سجّل قياس واحد على الأقل.'));
+      return Promise.resolve({ measurement: r, measurements: listMeasurements() });
+    },
+    deleteMeasurement: function (date) { return Promise.resolve(deleteMeasurement(date)); },
+    getPhotos: function () { return Promise.resolve({ photos: listPhotos() }); },
+    addPhoto: function (p) {
+      var r = addPhoto(p);
+      if (!r) return Promise.reject(new Error('الصورة مش صالحة. جرّب صورة تانية.'));
+      if (r.error) return Promise.reject(new Error(r.error));
+      return Promise.resolve(r);
+    },
+    deletePhoto: function (id) { return Promise.resolve(deletePhoto(id)); },
+
+    getMeals: function (opts) {
+      var o = opts || {};
+      var list = o.date ? mealsBetween(o.date, o.date) : mealsBetween(o.from, o.to);
+      return Promise.resolve({ meals: list, totals: mealTotals(list), slots: MEAL_SLOTS });
+    },
+    addMeal: function (body) {
+      var e = addMeal(body || {});
+      if (!e) return Promise.reject(new Error('اختار أكلة وكمية صحيحة.'));
+      return Promise.resolve({ meal: e });
+    },
+    deleteMeal: function (id) { return Promise.resolve(deleteMeal(id)); },
+    mealTotals: function (date) { return mealTotals(mealsBetween(date, date)); },
+
+    storageInfo: function () { return { bytes: storageBytes(), entries: read('entries', []).length, tests: read('tests', []).length, messages: read('messages', []).length, hasProfile: !!read('profile', null) }; },
+    clearAll: clearAll
+  };
+})();

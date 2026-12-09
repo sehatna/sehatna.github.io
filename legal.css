@@ -1,0 +1,63 @@
+/* صفحات المعلومات والقانونية — Personal Health AI */
+:root{
+  --ink:#0f1b2d; --muted:#5b6b82; --line:#e3e9f1; --bg:#f6f9fc; --card:#ffffff;
+  --navy:#0B2545; --accent:#0e7c86; --link:#12558f; --warnbg:#fff6e8; --warnline:#f0d5b2;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.95;
+  -webkit-text-size-adjust:100%;
+}
+a{ color:var(--link); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+
+/* header */
+.lg-head{ background:var(--navy); color:#fff; padding:12px 16px 8px; }
+.lg-head-in{ max-width:820px; margin:0 auto; }
+.lg-brand{ display:flex; align-items:center; gap:10px; color:#fff; }
+.lg-mark{ width:34px; height:34px; color:#12365f; display:inline-flex; }
+.lg-mark svg{ width:34px; height:34px; }
+.lg-brand-t{ display:flex; flex-direction:column; line-height:1.35; }
+.lg-brand-t strong{ font-size:15px; font-weight:600; }
+.lg-brand-t small{ font-size:11.5px; color:#a9c3e0; }
+.lg-nav{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; padding-bottom:4px; }
+.lg-nav a{ color:#cfe0f2; font-size:13px; padding:2px 0; border-bottom:2px solid transparent; }
+.lg-nav a:hover{ color:#fff; text-decoration:none; }
+.lg-nav a.is-active{ color:#fff; border-bottom-color:#5AC8FA; }
+.lg-home{ font-weight:600; }
+
+/* main */
+.lg-main{ max-width:820px; margin:0 auto; padding:16px 16px 40px; }
+.lg-doc{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 18px 24px; }
+.lg-doc h1{ font-size:23px; line-height:1.4; margin:0 0 6px; color:var(--navy); }
+.lg-lead{ color:var(--muted); font-size:13px; margin:0 0 16px; }
+.lg-doc h2{ font-size:17px; margin:24px 0 8px; color:var(--navy); }
+.lg-doc h2:first-of-type{ margin-top:18px; }
+.lg-doc p{ margin:0 0 12px; }
+.lg-doc ul{ margin:0 0 14px; padding-inline-start:20px; }
+.lg-doc li{ margin-bottom:7px; }
+.lg-note{ background:#f2f7fb; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:#33465e; }
+.lg-card{ border:1px solid var(--line); border-radius:12px; padding:14px; margin:6px 0 18px; background:#fbfdff; }
+.lg-card-warn{ background:var(--warnbg); border-color:var(--warnline); }
+.lg-card-h{ margin:0 0 10px !important; font-size:15px !important; }
+.lg-dl{ display:grid; grid-template-columns:1fr; gap:2px; margin:0; }
+.lg-dl dt{ font-size:12.5px; color:var(--muted); }
+.lg-dl dd{ margin:0 0 10px; font-size:15px; }
+.lg-ph{ color:#8a5a12; background:#fff8ec; border:1px dashed #e0bd8a; border-radius:6px; padding:1px 6px; display:inline-block; }
+
+/* footer */
+.lg-foot{ margin-top:22px; border-top:1px solid var(--line); padding-top:14px; }
+.lg-foot-links{ display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px; }
+.lg-foot-links a,.lg-linkbtn{ font-size:13px; color:#33465e; }
+.lg-linkbtn{ background:none; border:0; padding:0; font:inherit; cursor:pointer; text-decoration:underline; }
+.lg-foot-note{ font-size:12px; color:var(--muted); margin:0 0 6px; }
+.lg-foot-copy{ font-size:11.5px; color:#8a99ad; margin:0; }
+
+@media (min-width:760px){
+  .lg-doc{ padding:30px 34px 34px; }
+  .lg-doc h1{ font-size:27px; }
+  .lg-doc h2{ font-size:18.5px; }
+  body{ font-size:16.5px; }
+}

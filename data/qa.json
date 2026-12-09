@@ -1,0 +1,1340 @@
+{
+ "version": 1,
+ "reviewed": "2026-12-09",
+ "items": [
+  {
+   "id": "q001",
+   "cat": "nutrition",
+   "q_ar": "إيه أساسيات الأكل الصحي؟",
+   "q_en": "What are the basics of a healthy diet?",
+   "a_ar": "الأساس بسيط: خضار وفواكه كل يوم، حبوب كاملة، بروتين (لحوم، فراخ، سمك، بقوليات)، دهون صحية بكميات معقولة، ومياه كتير. الأهم تقليل السكر المضاف والملح والدهون المشبعة، وتثبيت مواعيد الأكل بدل ما تكون وجبة كبيرة واحدة.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q002",
+   "cat": "nutrition",
+   "q_ar": "كم بروتين أحتاج في اليوم؟",
+   "q_en": "How much protein do I need per day?",
+   "a_ar": "الاحتياج بيختلف حسب الوزن ومستوى النشاط. اللي بيتمرن مقاومة باحتياج أعلى من الشخص المستقر. أنا مش بحدد جرعات هنا؛ راجع مع أخصائي تغذية لو عندك حالة كلى أو كبد، وخلي البروتين موزّع على الوجبات.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q003",
+   "cat": "nutrition",
+   "q_ar": "هل الكاربوهيدرات ممنوعة؟",
+   "q_en": "Are carbs forbidden?",
+   "a_ar": "لا، الكارب مش عدو. الحبوب الكاملة والبقوليات والخضار مصادر كارب مفيدة ومعاها ألياف. المشكلة في السكريات المضافة والنشويات المكررة بكميات كبيرة، مش في الكارب نفسه.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q004",
+   "cat": "nutrition",
+   "q_ar": "الفطار مهم فعلًا؟",
+   "q_en": "Is breakfast really important?",
+   "a_ar": "الفطار مش سحر، لكن اللي بيفطر بانتظام بيسهل عليه يوزّع أكله على اليوم وميقعش في أكل عشوائي بالليل. المهم مجموع اليوم مش الوجبة لوحدها.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q005",
+   "cat": "nutrition",
+   "q_ar": "إزاي أقلل السكر من غير ما أعذب نفسي؟",
+   "q_en": "How do I cut sugar without suffering?",
+   "a_ar": "ابدأ بالمشروبات: استبدل الصودا بالمية أو مشروب بدون سكر. بعدها قلل الحلويات لمرة أو مرتين في الأسبوع، واقرأ الملصق لأن السكر مخفي في حاجات كتير زي الصوصات والزبادي المنكّه.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q006",
+   "cat": "exercise",
+   "q_ar": "كم مرة أتمرن في الأسبوع؟",
+   "q_en": "How many times a week should I train?",
+   "a_ar": "الحد الأدنى الصحي: 150 دقيقة نشاط متوسط أو 75 دقيقة نشاط شديد في الأسبوع، زائد تمرين مقاومة للعضلات مرتين على الأقل. لو مبتدئ ابدأ بـ2-3 أيام وارفع تدريجيًا.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q007",
+   "cat": "exercise",
+   "q_ar": "المشي كفاية لوحده؟",
+   "q_en": "Is walking enough?",
+   "a_ar": "المشي ممتاز للقلب والمزاج والحرق، لكنه مش بيبني عضل. لو هدفك شكل الجسم والقوة، لازم تضيف تمرين مقاومة (أوزان أو وزن الجسم) على المشي.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q008",
+   "cat": "exercise",
+   "q_ar": "إزاي أبدأ تمرين وأنا مبتدئ تمامًا؟",
+   "q_en": "How do I start training as a total beginner?",
+   "a_ar": "اختار 5-6 تمارين أساسية (سكوات، دفع، سحب، مفصل الورك، كور) بوزن الجسم أو وزن خفيف، تمرن 3 أيام في الأسبوع، وزوّد الحمل أو التكرار كل أسبوع شوية. الإحماء 5 دقايق قبل وبعدها تمدد.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q009",
+   "cat": "exercise",
+   "q_ar": "لازم أحس بشد عضلي بعد التمرين؟",
+   "q_en": "Do I need soreness after training?",
+   "a_ar": "لا، الشد العضلي (DOMS) مش مقياس للنجاح. ممكن تمرين كويس جدًا ومتحسش بشد، خصوصًا بعد ما جسمك يتعود. المقياس الحقيقي إن الأوزان أو التكرارات بتزيد مع الوقت.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q010",
+   "cat": "exercise",
+   "q_ar": "إيه أهمية الإحماء؟",
+   "q_en": "Why warm up?",
+   "a_ar": "الإحماء بيرفع درجة حرارة العضلة ويحسّن استعداد المفصل، وده بيقلل فرصة الإصابة وبيخلي أول مجموعة أحسن. 5-10 دقايق حركة خفيفة وتنشيط للعضلات المستهدفة كافية.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q011",
+   "cat": "weightloss",
+   "q_ar": "إزاي أخس من غير ما أخسر عضل؟",
+   "q_en": "How to lose fat without losing muscle?",
+   "a_ar": "ثلاث حاجات: عجز سعرات معقول (مش تجويع)، بروتين كافي، وتمرين مقاومة مستمر. النزول السريع جدًا بيخسّك مية وعضل مش دهن، وبيرجع الوزن بسرعة.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q012",
+   "cat": "weightloss",
+   "q_ar": "كم كيلو في الشهر يعتبر طبيعي؟",
+   "q_en": "What is a healthy rate of weight loss?",
+   "a_ar": "المعدل الشائع والآمن هو حوالي نص كيلو لـكيلو في الأسبوع. أسرع من كده غالبًا مش مستدام وبيأثر على العضل والطاقة.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q013",
+   "cat": "weightloss",
+   "q_ar": "هل الدايت القاسي بيبوّظ الأيض؟",
+   "q_en": "Does a crash diet ruin metabolism?",
+   "a_ar": "التجويد الطويل بيقلل الكتلة العضلية وبالتالي بيقلل الحرق، وبيخلي الجسم يوفر طاقة. النتيجة إن الوزن بيرجع بسهولة. الحل عجز معقول وتغيير عادات مش حرمان مؤقت.",
+   "source": {
+    "name": "منظمة الصحة العالمية – زيادة الوزن والسمنة",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q014",
+   "cat": "weightloss",
+   "q_ar": "حبوب التخسيس تنفع؟",
+   "q_en": "Do weight-loss pills work?",
+   "a_ar": "معظم مكملات التخسيس المبيعة بدون وصفة مفيش دليل قوي إنها تنفع، وبعضها له أضرار. أي منتج بيوعد بنزول سريع بدون تغيير أكل ونشاط لازم تشك فيه.",
+   "source": {
+    "name": "NIH ODS – مكملات إنقاص الوزن",
+    "url": "https://ods.od.nih.gov/factsheets/WeightLoss-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q015",
+   "cat": "weightloss",
+   "q_ar": "الدهون الموضعية تنزل بتمارين المنطقة؟",
+   "q_en": "Can I spot-reduce fat?",
+   "a_ar": "لا. تمرين البطن بيقوّي عضلات البطن لكنه مش بيحرق الدهن اللي فوقها. نزول الدهن بيكون عام على الجسم كله حسب جيناتك.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q016",
+   "cat": "muscle",
+   "q_ar": "إزاي أزيد عضل بسرعة؟",
+   "q_en": "How do I build muscle fast?",
+   "a_ar": "مفيش طريق سريع: تمرين مقاومة منتظم مع زيادة تدريجية في الحمل، بروتين كافي موزّع على اليوم، نوم كويس، واستمرارية شهور. الزيادة السريعة اللي بيوعد بيها الناس غالبًا مية أو دهن.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q017",
+   "cat": "muscle",
+   "q_ar": "لازم أتمرن لحد الفشل العضلي؟",
+   "q_en": "Do I have to train to failure?",
+   "a_ar": "مش لازم كل مجموعة. التمرين قريب من الفشل بيدي نتيجة كويسة، لكن الفشل في كل مجموعة بيرفع التعب والإصابة وبيمنعك تكمل باقي التمرين بجودة.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q018",
+   "cat": "muscle",
+   "q_ar": "كم مجموعة للعضلة في الأسبوع؟",
+   "q_en": "How many sets per muscle per week?",
+   "a_ar": "المدى الشائع في الأدبيات حوالي 10-20 مجموعة أسبوعيًا لكل مجموعة عضلية للشخص المتدرب، موزّعة على يومين أو أكتر، والمبتدئ بيبدأ أقل ويزوّد تدريجيًا.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q019",
+   "cat": "muscle",
+   "q_ar": "الكرياتين إيه حقيقته؟",
+   "q_en": "What is creatine about?",
+   "a_ar": "الكرياتين من أكتر المكملات اللي اتدربست، والدليل على إنه بيساعد في تمرين القوة والانفجار قصير المدى أقوى من معظم المكملات التانية. برضه هو مكمل مش بديل عن تمرين وأكل، ولو عندك مشكلة كلى استشير دكتور قبل أي مكمل.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q020",
+   "cat": "sleep",
+   "q_ar": "كم ساعة نوم أحتاج؟",
+   "q_en": "How much sleep do I need?",
+   "a_ar": "معظم البالغين محتاجين 7 ساعات أو أكتر في الليلة. قلة النوم المزمنة مرتبطة بمشاكل في التركيز والمزاج والوزن والمناعة.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q021",
+   "cat": "sleep",
+   "q_ar": "قلة النوم بتأثر على التمرين؟",
+   "q_en": "Does poor sleep affect training?",
+   "a_ar": "أيوه، بقلة الطاقة وارتفاع الإحساس بالمجهد وتراجع الأداء والتعافي. النوم من أهم عوامل بناء العضل، ومش رفاهية.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q022",
+   "cat": "sleep",
+   "q_ar": "إزاي أنام أسرع؟",
+   "q_en": "How do I fall asleep faster?",
+   "a_ar": "ثبّت مواعيد النوم، قلل الشاشة والكافيين قبل النوم بساعات، وبرّد واظلم الأوضة. لو الأرق مستمر أسابيع، ده موضوع يستاهل طبيب.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q023",
+   "cat": "supplements",
+   "q_ar": "هل محتاج مكملات أصلًا؟",
+   "q_en": "Do I need supplements at all?",
+   "a_ar": "الأساس أكل متنوع، والمكمل بيكمّل نقص مش يبني جسم من الصفر. لو أكلك ضعيف في عنصر معين، ممكن مكمل يساعد، لكن الأنسب تحلل الأول وتعرف ناقصك إيه.",
+   "source": {
+    "name": "NIH ODS – مكملات المناعة",
+    "url": "https://ods.od.nih.gov/factsheets/ImmuneFunction-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q024",
+   "cat": "supplements",
+   "q_ar": "فيتامين د: مين محتاجه؟",
+   "q_en": "Vitamin D: who needs it?",
+   "a_ar": "فيتامين د مهم للعضم والمناعة والعضل، ونقصه شائع خصوصًا لقلة الشمس. التشخيص بيتم بتحليل دم، ومش صح تاخد جرعات عالية من نفسك بدون تحليل وإشراف.",
+   "source": {
+    "name": "NIH ODS – فيتامين د",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q025",
+   "cat": "supplements",
+   "q_ar": "الحديد: هل آخده من غير تحليل؟",
+   "q_en": "Iron: should I take it without testing?",
+   "a_ar": "لا. زيادة الحديد مضرة، والنقص لازم يتأكد بتحليل. أعراض زي التعب ممكن تكون من أسباب تانية كتير. الحديد من الأكل (لحوم، كبدة، بقوليات) أأمن كبداية.",
+   "source": {
+    "name": "NIH ODS – الحديد",
+    "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q026",
+   "cat": "supplements",
+   "q_ar": "أوميغا 3 محتاجها؟",
+   "q_en": "Do I need omega-3?",
+   "a_ar": "أوميغا 3 مهمة للقلب والمخ، وأفضلها من السمك الدهني مرتين في الأسبوع. لو مش بتاكل سمك، ممكن مكمل زيت سمك بعد استشارة، خصوصًا لو بتاخد مضادات تخثر.",
+   "source": {
+    "name": "NIH ODS – أوميغا 3",
+    "url": "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q027",
+   "cat": "supplements",
+   "q_ar": "مكملات المناعة تنفع؟",
+   "q_en": "Do immune supplements work?",
+   "a_ar": "معظم مكملات المناعة المبيعة مفيش دليل قوي إنها بتمنع المرض عند الأصحاء. النوم والأكل والنشاط وفيتامين د لو ناقص عندك أهم بكتير من كبسولة.",
+   "source": {
+    "name": "NIH ODS – مكملات المناعة",
+    "url": "https://ods.od.nih.gov/factsheets/ImmuneFunction-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q028",
+   "cat": "hydration",
+   "q_ar": "كم مية أشرب في اليوم؟",
+   "q_en": "How much water should I drink?",
+   "a_ar": "مفيش رقم واحد يناسب الكل. الاحتياج بيزيد مع الحرارة والنشاط والعرق. علامة كويسة: لون البول فاتح، ومش عطشان طول اليوم.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q029",
+   "cat": "hydration",
+   "q_ar": "هل أشرب مية كتير أثناء التمرين؟",
+   "q_en": "Should I drink a lot during training?",
+   "a_ar": "اشرب على دفعات صغيرة قبل وأثناء وبعد التمرين، ولو التمرين طويل أو الجو حر زوّد الكمية. الإفراط الشديد في المية في وقت قصير مضر برضه.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q030",
+   "cat": "general",
+   "q_ar": "إزاي أعرف وزني صحي ولا لأ؟",
+   "q_en": "How do I know if my weight is healthy?",
+   "a_ar": "مؤشر كتلة الجسم (BMI) بداية سريعة، لكنه مش دقيق للرياضيين لأنه مش بيفرّق بين عضل ودهن. الأفضل تشوف محيط الوسط ونسبة الدهن وتطور القياسات مع الوقت.",
+   "source": {
+    "name": "منظمة الصحة العالمية – زيادة الوزن والسمنة",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q031",
+   "cat": "general",
+   "q_ar": "الكرش بيضر بالصحة؟",
+   "q_en": "Is belly fat bad for health?",
+   "a_ar": "الدهن الحشوي (حول الأعضاء) مرتبط بزيادة خطر أمراض القلب والسكري. مش شكل بس؛ ده مؤشر صحي حقيقي، وبيتحسن بالأكل والنشاط والنوم.",
+   "source": {
+    "name": "منظمة الصحة العالمية – زيادة الوزن والسمنة",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q032",
+   "cat": "general",
+   "q_ar": "هل القهوة مضرة؟",
+   "q_en": "Is coffee bad for you?",
+   "a_ar": "القهوة معتدلة الكمية آمنة لمعظم الناس. المشكلة في السكر والكريمة الزيادة، وفي الكافيين المتأخر اللي ببوّظ النوم. لو عندك ضغط غير منتظم أو خفقان، اسأل طبيبك.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q033",
+   "cat": "general",
+   "q_ar": "هل الصيام المتقطع أفضل من الدايت العادي؟",
+   "q_en": "Is intermittent fasting better than a normal diet?",
+   "a_ar": "النتيجة في الدراسات قريبة لما تكون السعرات والبروتين متساويين. الأفضل هو النظام اللي تقدر تكمل عليه شهور. الصيام مش سحر ومش مناسب لكل حالة طبية.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q034",
+   "cat": "injury",
+   "q_ar": "إزاي أمنع الإصابة في التمرين؟",
+   "q_en": "How do I prevent training injuries?",
+   "a_ar": "تسخين، زيادة تدريجية في الحمل، تكنيك صح قبل الوزن، راحة كافية، وسماع إشارات الألم الحقيقي. الألم الحاد أو المستمر مش حاجة تتخطاها بالمسكنات.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q035",
+   "cat": "injury",
+   "q_ar": "شد العضلة: أعمل إيه أول 48 ساعة؟",
+   "q_en": "Muscle strain: what to do in the first 48 hours?",
+   "a_ar": "راحة نسبية، تلج لفترات قصيرة، رفع العضو، وضغط خفيف لو مناسب. لو في تورم كبير أو مش قادر تحرك المفصل أو الألم بيزيد، روح لدكتور.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q036",
+   "cat": "progress",
+   "q_ar": "كل قد إيه أقيس وزني؟",
+   "q_en": "How often should I weigh myself?",
+   "a_ar": "مرة أو مرتين في الأسبوع في نفس الوقت وبعد نفس الظروف كفاية. الوزن اليومي بيتذبذب بالمية والملح فمش لازم يبقى مقياس قرارك. الأفضل متابعة المتوسط والقياسات.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q037",
+   "cat": "progress",
+   "q_ar": "إزاي أتابع تقدمي صح؟",
+   "q_en": "How do I track progress properly?",
+   "a_ar": "سجّل الوزن والقياسات والصور كل أسبوعين، والأهم سجّل التمرين (أوزان وتكرارات) والسعرات/البروتين. لو التمرين بيتحسن والقياسات بتنزل، أنت ماشي صح حتى لو الوزن ثابت.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q038",
+   "cat": "energy",
+   "q_ar": "إزاي أزوّد طاقتي اليومية؟",
+   "q_en": "How do I boost daily energy?",
+   "a_ar": "نوم منتظم 7+ ساعات، أكل متوازن بمواعيد، حركة يومية، وشرب مية كافي. لو التعب مستمر أسابيع مع نوم كويس، ده يستاهل تحليل دم واستشارة طبية.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q039",
+   "cat": "energy",
+   "q_ar": "الكافيين قبل التمرين ينفع؟",
+   "q_en": "Does caffeine help before training?",
+   "a_ar": "الكافيين من الحاجات اللي ليها دليل على تحسين الأداء في بعض أنواع التمرين، لكن الجرعات الفردية والاستجابة بتختلف، والإفراط بيجيب خفقان وأرق. متجربش جرعات عالية من نفسك.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q040",
+   "cat": "medical",
+   "q_ar": "إمتى أروح لدكتور فورًا؟",
+   "q_en": "When should I see a doctor immediately?",
+   "a_ar": "ألم صدر، ضيق نفس، دوخة شديدة، فقدان وزن غير مبرر، حمى مستمرة، أو ألم مفصل حاد مع تورم. المعلومات هنا تثقيفية ومش بديل عن تشخيص طبي.",
+   "source": {
+    "name": "منظمة الصحة العالمية – زيادة الوزن والسمنة",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q041",
+   "cat": "nutrition",
+   "q_ar": "هل الأكل قبل النوم بيزوّد الدهون؟",
+   "q_en": "Does eating before bed cause fat gain?",
+   "a_ar": "المهم مجموع السعرات في اليوم مش توقيت الوجبة لوحدها. لكن الأكل قريب من النوم ممكن يضايق النوم عند ناس كتير، والنوم الضعيف نفسه بيزيد الجوع تاني يوم.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q042",
+   "cat": "nutrition",
+   "q_ar": "إيه أحسن فطار قبل التمرين؟",
+   "q_en": "What's a good pre-workout breakfast?",
+   "a_ar": "حاجة سهلة الهضم فيها كارب وبروتين: زي زبادي مع فاكهة، أو توست مع بيض. لو التمرين بعد ساعة، خلي الوجبة خفيفة عشان متتقلش عليك.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q043",
+   "cat": "nutrition",
+   "q_ar": "الأكل المصري ممكن يكون صحي؟",
+   "q_en": "Can Egyptian food be healthy?",
+   "a_ar": "أيوه. الفول والعدس والخضار المطبوخة والأرز والسمك كلها أساسيات كويسة. اللي محتاج ضبط هو كمية الزيت والملح والعيش والسكر، مش الأكل نفسه.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q044",
+   "cat": "nutrition",
+   "q_ar": "كم خضار وفاكهة في اليوم؟",
+   "q_en": "How many fruits and vegetables a day?",
+   "a_ar": "التوصية الشائعة من ٤٠٠ جرام فأكتر من الفاكهة والخضار يوميًا للبالغين. عمليًا: خضار في كل وجبة رئيسية وفاكهة كسناك.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q045",
+   "cat": "nutrition",
+   "q_ar": "الملح كام؟",
+   "q_en": "How much salt is ok?",
+   "a_ar": "منظمة الصحة العالمية بتوصي بأقل من ٥ جرام ملح في اليوم للبالغ. معظم الملح بيجي من العيش والجبن والمخللات والأكل الجاهز مش من الملاحة.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q046",
+   "cat": "nutrition",
+   "q_ar": "هل أحتاج أكل ٦ وجبات صغيرة؟",
+   "q_en": "Do I need six small meals?",
+   "a_ar": "مفيش دليل إن ٦ وجبات أفضل من ٣ لو مجموع السعرات والبروتين واحد. اختار النمط اللي يريحك ويمنعك من الأكل العشوائي.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q047",
+   "cat": "nutrition",
+   "q_ar": "الدهون الصحية إيه مصادرها؟",
+   "q_en": "What are healthy fat sources?",
+   "a_ar": "زيت الزيتون، المكسرات، الأفوكادو، والسمك الدهني. الدهون مهمة للهرمونات وامتصاص الفيتامينات، لكنها عالية السعرات فمحتاجة حساب.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q048",
+   "cat": "nutrition",
+   "q_ar": "إزاي أقرأ الملصق الغذائي؟",
+   "q_en": "How do I read a nutrition label?",
+   "a_ar": "ابص على حجم الحصة الأول، وبعدها السعرات والبروتين والسكر المضاف والملح. لو الحصة اللي بتاكلها ضعف المكتوب، كل الأرقام بتتضاعف.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q049",
+   "cat": "exercise",
+   "q_ar": "كارديو قبل الأوزان ولا بعدها؟",
+   "q_en": "Cardio before or after weights?",
+   "a_ar": "لو هدفك عضل وقوة، ابدأ بالأوزان وبعدها كارديو خفيف. الكارديو الطويل الأول بيستنزف طاقتك ويقلل جودة التمرين.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q050",
+   "cat": "exercise",
+   "q_ar": "إزاي أظبط التكنيك؟",
+   "q_en": "How do I fix my form?",
+   "a_ar": "ابدأ بوزن خفيف جدًا، صوّر نفسك من الجنب، وقارن بالتعليمات المكتوبة في صفحة التمرين. لو حسيت بألم في المفصل مش العضلة، وقف.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q051",
+   "cat": "exercise",
+   "q_ar": "لازم أتمرن كل يوم؟",
+   "q_en": "Do I need to train every day?",
+   "a_ar": "لا. الراحة جزء من الخطة، والعضلة بتتبني في الراحة مش في التمرين. ٣-٥ أيام في الأسبوع كافية لمعظم الناس.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q052",
+   "cat": "exercise",
+   "q_ar": "تمرين البيت يكفي؟",
+   "q_en": "Is home training enough?",
+   "a_ar": "أيوه، خصوصًا في البداية. وزن الجسم وأشرطة المقاومة بيبنوا قوة وعضل لو زوّدت الصعوبة تدريجيًا (تكرارات أكتر أو نسخة أصعب من التمرين).",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q053",
+   "cat": "exercise",
+   "q_ar": "إيه أعراض الحمل الزائد في التمرين؟",
+   "q_en": "Signs of overtraining?",
+   "a_ar": "تعب مستمر، نوم سيء، نبض راحة أعلى، تراجع في الأوزان، وعدم رغبة في التمرين. الحل أسبوع أخف مش مزيد من التمرين.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q054",
+   "cat": "exercise",
+   "q_ar": "التمدد قبل التمرين ضروري؟",
+   "q_en": "Is stretching before training necessary?",
+   "a_ar": "الأهم إحماء حركي (حركة للمفاصل وتنشيط للعضلة). التمدد الثابت الطويل قبل الأوزان ممكن يقلل القوة لحظيًا، فالأفضل بعد التمرين.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q055",
+   "cat": "exercise",
+   "q_ar": "كم راحة بين المجموعات؟",
+   "q_en": "How long to rest between sets?",
+   "a_ar": "للقوة والأوزان التقيلة دقيقة ونص لـ٣ دقايق. للتمارين الخفيفة والعزل ٤٥-٩٠ ثانية كفاية.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q056",
+   "cat": "exercise",
+   "q_ar": "أتمرن وأنا عندي برد؟",
+   "q_en": "Should I train with a cold?",
+   "a_ar": "برد خفيف في الرقبة فوق غالبًا مش مشكلة مع تمرين أخف. لو في حمى أو تعب عام أو أعراض صدر، ريّح واستشير دكتور.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q057",
+   "cat": "weightloss",
+   "q_ar": "ليه الوزن بيثبت وأنا ملتزم؟",
+   "q_en": "Why has my weight stalled?",
+   "a_ar": "أسباب شائعة: سعرات بتزيد من غير ما تحس، نشاط يومي قل، مية وملح، أو جسمك بقى أخف فبيحرق أقل. راجع تسجيلك لأسبوعين قبل أي قرار.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q058",
+   "cat": "weightloss",
+   "q_ar": "هل الجوع معناه إني بخس؟",
+   "q_en": "Does hunger mean I'm losing fat?",
+   "a_ar": "لا. الجوع إشارة مش مقياس. ممكن تخس من غير جوع لو أكلك فيه بروتين وألياف كفاية، وممكن تجوع من غير خسارة.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q059",
+   "cat": "weightloss",
+   "q_ar": "الصيام المتقطع بيحرق دهون أكتر؟",
+   "q_en": "Does fasting burn more fat?",
+   "a_ar": "مفيش سحر: الفرق الحقيقي بييجي من مجموع السعرات. الصيام أداة بتنظم الأكل لناس، ومش مناسب للحمل أو لبعض الحالات الطبية.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q060",
+   "cat": "weightloss",
+   "q_ar": "الوزن بينزل فين الأول؟",
+   "q_en": "Where does fat go first when I lose weight?",
+   "a_ar": "مكان نزول الدهون بيتحدد بالجينات والهرمونات، مش بتمارين منطقة معينة. مع الوقت الجسم بينزل من كل مكان.",
+   "source": {
+    "name": "منظمة الصحة العالمية – زيادة الوزن والسمنة",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q061",
+   "cat": "weightloss",
+   "q_ar": "هل المشروبات الدايت بتساعد؟",
+   "q_en": "Do diet drinks help?",
+   "a_ar": "بتوفر سعرات مقارنة بالمشروبات السكرية، لكنها مش حل سحري. الأفضل تحوّل للماية والشاي بدون سكر تدريجيًا.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q062",
+   "cat": "weightloss",
+   "q_ar": "إزاي أمنع الرجوع بعد الدايت؟",
+   "q_en": "How do I keep weight off?",
+   "a_ar": "اللي بينزل بسرعة وبيرجع لنظامه القديم بيرجع الوزن. الأهم تبني عادات مستمرة: أكل فيه بروتين وخضار، حركة يومية، ونوم منتظم.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q063",
+   "cat": "muscle",
+   "q_ar": "هل التمرين على معدة فاضية بيبني عضل أكتر؟",
+   "q_en": "Does fasted training build more muscle?",
+   "a_ar": "مفيش دليل قوي على ميزة لبناء العضل. الأهم إجمالي الأكل والبروتين في اليوم، وتكون قادر تمرّن بكفاءة.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q064",
+   "cat": "muscle",
+   "q_ar": "لازم بروتين بودر؟",
+   "q_en": "Do I need protein powder?",
+   "a_ar": "مش ضروري. لو بتوصل بروتينك من الأكل (فراخ، بيض، ألبان، بقوليات، سمك) مش محتاج مسحوق. المسحوق مجرد وسيلة سهلة.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q065",
+   "cat": "muscle",
+   "q_ar": "العضلة بتحتاج وقت قد إيه تنمو؟",
+   "q_en": "How long does muscle growth take?",
+   "a_ar": "الزيادة الملحوظة بتحتاج شهور من التمرين المنتظم مع أكل ونوم كويس. أول تحسن بيبقى في القوة والتكنيك قبل الشكل.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q066",
+   "cat": "muscle",
+   "q_ar": "التمارين المركبة أفضل من العزل؟",
+   "q_en": "Are compound lifts better than isolation?",
+   "a_ar": "المركبة (سكوات، دفع، سحب) بتدرب عضلات أكتر في وقت أقل، والعزل بيكمل نقاط الضعف. الاتنين ليهم مكان.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q067",
+   "cat": "muscle",
+   "q_ar": "هل الكارديو بيقتل العضل؟",
+   "q_en": "Does cardio kill gains?",
+   "a_ar": "الكارديو المعقول مش بيقتل العضل، بالعكس بيساعد اللياقة والتعافي. المشكلة لو الكارديو كتير جدًا مع سعرات قليلة ونوم ضعيف.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q068",
+   "cat": "muscle",
+   "q_ar": "إزاي أزود الأوزان بأمان؟",
+   "q_en": "How do I add weight safely?",
+   "a_ar": "قاعدة بسيطة: لما توصل للتكرارات المستهدفة بجودة كاملة في كل المجموعات، زوّد الوزن شوية صغيرة (٢-٥٪) الأسبوع اللي بعده.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true,
+   "caveat": "قاعدة تدريبية شائعة، والمصدر المرفق إرشادات نشاط بدني عامة مش توصية بالتفاصيل دي."
+  },
+  {
+   "id": "q069",
+   "cat": "sleep",
+   "q_ar": "النوم بيبني العضل؟",
+   "q_en": "Does sleep build muscle?",
+   "a_ar": "النوم هو وقت التعافي وإفراز هرمون النمو. قلة النوم بترفع الإجهاد وبتقلل الأداء، فبتأثر على النتيجة حتى لو تمرينك ممتاز.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q070",
+   "cat": "sleep",
+   "q_ar": "القيلولة مفيدة؟",
+   "q_en": "Are naps helpful?",
+   "a_ar": "قيلولة قصيرة (٢٠-٣٠ دقيقة) ممكن تحسن التركيز والطاقة. القيلولة الطويلة قرب النوم بالليل ممكن تبوّظ نومك.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q071",
+   "cat": "sleep",
+   "q_ar": "الكافيين بيأثر على النوم؟",
+   "q_en": "Does caffeine affect sleep?",
+   "a_ar": "أيوه، الكافيين بيفضل في الجسم ساعات، فتأخير القهوة آخِر اليوم بيأخر النوم ويقلل جودته حتى لو نمت.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q072",
+   "cat": "sleep",
+   "q_ar": "إزاي أتعامل مع الأرق؟",
+   "q_en": "How do I handle insomnia?",
+   "a_ar": "ثبّت مواعيد النوم، قلل الشاشة والكافيين بالليل، ولو مش نايم بعد ٢٠ دقيقة اقوم اعمل حاجة هادية في نور خفيف. لو مستمر أسابيع، راجع دكتور.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q073",
+   "cat": "sleep",
+   "q_ar": "الموبايل قبل النوم مشكلة؟",
+   "q_en": "Is phone use before bed a problem?",
+   "a_ar": "النور الأزرق والتسلية بيأخروا النوم. الأفضل تسيب الموبايل قبل النوم بنص ساعة على الأقل.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q074",
+   "cat": "supplements",
+   "q_ar": "هل الملتيفيتامين ضروري؟",
+   "q_en": "Is a multivitamin necessary?",
+   "a_ar": "لأكل متنوع، غالبًا مش ضروري. ومفيش دليل قوي إنه بيحمي من الأمراض المزمنة عند الأصحاء. لو أكلك محدود، ناقشه مع أخصائي.",
+   "source": {
+    "name": "NIH ODS – الملتيفيتامين",
+    "url": "https://ods.od.nih.gov/factsheets/MVMS-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q075",
+   "cat": "supplements",
+   "q_ar": "فيتامين ب١٢ مهم لمين؟",
+   "q_en": "Who needs vitamin B12?",
+   "a_ar": "مهم للأعصاب والدم، والنقص شائع عند النباتيين وكبار السن وبعض حالات المعدة. التشخيص بتحليل دم مش بالحدس.",
+   "source": {
+    "name": "NIH ODS – فيتامين ب١٢",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q076",
+   "cat": "supplements",
+   "q_ar": "الكالسيوم من الأكل ولا مكمل؟",
+   "q_en": "Calcium: food or supplement?",
+   "a_ar": "الأفضل من الأكل (لبن، زبادي، جبن، سمك بعضمه، خضار ورقية). المكمل لما الأكل مش كافي، وبيتحسب مع فيتامين د.",
+   "source": {
+    "name": "NIH ODS – الكالسيوم",
+    "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q077",
+   "cat": "supplements",
+   "q_ar": "الماغنيسيوم بيساعد النوم؟",
+   "q_en": "Does magnesium help sleep?",
+   "a_ar": "فيه استخدام شائع، لكن الدليل مش قوي عند الأصحاء. المهم تعرف لو عندك نقص فعلي قبل أي مكمل.",
+   "source": {
+    "name": "NIH ODS – الماغنيسيوم",
+    "url": "https://ods.od.nih.gov/factsheets/Magnesium-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q078",
+   "cat": "supplements",
+   "q_ar": "الزنك والمناعة؟",
+   "q_en": "Zinc and immunity?",
+   "a_ar": "الزنك مهم لوظائف المناعة، ونقصه بيضعفها، لكن الزيادة مش بتقوّي مناعة الأصحاء وبتضايق المعدة وتأثر على النحاس.",
+   "source": {
+    "name": "NIH ODS – الزنك",
+    "url": "https://ods.od.nih.gov/factsheets/Zinc-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q079",
+   "cat": "supplements",
+   "q_ar": "فيتامين ج للبرد؟",
+   "q_en": "Vitamin C for colds?",
+   "a_ar": "مش بيمنع البرد عند عامة الناس، وممكن يقلل مدة الأعراض بشكل بسيط في حالات معينة. المصادر الطبيعية (جوافة، برتقان، فلفل ألوان) أفضل.",
+   "source": {
+    "name": "NIH ODS – فيتامين ج",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminC-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q080",
+   "cat": "supplements",
+   "q_ar": "البروبيوتيك مفيد؟",
+   "q_en": "Are probiotics useful?",
+   "a_ar": "فيه حالات محددة ليها فايدة (زي الإسهال المرتبط بالمضادات)، لكن مش مناعة عامة لكل الناس. الأنواع والجرعات بتختلف جدًا.",
+   "source": {
+    "name": "NIH ODS – البروبيوتيك",
+    "url": "https://ods.od.nih.gov/factsheets/Probiotics-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q081",
+   "cat": "supplements",
+   "q_ar": "الفولات وحمض الفوليك؟",
+   "q_en": "Folate and folic acid?",
+   "a_ar": "الفولات مهم خصوصًا قبل وأول الحمل لتقليل خطر عيوب الأنبوب العصبي. أي تخطيط للحمل لازم يكون مع طبيب.",
+   "source": {
+    "name": "NIH ODS – الفولات",
+    "url": "https://ods.od.nih.gov/factsheets/Folate-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q082",
+   "cat": "supplements",
+   "q_ar": "البوتاسيوم من مكمل؟",
+   "q_en": "Potassium from supplements?",
+   "a_ar": "الأفضل من الأكل (موز، بطاطس، فاصوليا، خضار ورقية). مكملات البوتاسيوم ممكن تكون خطيرة على القلب، وممنوعة بدون إشراف طبي.",
+   "source": {
+    "name": "NIH ODS – البوتاسيوم",
+    "url": "https://ods.od.nih.gov/factsheets/Potassium-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q083",
+   "cat": "hydration",
+   "q_ar": "المياه بتساعد التخسيس؟",
+   "q_en": "Does water help weight loss?",
+   "a_ar": "شرب مية قبل الأكل ممكن يقلل الكمية، ومشروبات سكرية أقل = سعرات أقل. المياه مش حارقة دهون.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q084",
+   "cat": "hydration",
+   "q_ar": "مشروبات الطاقة قبل التمرين؟",
+   "q_en": "Energy drinks before training?",
+   "a_ar": "فيهم كافيين وسكر كتير، ومش منصوح بيهم للمراهقين. قهوة عادية أو شاي بدون سكر أهدى بكثير.",
+   "source": {
+    "name": "NIH ODS – مكملات الرياضة والأداء",
+    "url": "https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q085",
+   "cat": "hydration",
+   "q_ar": "إزاي أعرف إني مرطّب كفاية؟",
+   "q_en": "How do I know I'm hydrated?",
+   "a_ar": "لون البول فاتح، مش عطشان طول اليوم، والبول مش غامق أو قليل. الحرارة والتمرين بيزوّدوا الاحتياج.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q086",
+   "cat": "general",
+   "q_ar": "إزاي أقلل خطر السكري النوع التاني؟",
+   "q_en": "How do I lower type 2 diabetes risk?",
+   "a_ar": "الوزن الصحي، نشاط بدني منتظم، أكل فيه ألياف وقليل السكر المضاف، ونوم كويس. الفحوصات الدورية مهمة لو في تاريخ عائلي.",
+   "source": {
+    "name": "NIDDK – الوقاية من السكري من النوع الثاني",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-type-2-diabetes"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q087",
+   "cat": "general",
+   "q_ar": "الضغط العالي علاقته بالأكل؟",
+   "q_en": "Is blood pressure related to food?",
+   "a_ar": "أيوه، الملح الزيادة والسمنة وقلة الحركة من أهم العوامل. تقليل الملح والوزن والمشي بيساعدوا بشكل ملموس.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q088",
+   "cat": "general",
+   "q_ar": "هل السكر بيسبب الإدمان؟",
+   "q_en": "Is sugar addictive?",
+   "a_ar": "السكر بيحفّز مراكز المكافأة في المخ زي أكل لذيذ تاني، لكن تصنيفه كـ«إدمان» عليه جدل علمي. العملي: قلل السكر المضاف وثبّت الوجبات.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q089",
+   "cat": "general",
+   "q_ar": "التدخين والرياضة؟",
+   "q_en": "Smoking and exercise?",
+   "a_ar": "التدخين بيقلل الأكسجين للعضلات وبياكل من كفاءة القلب والرئة. بطلانه بيحسّن الأداء والتحمل مع الوقت.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q090",
+   "cat": "general",
+   "q_ar": "هل التوتر بيأثر على الوزن؟",
+   "q_en": "Does stress affect weight?",
+   "a_ar": "أيوه، التوتر المزمن بيأثر على الشهية والنوم والهرمونات، وبيدفع ناس لأكل عاطفي وناس لقلة أكل. إدارة التوتر جزء من الخطة.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q091",
+   "cat": "injury",
+   "q_ar": "ألم الركبة في السكوات؟",
+   "q_en": "Knee pain in squats?",
+   "a_ar": "غالبًا تكنيك أو زيادة حمل مفاجئة. قلل العمق والوزن، وخلي الركبة في اتجاه القدم، ولو الألم مستمر أو في تورم راجع دكتور.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q092",
+   "cat": "injury",
+   "q_ar": "ألم أسفل الظهر من التمرين؟",
+   "q_en": "Lower back pain from training?",
+   "a_ar": "شائع مع رفع الظهر مقوّس أو كور ضعيف. راجع التكنيك، قلل الوزن، وقوّي الكور. ألم حاد أو بينزل للرجل = طبيب.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q093",
+   "cat": "injury",
+   "q_ar": "الراحة الكاملة بعد الشد صح؟",
+   "q_en": "Is complete rest right after a strain?",
+   "a_ar": "الراحة الكاملة الطويلة مش أفضل حاليًا؛ الأفضل حركة خفيفة بدون ألم بعد أول يومين. لو الألم شديد أو في تورم كبير، طبيب.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q094",
+   "cat": "injury",
+   "q_ar": "إزاي أتجنب إصابة الكتف؟",
+   "q_en": "How do I avoid shoulder injuries?",
+   "a_ar": "اهتم بتمارين سحب زي الدفع، سخّن الكتف بدواير خفيفة، ومتزوّدش الوزن بسرعة. ألم حاد في الكتف لازم يتشخص.",
+   "source": {
+    "name": "منظمة الصحة العالمية – النشاط البدني",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q095",
+   "cat": "progress",
+   "q_ar": "أقيس إيه غير الوزن؟",
+   "q_en": "What should I track besides weight?",
+   "a_ar": "محيط الوسط والذراع والصدر، الصور كل أسبوعين، وأرقام التمرين (أوزان وتكرارات). الأرقام دي بتوضح الفرق لما الميزان يثبت.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q096",
+   "cat": "progress",
+   "q_ar": "ليه الصور أهم من الميزان؟",
+   "q_en": "Why do progress photos matter?",
+   "a_ar": "لأنها بتوريك تغير شكل الجسم حتى لو الوزن ثابت (عضل زاد ودهن قل). صوّر نفسك نفس الإضاءة والوقت.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q097",
+   "cat": "progress",
+   "q_ar": "إمتى أراجع خطتي؟",
+   "q_en": "When should I review my plan?",
+   "a_ar": "كل ٤-٦ أسابيع. لو مفيش تغير في الوزن أو الأرقام أو القياسات لمدة ٣ أسابيع، وقتها عدّل حاجة واحدة بس.",
+   "source": {
+    "name": "NIDDK – الأكل الصحي والنشاط لإدارة الوزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q098",
+   "cat": "energy",
+   "q_ar": "ليه بتعب بعد الأكل؟",
+   "q_en": "Why am I sleepy after eating?",
+   "a_ar": "وجبة كبيرة عالية الكارب والسكر بترفع السكر بسرعة وبعدها بينزل، وده بيجيب نعاس. قلل الحجم وزوّد البروتين والألياف.",
+   "source": {
+    "name": "منظمة الصحة العالمية – الأكل الصحي",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q099",
+   "cat": "energy",
+   "q_ar": "إزاي أزيد طاقتي من غير كافيين؟",
+   "q_en": "How do I get energy without caffeine?",
+   "a_ar": "نوم منتظم، حركة يومية، مية كفاية، وأكل موزّع. لو التعب مستمر مع نوم كويس، اعمل تحليل دم.",
+   "source": {
+    "name": "NHLBI – قلة النوم",
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q100",
+   "cat": "energy",
+   "q_ar": "المشي بعد الأكل بيساعد؟",
+   "q_en": "Does walking after meals help?",
+   "a_ar": "أيوه، مشي ١٠-١٥ دقيقة بعد الأكل بيساعد على تنظيم السكر وبيقلل الإحساس بالخمول.",
+   "source": {
+    "name": "CDC – توصيات النشاط البدني",
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/index.html"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q101",
+   "cat": "medical",
+   "q_ar": "إمتى أعمل تحليل دم؟",
+   "q_en": "When should I get blood work?",
+   "a_ar": "لو في تعب مستمر، تغير وزن غير مبرر، أو تاريخ عائلي لأمراض مزمنة. الطبيب هو اللي يحدد التحاليل المناسبة.",
+   "source": {
+    "name": "NIDDK – الوقاية من السكري من النوع الثاني",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-type-2-diabetes"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  },
+  {
+   "id": "q102",
+   "cat": "medical",
+   "q_ar": "أعراض نقص الحديد إيه؟",
+   "q_en": "What are low iron symptoms?",
+   "a_ar": "تعب، شحوب، ضيق نفس مع المجهود، ودوخة. التشخيص بتحليل، ومتبدأش مكملات حديد من نفسك.",
+   "source": {
+    "name": "NIH ODS – الحديد",
+    "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+   },
+   "reviewed": "2026-12",
+   "published": true
+  }
+ ]
+}

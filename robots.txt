@@ -1,0 +1,12 @@
+# robots.txt — صحتنا (Personal Health AI)
+User-agent: *
+Allow: /
+
+# زاحف إعلانات جوجل
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+Sitemap: https://mostafa2027hisham-tech.github.io/sitemap.xml

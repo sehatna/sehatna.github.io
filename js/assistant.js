@@ -1,0 +1,281 @@
+/* المساعد الصحي: بحث في قاعدة أسئلة وأجوبة محلية (مش ذكاء اصطناعي) */
+(function () {
+  'use strict';
+  var DATA_URL = '/data/qa.json';
+  var LS = {
+    open: 'phai-ai-open', favs: 'phai-ai-favs', rates: 'phai-ai-rates', hist: 'phai-ai-hist'
+  };
+  var CATS = {
+    nutrition: 'التغذية', exercise: 'التمرين', weightloss: 'إنقاص الوزن', muscle: 'بناء العضل',
+    sleep: 'النوم', supplements: 'المكملات', hydration: 'المياه والترطيب', general: 'الصحة العامة',
+    injury: 'الإصابات والوقاية', progress: 'القياسات والتقدم', energy: 'الطاقة', medical: 'متى تروح لدكتور'
+  };
+  var db = null, state = { view: 'home', q: '', cat: '', item: null, tab: 'cats' };
+
+  function read(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[^\w\u0600-\u06FF ]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function search(q, cat) {
+    if (!db) return [];
+    var nq = norm(q);
+    var words = nq ? nq.split(' ').filter(Boolean) : [];
+    var items = db.items.filter(function (i) { return i.published !== false; });
+    if (cat) items = items.filter(function (i) { return i.cat === cat; });
+    if (!words.length) return items;
+    var scored = [];
+    items.forEach(function (i) {
+      var hay = norm(i.q_ar + ' ' + i.q_en + ' ' + i.a_ar);
+      var title = norm(i.q_ar + ' ' + i.q_en);
+      var s = 0;
+      words.forEach(function (w) {
+        if (title.indexOf(w) > -1) s += 6;
+        if (hay.indexOf(w) > -1) s += 2;
+      });
+      if (s > 0) scored.push({ i: i, s: s });
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.map(function (x) { return x.i; });
+  }
+
+  function itemById(id) { return db ? db.items.filter(function (i) { return i.id === id; })[0] : null; }
+
+  /* ---------- markup ---------- */
+  var root, btn, panel, bodyEl;
+
+  function build() {
+    root = document.createElement('div');
+    root.className = 'aiw';
+    root.innerHTML =
+      '<button type="button" class="aiw-btn" id="aiwBtn" aria-label="افتح المساعد الصحي" aria-expanded="false">' +
+        '<img src="/assistant-64.png" alt="" width="34" height="34">' +
+      '</button>' +
+      '<section class="aiw-panel" id="aiwPanel" aria-label="المساعد الصحي" aria-hidden="true">' +
+        '<header class="aiw-head">' +
+          '<img src="/assistant-32.png" alt="" width="26" height="26" class="aiw-avatar">' +
+          '<div class="aiw-titles"><strong>المساعد الصحي</strong><span>بحث في قاعدة أسئلة وأجوبة موثقة</span></div>' +
+          '<button type="button" class="aiw-icon" data-act="min" aria-label="صغّر">–</button>' +
+          '<button type="button" class="aiw-icon" data-act="close" aria-label="اقفل">×</button>' +
+        '</header>' +
+        '<div class="aiw-search"><input id="aiwInput" type="search" placeholder="اسأل أو دوّر… (عربي أو English)" autocomplete="off"><button type="button" class="aiw-go" data-act="search">دوّر</button></div>' +
+        '<div class="aiw-tabs"><button type="button" data-tab="cats" class="on">الأقسام</button><button type="button" data-tab="favs">المفضلة</button><button type="button" data-tab="hist">آخر أسئلتي</button></div>' +
+        '<div class="aiw-body" id="aiwBody"></div>' +
+        '<footer class="aiw-foot">معلومة تثقيفية مش تشخيص. لو عندك أعراض خطيرة كلّم دكتور.</footer>' +
+      '</section>';
+    document.body.appendChild(root);
+    btn = root.querySelector('#aiwBtn');
+    panel = root.querySelector('#aiwPanel');
+    bodyEl = root.querySelector('#aiwBody');
+    btn.addEventListener('click', function () { toggle(); });
+    panel.addEventListener('click', onClick);
+    panel.querySelector('#aiwInput').addEventListener('input', function (e) {
+      state.q = e.target.value; state.view = 'results'; render();
+    });
+    panel.querySelector('#aiwInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { state.q = e.target.value; state.view = 'results'; render(); }
+    });
+    setOpen(read(LS.open, false), true);
+    load();
+  }
+
+  function onClick(e) {
+    var b = e.target.closest('[data-act],[data-tab],[data-cat],[data-item],[data-fav],[data-rate]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'close') { setOpen(false); return; }
+    if (act === 'min') { setOpen(false); return; }
+    if (act === 'back') { state.view = 'home'; state.item = null; render(); return; }
+    if (act === 'home') { state.view = 'home'; state.item = null; state.q = ''; var inp = panel.querySelector('#aiwInput'); if (inp) inp.value = ''; render(); return; }
+    if (act === 'search') { state.q = panel.querySelector('#aiwInput').value; state.view = 'results'; render(); return; }
+    var tab = b.getAttribute('data-tab');
+    if (tab) { state.tab = tab; state.view = 'home'; render(); return; }
+    var cat = b.getAttribute('data-cat');
+    if (cat) { state.cat = state.cat === cat ? '' : cat; state.view = 'results'; render(); return; }
+    var it = b.getAttribute('data-item');
+    if (it) { openItem(it); return; }
+    var fav = b.getAttribute('data-fav');
+    if (fav) { toggleFav(fav); return; }
+    var rate = b.getAttribute('data-rate');
+    if (rate) {
+      var rates = read(LS.rates, {});
+      rates[state.item.id] = Number(rate);
+      write(LS.rates, rates);
+      render();
+      return;
+    }
+  }
+
+  function toggleFav(id) {
+    var favs = read(LS.favs, []);
+    var i = favs.indexOf(id);
+    if (i > -1) favs.splice(i, 1); else favs.push(id);
+    write(LS.favs, favs);
+    render();
+  }
+
+  function openItem(id) {
+    var it = itemById(id);
+    if (!it) return;
+    state.item = it; state.view = 'item';
+    var hist = read(LS.hist, []);
+    hist = hist.filter(function (x) { return x !== id; });
+    hist.unshift(id);
+    write(LS.hist, hist.slice(0, 20));
+    render();
+  }
+
+  function setOpen(open, silent) {
+    if (!panel) return;
+    panel.classList.toggle('open', !!open);
+    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('hidden', !!open);
+    if (!silent) write(LS.open, !!open);
+    if (open) { var i = panel.querySelector('#aiwInput'); if (i && window.innerWidth > 480) setTimeout(function () { i.focus(); }, 220); }
+  }
+  function toggle() { setOpen(!panel.classList.contains('open')); }
+
+  /* ---------- render ---------- */
+  function itemRow(it) {
+    return '<button type="button" class="aiw-item" data-item="' + it.id + '">' +
+      '<span class="aiw-item-q">' + esc(it.q_ar) + '</span>' +
+      '<span class="aiw-item-c">' + esc(CATS[it.cat] || '') + '</span></button>';
+  }
+
+  function render() {
+    if (!bodyEl) return;
+    if (!db) { bodyEl.innerHTML = '<div class="aiw-empty">بجيب قاعدة الأسئلة…</div>'; return; }
+    panel.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === (state.view === 'home' ? state.tab : ''));
+    });
+    if (state.view === 'item' && state.item) { renderItem(); return; }
+    if (state.view === 'results') {
+      var res = search(state.q, state.cat);
+      var head = '<div class="aiw-reshead">' +
+        (state.cat ? '<button type="button" class="aiw-chip on" data-cat="' + state.cat + '">' + esc(CATS[state.cat]) + ' ×</button>' : '') +
+        '<span>' + res.length + ' نتيجة</span></div>';
+      if (!res.length) {
+        bodyEl.innerHTML = head + '<div class="aiw-empty"><strong>مفيش إجابة عندي للسؤال ده.</strong>' +
+          '<p>قاعدة الأسئلة بتتوسّع باستمرار، ومفيش عندي إجابة موثوقة للسؤال ده دلوقتي. جرّب كلمة تانية أو اختار قسم. ولو الموضوع صحي ومقلق، اسأل دكتور.</p>' +
+          '<button type="button" class="aiw-link" data-act="home">رجوع للأقسام</button></div>';
+        return;
+      }
+      bodyEl.innerHTML = head + '<div class="aiw-list">' + res.slice(0, 40).map(itemRow).join('') + '</div>';
+      return;
+    }
+    if (state.view === 'home') {
+      if (state.tab === 'favs') {
+        var favs = read(LS.favs, []).map(itemById).filter(Boolean);
+        bodyEl.innerHTML = favs.length ? '<div class="aiw-list">' + favs.map(itemRow).join('') + '</div>'
+          : '<div class="aiw-empty">مفيش أسئلة في المفضلة. اضغط النجمة في أي إجابة.</div>';
+        return;
+      }
+      if (state.tab === 'hist') {
+        var hist = read(LS.hist, []).map(itemById).filter(Boolean);
+        bodyEl.innerHTML = hist.length ? '<div class="aiw-list">' + hist.map(itemRow).join('') + '</div>'
+          : '<div class="aiw-empty">لسه مسألتش حاجة. اكتب سؤالك فوق.</div>';
+        return;
+      }
+      var counts = {};
+      db.items.forEach(function (i) { if (i.published !== false) counts[i.cat] = (counts[i.cat] || 0) + 1; });
+      bodyEl.innerHTML = '<div class="aiw-cats">' + Object.keys(CATS).map(function (k) {
+        return '<button type="button" class="aiw-cat" data-cat="' + k + '">' + esc(CATS[k]) +
+          '<span>' + (counts[k] || 0) + '</span></button>';
+      }).join('') + '</div>';
+      return;
+    }
+  }
+
+  function renderItem() {
+    var it = state.item;
+    var favs = read(LS.favs, []);
+    var rates = read(LS.rates, {});
+    var myRate = rates[it.id] || 0;
+    var related = db.items.filter(function (x) { return x.cat === it.cat && x.id !== it.id && x.published !== false; }).slice(0, 3);
+    bodyEl.innerHTML =
+      '<div class="aiw-detail">' +
+        '<button type="button" class="aiw-back" data-act="back">→ رجوع</button>' +
+        '<h3>' + esc(it.q_ar) + '</h3>' +
+        (it.q_en ? '<p class="aiw-en">' + esc(it.q_en) + '</p>' : '') +
+        '<p class="aiw-ans">' + esc(it.a_ar) + '</p>' +
+        (it.caveat ? '<p class="aiw-caveat">' + esc(it.caveat) + '</p>' : '') +
+        '<div class="aiw-src">المصدر: <a href="' + esc(it.source.url) + '" target="_blank" rel="noopener nofollow">' + esc(it.source.name) + '</a>' +
+          '<span>آخر مراجعة: ' + esc(it.reviewed) + '</span></div>' +
+        '<div class="aiw-actions">' +
+          '<button type="button" class="aiw-star' + (favs.indexOf(it.id) > -1 ? ' on' : '') + '" data-fav="' + it.id + '">' +
+            (favs.indexOf(it.id) > -1 ? '★ في المفضلة' : '☆ ضيف للمفضلة') + '</button>' +
+          '<div class="aiw-rate"><span>قيّم الإجابة:</span>' +
+            [1,2,3,4,5].map(function (n) {
+              return '<button type="button" class="aiw-r' + (myRate >= n ? ' on' : '') + '" data-rate="' + n + '" aria-label="' + n + ' من 5">★</button>';
+            }).join('') + '</div>' +
+        '</div>' +
+        (related.length ? '<div class="aiw-related"><div class="aiw-related-t">أسئلة قريبة</div>' + related.map(itemRow).join('') + '</div>' : '') +
+      '</div>';
+    bodyEl.scrollTop = 0;
+  }
+
+  var SB = { url: 'https://ivhgwqfjwsttslbocapz.supabase.co', key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz' };
+
+  function mapRow(r) {
+    return {
+      id: r.id, cat: r.cat, q_ar: r.q_ar, q_en: r.q_en || '', a_ar: r.a_ar,
+      source: { name: r.source_name || '', url: r.source_url || '#' },
+      reviewed: (r.reviewed_on || '').slice(0, 7), published: true, caveat: r.caveat || ''
+    };
+  }
+
+  /* الأسئلة بتتحمّل من قاعدة البيانات (Supabase) ولو مش متاحة نرجع للملف المحلي */
+  function load() {
+    var q = SB.url + '/rest/v1/qa_questions?select=id,cat,q_ar,q_en,a_ar,source_name,source_url,reviewed_on,caveat' +
+      '&published=eq.true&order=sort_order.asc&limit=1000';
+    fetch(q, { headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key }, cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('db'); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+        db = { source: 'db', items: rows.map(mapRow) };
+        render();
+      })
+      .catch(function () {
+        fetch(DATA_URL, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+          db = d; db.source = 'file'; render();
+        }).catch(function () {
+          if (bodyEl) bodyEl.innerHTML = '<div class="aiw-empty">مش قادر أحمّل قاعدة الأسئلة دلوقتي.</div>';
+        });
+      });
+  }
+
+  /* hide the launcher while a modal/dialog is open so it never covers it */
+  function watchModals() {
+    setInterval(function () {
+      if (!root) return;
+      var open = false;
+      document.querySelectorAll('[class*="modal"],[class*="Modal"],dialog[open],[aria-modal="true"]').forEach(function (el) {
+        if (root.contains(el)) return;
+        var cs = getComputedStyle(el);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 40) open = true;
+      });
+      root.classList.toggle('behind-modal', open);
+    }, 500);
+  }
+
+  function boot() {
+    build();
+    render();
+    watchModals();
+    window.PhaiAssistant = { open: function () { setOpen(true); }, close: function () { setOpen(false); }, search: function (q) { state.q = q; state.view = 'results'; render(); setOpen(true); }, source: function () { return db ? db.source : null; }, count: function () { return db ? db.items.length : 0; } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
