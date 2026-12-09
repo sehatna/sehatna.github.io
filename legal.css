@@ -63,3 +63,12 @@ a:hover{ text-decoration:underline; }
   body{ font-size:16.5px; }
 }
 h1,h2,h3{font-family:var(--font-display)}
+
+/* غلاف المقال */
+.art-cover{ margin:0 0 14px; border-radius:12px; overflow:hidden; line-height:0; background:#0B2545; border:1px solid var(--line); }
+.art-cover img{ display:block; width:100%; height:auto; }
+.lg-doc .art-list{ list-style:none; padding:0; margin:0 0 14px; }
+.lg-doc .art-list li{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); margin:0; }
+.lg-doc .art-list li:last-child{ border-bottom:0; }
+.art-list img{ width:76px; height:40px; border-radius:7px; flex:0 0 auto; display:block; }
+.art-list .art-tx{ font-size:13.5px; line-height:1.7; }
