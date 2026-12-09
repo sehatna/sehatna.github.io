@@ -125,6 +125,25 @@
     return listTests();
   }
 
+  /* ---------- الفحص القصير (على الجهاز بس، مش بيتزامن ولا بيتبعت للسيرفر) ---------- */
+  function getScreen() {
+    var s = read('screen', null);
+    if (!s || typeof s !== 'object' || s.v !== 1) return null;
+    return { v: 1, any: !!s.any, at: s.at || '' };
+  }
+  function saveScreen(obj) {
+    var val = { v: 1, any: !!(obj && obj.any), at: new Date().toISOString() };
+    write('screen', val);
+    return val;
+  }
+  function withScreen(p) {
+    var o = {};
+    var src = p && typeof p === 'object' ? p : {};
+    for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) o[k] = src[k];
+    o.__screen = getScreen();
+    return o;
+  }
+
   /* ---------- plans ---------- */
   function usable(kind, built) {
     // A plan built from an incomplete profile is not worth caching: it would
@@ -138,13 +157,13 @@
   function plan(kind) {
     var cached = read(kind, null);
     if (cached && usable(kind, cached)) return cached;
-    var profile = read('profile', null) || {};
+    var profile = withScreen(read('profile', null) || {});
     var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
     if (usable(kind, built)) write(kind, built);
     return built;
   }
   function rebuild(kind) {
-    var profile = read('profile', null) || {};
+    var profile = withScreen(read('profile', null) || {});
     var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
     if (usable(kind, built)) write(kind, built);
     return built;
@@ -164,8 +183,8 @@
       entries: entries,
       tests: tests,
       scores: lib().computeScores(profile, entries, tests),
-      workout: read('workout', null) || lib().buildProgram(profile),
-      nutrition: read('nutrition', null) || lib().buildNutrition(profile)
+      workout: read('workout', null) || lib().buildProgram(withScreen(profile)),
+      nutrition: read('nutrition', null) || lib().buildNutrition(withScreen(profile))
     };
   }
 
@@ -616,7 +635,8 @@
       messages: read('messages', []),
       meals: read('meals', []),
       measurements: read('measurements', []),
-      photos: read('photos', [])
+      photos: read('photos', []),
+      screen: read('screen', null)
     };
   }
   function storageBytes() {
@@ -853,6 +873,8 @@
     mealTotals: function (date) { return mealTotals(mealsBetween(date, date)); },
 
     storageInfo: function () { return { bytes: storageBytes(), entries: read('entries', []).length, tests: read('tests', []).length, messages: read('messages', []).length, hasProfile: !!read('profile', null) }; },
-    clearAll: clearAll
+    clearAll: clearAll,
+    getScreen: getScreen,
+    saveScreen: saveScreen
   };
 })();

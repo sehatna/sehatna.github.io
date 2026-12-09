@@ -1123,3 +1123,12 @@ html[data-theme="dark"] .made-en{color:#8FB4D6}
 .crash-box p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.7}
 .crash-box .btn{align-self:flex-start}
 .lp-vitals-cap{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.7}
+
+/* ---------- الأمان والتنبيهات (تقديري / فحص سريع) ---------- */
+.est-note{display:flex;align-items:flex-start;gap:8px;margin:10px 2px 4px;font-size:12px;line-height:1.7;color:var(--muted)}
+.est-note svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px;color:var(--muted)}
+.safety-card{border:1px solid rgba(201,162,39,.45);background:rgba(201,162,39,.07);margin-bottom:14px}
+.safety-card .card-head h2{font-size:15px}
+.safety-card p{margin:0 0 8px;font-size:13px;line-height:1.85;color:var(--text)}
+.safety-card .safety-note{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.notice.warn{border-color:rgba(201,162,39,.5);background:rgba(201,162,39,.08)}

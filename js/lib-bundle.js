@@ -442,16 +442,44 @@ function buildNutrition(profile) {
   const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (female ? -161 : 5));
   const factor = ACTIVITY_FACTOR[p.activityLevel] || 1.375;
   const tdee = Math.round(bmr * factor);
+  const bmi = weight && height ? weight / Math.pow(height / 100, 2) : null;
   const goal = p.goal || 'لياقة عامة';
+  /* الفحص القصير بيتخزن على الجهاز بس ومش بيتبعت للسيرفر */
+  const screened = !!(p.__screen && p.__screen.any === true);
+
+  /* قواعد أمان: أهداف النزول بتتوقف في الحالات الحساسة */
+  const blocked = [];
+  if (age < 18) blocked.push({ code: 'under18', msg: 'عندك أقل من 18 سنة، فما بنحسبش خطط نزول وزن ولا عجز سعرات. راجع طبيب أو أخصائي تغذية مع ولي أمرك، وتقدر تستخدم الموقع على سعرات الثبات.' });
+  if (bmi != null && bmi < 18.5) blocked.push({ code: 'lowbmi', msg: 'مؤشر كتلة جسمك ' + (Math.round(bmi * 10) / 10) + '، وده أقل من 18.5. النزول مش مناسب لحالتك، ولو حاسس إنك محتاج تخس راجع أخصائي تغذية الأول.' });
+  if (screened) blocked.push({ code: 'screen', msg: 'انت ذكرت حمل أو رضاعة أو حالة طبية مزمنة أو أدوية بانتظام، فما بنحسبش عجز سعرات ولا خطط قوية. الأرقام هنا تقديرية وراجع طبيبك قبل أي تغيير.' });
+  const wantsLoss = goal === 'خسارة دهون';
+  const lossBlocked = wantsLoss && blocked.length > 0;
+
   let adjust = 0;
-  if (goal === 'خسارة دهون') adjust = -0.18;
-  else if (goal === 'بناء عضل') adjust = 0.10;
+  if (wantsLoss && !lossBlocked) adjust = -0.18;
+  else if (goal === 'بناء عضل' && !screened) adjust = 0.10;
   else if (goal === 'زيادة القوة') adjust = 0.05;
   else if (goal === 'تحسين التحمل') adjust = 0.05;
   else if (goal === 'تناسق وتوازن') adjust = 0.03;
   let kcal = Math.round((tdee * (1 + adjust)) / 10) * 10;
+  /* الحد الأدنى الآمن: 1200 أنثى / 1500 ذكر، ومش أقل من BMR المحسوب.
+     المصدر: NHS — Healthy weight (خسارة 0.5–1 كجم في الأسبوع كحد أقصى معتدل)
+     https://www.nhs.uk/live-well/healthy-weight/
+     وسقف العجز 500 سعرة/يوم مبني على نفس التوصية (عجز ~500 سعرة ≈ 0.5 كجم/أسبوع).
+     الحد المطلق 1200/1500 شائع في الإرشادات العامة ولسه محتاج توثيق أدق في صفحة المنهجية (TODO). */
   const floor = female ? 1200 : 1500;
-  if (kcal < floor) { kcal = floor; notes.push('قللت السعرات لأقل حد آمن (' + floor + ' سعرة) بدل الحساب الرياضي.'); }
+  const minSafe = Math.max(floor, bmr);
+  if (adjust < 0) {
+    /* سقف العجز: 500 سعرة/يوم أو 20% من الاحتياج، أيهما أقل */
+    const maxDeficit = Math.min(500, Math.round(tdee * 0.2));
+    const lowestAllowed = Math.max(minSafe, tdee - maxDeficit);
+    if (kcal < lowestAllowed) {
+      kcal = Math.round(lowestAllowed / 10) * 10;
+      notes.push('سعرات النزول اتظبطت على أقصى عجز آمن: ' + maxDeficit + ' سعرة في اليوم كحد أقصى، ومش أقل من ' + minSafe + ' سعرة.');
+    }
+  }
+  if (kcal < minSafe) { kcal = Math.round(minSafe / 10) * 10; notes.push('السعرات اترفعت للحد الأدنى الآمن (' + minSafe + ' سعرة) بدل الحساب الرياضي.'); }
+  const weeklyKg = Math.round(((kcal - tdee) * 7 / 7700) * 100) / 100;
 
   const proteinPerKg = goal === 'خسارة دهون' ? 2.0 : goal === 'بناء عضل' ? 1.8 : 1.6;
   let protein = Math.round(weight * proteinPerKg);
@@ -544,8 +572,10 @@ function buildNutrition(profile) {
     available: true,
     targets: {
       bmr, tdee, kcal, protein, carbs, fat, fiber, waterMl,
-      proteinPerKg, goal
+      proteinPerKg, goal, bmi: bmi == null ? null : Math.round(bmi * 10) / 10,
+      weeklyKg, age, screened, lossBlocked
     },
+    blocked,
     dayTotal: {
       kcal: Math.round(dayTotal.kcal),
       protein: Math.round(dayTotal.protein),

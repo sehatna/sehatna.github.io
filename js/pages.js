@@ -53,6 +53,20 @@
   /* ---------- helpers ---------- */
   function profile() { return (window.App && window.App.profile) || null; }
 
+  /* تنبيه ثابت إن الأرقام تقديرية */
+  function estNote(extra) {
+    return '<p class="est-note">' + icon('info') + '<span>الأرقام تقديرية ومبنية على البيانات اللي في ملفك، ومش قياس طبي.' + (extra ? ' ' + extra : '') + '</span></p>';
+  }
+
+  function safetyCard(plan) {
+    if (!plan || !plan.blocked || !plan.blocked.length) return '';
+    return '<div class="card safety-card">' +
+      '<div class="card-head"><span class="card-icon">' + icon('shield') + '</span><h2>قبل ما تبدأ</h2></div>' +
+      plan.blocked.map(function (b) { return '<p>' + esc(b.msg) + '</p>'; }).join('') +
+      '<p class="safety-note">لو عندك حالة طبية، الأرقام هنا للاسترشاد بس. القرار النهائي لطبيبك.</p>' +
+      '</div>';
+  }
+
   function ageOf(b) {
     if (!b) return null;
     const d = new Date(b); if (isNaN(d.getTime())) return null;
@@ -393,7 +407,8 @@
       'تسعة مؤشرات منفصلة، ومؤشر استشفاء يومي. التقييم بيظهر بس لما تكون فيه بيانات مسجلة، ومش تشخيص طبي.',
       '<a class="btn btn-ghost" href="#/tracker">' + icon('clipboard') + 'سجّل بياناتك</a>');
 
-    if (!sc) { return html + '<article class="card"><div class="empty">' + icon('activity') + '<strong>جاري الحساب…</strong></div></article>'; }
+    if (!sc) { return html + estNote() + '<article class="card"><div class="empty">' + icon('activity') + '<strong>جاري الحساب…</strong></div></article>'; }
+    html += estNote();
 
     const ring = window.Charts.ring({
       size: 150, stroke: 12,
@@ -534,7 +549,7 @@
   function reportsPage() {
     const rep = (window.App && window.App.report) || null;
     let html = pageHead('التقارير', 'تقرير أسبوعي بيتولد من تسجيلاتك، ومقارنة شهرية للوزن والالتزام.',
-      '<a class="btn btn-ghost" href="#/tracker">' + icon('clipboard') + 'سجّل بياناتك</a>');
+      '<a class="btn btn-ghost" href="#/tracker">' + icon('clipboard') + 'سجّل بياناتك</a>') + estNote();
 
     if (!rep || !rep.available) {
       html += '<article class="card"><div class="empty">' + icon('chart') + '<strong>التقرير محتاج بيانات</strong><span>' + esc((rep && rep.message) || 'سجّل أيامك الأول.') + '</span></div>' +
@@ -722,6 +737,15 @@
       '</article>' +
 
       '<article class="card">' +
+        '<div class="card-head"><span class="card-icon">' + icon('shield') + '</span><h2>فحص سريع قبل الخطة</h2>' +
+        '<span class="hint">' + icon('lock') + ' بيتخزن على جهازك بس</span></div>' +
+        '<p style="font-size:12.5px;color:var(--text-2);margin:0 0 12px">السؤال ده مش تشخيص، ومش بيتخزن على السيرفر. لو الإجابة «أيوه» بنوقف خطط النزول والخطط القوية وننصحك تراجع طبيبك.</p>' +
+        '<div class="form-grid">' +
+          field({ name: 'screenAny', label: 'هل فيه حمل أو رضاعة، أو حالة طبية مزمنة، أو أدوية بتاخدها بانتظام؟', type: 'select', options: ['لأ', 'أيوه'], value: (window.API && window.API.getScreen && window.API.getScreen() && window.API.getScreen().any) ? 'أيوه' : (window.API && window.API.getScreen && window.API.getScreen() ? 'لأ' : ''), span: true }) +
+        '</div>' +
+      '</article>' +
+
+      '<article class="card">' +
         '<div class="card-head"><span class="card-icon">' + icon('shield') + '</span><h2>الحالة الصحية</h2>' +
         '<span class="hint">' + icon('lock') + ' مشفّرة في قاعدة البيانات</span></div>' +
         '<div class="form-grid">' +
@@ -767,6 +791,10 @@
       '<a class="btn btn-ghost" href="#/profile">' + icon('settings') + 'عدّل الملف</a>' +
       '<button class="btn btn-primary" data-action="rebuild-workout">' + icon('spark') + 'أعد بناء الخطة</button>');
     if (!p) html += '<div class="notice info">' + icon('info') + '<div>لسه مفيش ملف صحي، فالخطة دي مبنية على إعدادات افتراضية (مبتدئ، بدون أدوات). كمّل ملفك عشان تتظبط على مقاسك.</div></div>';
+    if (window.API && window.API.getScreen && window.API.getScreen() && window.API.getScreen().any) {
+      html += '<div class="notice warn">' + icon('shield') + '<div>انت ذكرت في الفحص السريع حمل/رضاعة أو حالة مزمنة أو أدوية. خطة التمرين دي مقترح عام، ومرّنها على طبيبك قبل ما تبدأ، ووقف فورًا لو حسّيت بأي ألم.</div></div>';
+    }
+    html += estNote();
     html += '<div id="workoutBody"><article class="card"><div class="empty">' + icon('spark') + '<strong>بجهّز خطتك…</strong></div></article></div>';
     return html;
   }
@@ -857,14 +885,14 @@
         '<div class="form-actions" style="justify-content:center"><a class="btn btn-primary" href="#/profile">كمّل الملف الصحي</a></div></article>';
     }
     const t = plan.targets;
-    let html = '<div class="macros">' +
+    let html = safetyCard(plan) + '<div class="macros">' +
       '<div class="macro"><div class="k">' + icon('flame') + 'السعرات</div><div class="v">' + t.kcal + ' <span class="u">سعرة</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('dumbbell') + 'البروتين</div><div class="v">' + t.protein + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('apple') + 'الكارب</div><div class="v">' + t.carbs + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('heart') + 'الدهون</div><div class="v">' + t.fat + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('spark') + 'الألياف</div><div class="v">' + t.fiber + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('drop') + 'المياه</div><div class="v">' + (t.waterMl / 1000).toFixed(1) + ' <span class="u">لتر</span></div></div>' +
-    '</div>';
+    '</div>' + estNote(t.weeklyKg != null && t.weeklyKg !== 0 ? 'على الخطة دي التغيير المتوقع حوالي ' + (t.weeklyKg > 0 ? '+' : '') + t.weeklyKg + ' كجم في الأسبوع.' : '');
 
     html += '<div class="card mt-16"><div class="card-head" style="margin-bottom:8px">' +
       '<span class="card-icon">' + icon('activity') + '</span><h2>الأساس الحسابي</h2>' +
@@ -1800,10 +1828,29 @@
       if (!data.birthDate) { msg.className = 'form-msg err'; msg.textContent = 'تاريخ الميلاد مطلوب.'; return; }
       if (!data.sex) { msg.className = 'form-msg err'; msg.textContent = 'اختر الجنس.'; return; }
 
+      /* حماية الفئات الحساسة: منع هدف النزول لمن هو تحت 18 أو مؤشره أقل من 18.5 */
+      const ageNow = ageOf(data.birthDate);
+      const hNow = Number(data.heightCm), wNow = Number(data.weightKg);
+      const bmiNow = hNow > 0 && wNow > 0 ? wNow / Math.pow(hNow / 100, 2) : null;
+      if (data.goal === 'خسارة دهون') {
+        if (ageNow != null && ageNow < 18) {
+          msg.className = 'form-msg err';
+          msg.textContent = 'عندك أقل من 18 سنة، فما بنحسبش أهداف نزول وزن. اختار «لياقة عامة» أو راجع طبيب/أخصائي تغذية مع ولي أمرك.';
+          return;
+        }
+        if (bmiNow != null && bmiNow < 18.5) {
+          msg.className = 'form-msg err';
+          msg.textContent = 'مؤشر كتلة جسمك ' + (Math.round(bmiNow * 10) / 10) + '، وده أقل من 18.5، فهدف النزول مش مناسب. راجع أخصائي تغذية الأول.';
+          return;
+        }
+      }
+
       btn.disabled = true;
       msg.className = 'form-msg';
       msg.textContent = 'بيتحفظ…';
       try {
+        const screenAns = (fd.get('screenAny') || '').toString().trim();
+        if (window.API && window.API.saveScreen) window.API.saveScreen({ any: screenAns === 'أيوه' });
         const res = await window.API.saveProfile(data);
         window.App.profile = res.profile;
         window.App.me.hasProfile = true;
