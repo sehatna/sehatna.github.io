@@ -730,7 +730,14 @@
 
     getProfile: function () { return Promise.resolve({ profile: read('profile', null) }); },
     saveProfile: function (profile) {
-      var p = normalizeProfile(profile);
+      /* الاستمارة مش فيها حقل الصورة، فلو الحفظ جاي منها من غير avatar
+         بنحافظ على الصورة المحفوظة بدل ما نمسحها */
+      var src = (profile && typeof profile === 'object') ? Object.assign({}, profile) : {};
+      if (src.avatar === undefined) {
+        var prev = read('profile', null) || {};
+        src.avatar = prev.avatar || '';
+      }
+      var p = normalizeProfile(src);
       if (!p.name) return Promise.reject(new Error('الاسم مطلوب.'));
       if (!write('profile', p)) return Promise.reject(new Error('مساحة المتصفح امتلت، مقدرتش أحفظ. امسح صور قديمة من «تطور الجسم» وجرب تاني.'));
       if (session()) pushProfile(p).catch(function () {});
