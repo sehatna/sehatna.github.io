@@ -21,3 +21,8 @@
   .phc-yes,.phc-no{ flex:1 1 0; }
   .phc-more{ flex:0 0 auto; font-size:11px; padding:7px 2px; }
 }
+
+/* الشريط بياخد مساحته من تحت بدل ما يغطي المحتوى، وزرار المساعد بيتحرك فوقه */
+html.phc-on body{padding-bottom:var(--phc-h,120px)}
+html.phc-on .aiw{bottom:calc(var(--phc-h,120px) + 16px)}
+html.phc-on #toast{bottom:calc(var(--phc-h,120px) + 20px)}

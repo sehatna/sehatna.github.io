@@ -142,6 +142,31 @@
           '<a class="btn btn-ghost btn-lg" href="#features" data-scroll="features">شوف إيه اللي جوه</a>' +
         '</div>' +
         '<p class="lp-note">مفيش كارت بنك، مفيش إعلانات بتتبعك، ومفيش بيانات بتطلع من جهازك.</p>' +
+        '<div class="lp-vitals" aria-hidden="true">' +
+          '<div class="vit">' +
+            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
+            '<circle cx="42" cy="42" r="34" class="vit-fill" style="--dash:56;stroke-dasharray:213.6;stroke-dashoffset:56"/></svg>' +
+            '<span class="vit-ic">' + icon('flame') + '</span><b>٢٥٨٠</b><small>سعرة</small></div>' +
+          '<div class="vit">' +
+            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
+            '<circle cx="42" cy="42" r="34" class="vit-fill sky" style="--dash:78;stroke-dasharray:213.6;stroke-dashoffset:78"/></svg>' +
+            '<span class="vit-ic">' + icon('dumbbell') + '</span><b>١٢٦</b><small>جم بروتين</small></div>' +
+          '<div class="vit">' +
+            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
+            '<circle cx="42" cy="42" r="34" class="vit-fill ok" style="--dash:112;stroke-dasharray:213.6;stroke-dashoffset:112"/></svg>' +
+            '<span class="vit-ic">' + icon('drop') + '</span><b>١٢</b><small>كوب مياه</small></div>' +
+          '<div class="vit">' +
+            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
+            '<circle cx="42" cy="42" r="34" class="vit-fill gold" style="--dash:70;stroke-dasharray:213.6;stroke-dashoffset:70"/></svg>' +
+            '<span class="vit-ic">' + icon('moon') + '</span><b>٧:٣٠</b><small>نوم</small></div>' +
+        '</div>' +
+        '<div class="lp-strip" aria-hidden="true">' +
+          '<span class="lp-strip-item">' + icon('dumbbell') + ' خطة تمرين</span>' +
+          '<span class="lp-strip-item">' + icon('apple') + ' سعرات وماكروز</span>' +
+          '<span class="lp-strip-item">' + icon('moon') + ' نوم ومياه</span>' +
+          '<span class="lp-strip-item">' + icon('scale') + ' وزن وقياسات</span>' +
+          '<span class="lp-strip-item">' + icon('heart') + ' مؤشرات صحية</span>' +
+        '</div>' +
       '</header>' +
 
       '<section class="lp-feats" id="features"><h2>اللي بتاخده أول ما تبدأ</h2>' +
@@ -313,9 +338,42 @@
     render();
   }
 
+  /* ---------- PWA + معالجة أخطاء مش شاشة بيضا ---------- */
+  function bootPwa() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  }
+  function showCrash(message) {
+    var view = document.getElementById('view');
+    var box = document.getElementById('crashBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'crashBox';
+      box.className = 'crash-box';
+      box.setAttribute('role', 'alert');
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<strong>حصلت مشكلة غير متوقعة</strong>' +
+      '<p>الصفحة ما اتحملتش صح. بياناتك على الجهاز زي ما هي، ومفيش حاجة ضاعت.</p>' +
+      '<button type="button" class="btn btn-primary" onclick="location.reload()">حدّث الصفحة</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="try{localStorage.clear();}catch(e){}location.reload()">ابدأ من جديد</button>' +
+      (message ? '<small style="opacity:.7">' + String(message).slice(0, 120) + '</small>' : '');
+    box.hidden = false;
+    if (view && !view.innerHTML.trim()) view.innerHTML = '';
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.target && e.target.tagName === 'SCRIPT') return; /* سكربت خارجي فشل تحميله */
+    showCrash(e && e.message);
+  });
+  window.addEventListener('unhandledrejection', function () { /* الفشل في طلب بيانات مش بيوقف الصفحة */ });
+
   /* ---------- events ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
+    bootPwa();
 
     window.App = {
       me: null, profile: null, authenticated: false,

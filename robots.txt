@@ -9,4 +9,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://mostafa2027hisham-tech.github.io/sitemap.xml
+Sitemap: https://sehatna.github.io/sitemap.xml

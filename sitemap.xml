@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://mostafa2027hisham-tech.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://mostafa2027hisham-tech.github.io/about.html</loc><priority>0.6</priority></url>
-  <url><loc>https://mostafa2027hisham-tech.github.io/contact.html</loc><priority>0.5</priority></url>
-  <url><loc>https://mostafa2027hisham-tech.github.io/privacy.html</loc><priority>0.4</priority></url>
-  <url><loc>https://mostafa2027hisham-tech.github.io/terms.html</loc><priority>0.4</priority></url>
-  <url><loc>https://mostafa2027hisham-tech.github.io/disclaimer.html</loc><priority>0.4</priority></url>
+  <url><loc>https://sehatna.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sehatna.github.io/about.html</loc><priority>0.6</priority></url>
+  <url><loc>https://sehatna.github.io/contact.html</loc><priority>0.5</priority></url>
+  <url><loc>https://sehatna.github.io/privacy.html</loc><priority>0.4</priority></url>
+  <url><loc>https://sehatna.github.io/terms.html</loc><priority>0.4</priority></url>
+  <url><loc>https://sehatna.github.io/disclaimer.html</loc><priority>0.4</priority></url>
 </urlset>

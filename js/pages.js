@@ -1516,6 +1516,7 @@
     if (!box) return;
     box.innerHTML = list.map(function (a) {
       return '<button type="button" class="art-item" data-art="' + esc(a.id) + '">' +
+        '<span class="art-thumb"><img src="/img/articles/' + esc(a.id) + '.svg" alt="" loading="lazy" width="220" height="124"></span>' +
         '<span class="art-cat">' + esc(a.cat) + '</span>' +
         '<span class="art-t">' + esc(a.title) + '</span>' +
         '<span class="art-s">' + esc(a.summary) + '</span>' +
@@ -1526,6 +1527,7 @@
 
   function artDetail(a) {
     return '<article class="card art-body">' +
+      '<img class="art-cover" src="/img/articles/' + esc(a.id) + '.svg" alt="غلاف المقال" width="1200" height="675">' +
       '<div class="card-head"><span class="card-icon">' + icon('chat') + '</span><h2>' + esc(a.title) + '</h2>' +
       '<span class="hint">' + esc(a.cat) + ' · ' + a.minutes + ' دقايق</span></div>' +
       a.sections.map(function (s) {

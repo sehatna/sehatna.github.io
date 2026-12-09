@@ -20,6 +20,8 @@
     document.documentElement.setAttribute('data-consent-ads', ads ? 'granted' : 'denied');
     var bar = document.getElementById(BAR_ID);
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    document.documentElement.classList.remove('phc-on');
+    document.documentElement.style.removeProperty('--phc-h');
     try {
       document.dispatchEvent(new CustomEvent('phai:consent', { detail: val }));
     } catch (e) {}
@@ -29,6 +31,16 @@
   function close() {
     var bar = document.getElementById(BAR_ID);
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+    document.documentElement.classList.remove('phc-on');
+    document.documentElement.style.removeProperty('--phc-h');
+  }
+
+  /* بنقيس ارتفاع الشريط عشان زرار المساعد العائم والمحتوى ميتغطوش تحته */
+  function syncOffset() {
+    var bar = document.getElementById(BAR_ID);
+    if (!bar) { document.documentElement.classList.remove('phc-on'); return; }
+    document.documentElement.classList.add('phc-on');
+    document.documentElement.style.setProperty('--phc-h', Math.round(bar.getBoundingClientRect().height) + 'px');
   }
 
   function open() {
@@ -50,6 +62,8 @@
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
+    syncOffset();
+    window.addEventListener('resize', syncOffset);
     wrap.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-phc]') : null;
       if (!t) return;
