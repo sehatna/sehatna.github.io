@@ -17,7 +17,7 @@
   --border-strong:#C8D7E7;
   --text:#0F1E33;
   --text-2:#3B4E67;
-  --muted:#6B7F97;
+  --muted:#56697F;
 
   --ok:#1F9D6B;
   --ok-bg:#E4F5EE;
@@ -451,7 +451,7 @@ html[data-theme="dark"] .notice.info{color:var(--sky-300)}
 .opt-s{font-size:11.5px;color:var(--muted)}
 .filters{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .chip{font:inherit;font-size:12.5px;padding:6px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
-.chip.on{background:var(--blue-500);border-color:var(--blue-500);color:#062034;font-weight:600}
+.chip.on{background:var(--blue-500);border-color:var(--blue-500);color:#fff;font-weight:600}
 .count-line{font-size:11.5px;color:var(--muted);margin:0 0 10px}
 .rec-grid{display:grid;grid-template-columns:1fr;gap:10px}
 .rec-card{display:flex;flex-direction:column;gap:4px;text-align:right;font:inherit;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:var(--card);cursor:pointer}
@@ -1208,3 +1208,10 @@ a.btn-ghost,.btn-ghost,.chip,.admin-chip{color:var(--text-2)}
 html[data-theme="dark"] a.btn-primary,html[data-theme="dark"] .btn-primary{color:#fff}
 html[data-theme="dark"] a.btn-ghost,html[data-theme="dark"] .btn-ghost,html[data-theme="dark"] .chip,html[data-theme="dark"] .admin-chip{color:var(--text)}
 html[data-theme="dark"] .hero a.btn-primary,html[data-theme="dark"] .hero .btn-primary{color:var(--navy-900)}
+
+/* ===== تباين إضافي: الشيب المختار والنصوص الثانوية ===== */
+.chip.on,.admin-chip.on{color:#fff}
+.admin-chip.on{background:var(--blue-500);border-color:var(--blue-500)}
+.fd-chip.on{color:var(--navy-900)}
+html[data-theme="dark"] .chip.on,html[data-theme="dark"] .admin-chip.on{background:var(--sky-300);border-color:var(--sky-300);color:#062034}
+html[data-theme="dark"] .fd-chip.on{color:var(--sky-300)}
