@@ -312,13 +312,22 @@
 
   /* ---------- data ---------- */
   async function loadStats() {
-    try { st.stats = await fn('stats'); } catch (e) { st.err = e.message; }
+    /* الأرقام بتيجي من دالة SQL آمنة على السيرفر (بتتحقق إن اللي بيطلب مدير) */
+    try {
+      st.stats = await rest('rpc/admin_stats', { method: 'POST', body: {} });
+    } catch (e) {
+      st.err = 'مش قادرين نجيب الأرقام دلوقتي. جرّب تحديث الصفحة.';
+    }
   }
   async function loadUsers() {
     try {
-      var r = await fn('users');
-      st.users = (r && r.users) || [];
-    } catch (e) { st.err = e.message; }
+      var rows = await rest('rpc/admin_users', { method: 'POST', body: { q: '', p_page: 1, p_per: 200 } });
+      st.users = Array.isArray(rows) ? rows : [];
+      st.usersTotal = (st.users[0] && st.users[0].total) || st.users.length;
+      st.err = '';
+    } catch (e) {
+      st.err = 'قائمة المستخدمين مش راجعة من السيرفر دلوقتي (' + String(e.message || '').slice(0, 80) + ').';
+    }
   }
   async function loadComments() {
     try {
