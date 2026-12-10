@@ -123,10 +123,16 @@
 
   async function checkAdmin() {
     if (!sess()) return false;
+    /* الفحص الأساسي: دالة SQL على السيرفر بتقول آه/لأ */
+    try {
+      var ok = await rest('rpc/admin_is_admin', { method: 'POST', body: {} });
+      if (ok === true) return true;
+      if (ok === false) return false;
+    } catch (e) { /* نكمل على الطرق التانية */ }
     try {
       var rows = await rest('admins?select=user_id&limit=1');
       if (Array.isArray(rows) && rows.length > 0) return true;
-    } catch (e) { /* RLS بتمنع القراءة المباشرة، فبنتحقق من السيرفر */ }
+    } catch (e) { /* RLS بتمنع القراءة المباشرة */ }
     try { await fn('stats'); return true; } catch (e) { return false; }
   }
 
