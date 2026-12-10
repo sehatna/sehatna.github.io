@@ -532,6 +532,34 @@ function buildNutrition(profile) {
     };
   });
 
+  // balance protein first: shift the lunch protein portion so the day lands near the protein target
+  (function balanceProtein() {
+    const sum = meals.reduce((s, m) => s + m.items.reduce((x, i) => x + i.protein, 0), 0);
+    const delta = protein - sum;
+    if (Math.abs(delta) < 8) return;
+    const lunch = meals.find(m => m.key === 'lunch');
+    if (!lunch) return;
+    const item = lunch.items.find(i => i.slot === 'protein');
+    if (!item) return;
+    const f = F(item.foodId);
+    if (!f.p) return;
+    const grams = Math.max(60, Math.min(400, r5(item.grams + (delta / f.p) * 100)));
+    item.grams = grams;
+    item.kcal = Math.round((f.kcal * grams) / 100);
+    item.protein = Math.round((f.p * grams) / 10) / 10;
+    item.carbs = Math.round((f.c * grams) / 10) / 10;
+    item.fat = Math.round((f.f * grams) / 10) / 10;
+    item.targetKcal = item.kcal;
+    lunch.totals = lunch.items.reduce(function (acc, i) {
+      acc.kcal += i.kcal; acc.protein += i.protein; acc.carbs += i.carbs; acc.fat += i.fat;
+      return acc;
+    }, { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+    lunch.totals = {
+      kcal: Math.round(lunch.totals.kcal), protein: Math.round(lunch.totals.protein),
+      carbs: Math.round(lunch.totals.carbs), fat: Math.round(lunch.totals.fat)
+    };
+  })();
+
   // balance the day: push the small remaining gap into the lunch carb portion
   (function balance() {
     const sum = meals.reduce((s, m) => s + m.items.reduce((x, i) => x + i.kcal, 0), 0);

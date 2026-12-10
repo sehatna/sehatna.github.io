@@ -110,7 +110,10 @@
   function waterTargetCups() {
     const n = window.App && window.App.nutritionPlan;
     const ml = n && n.targets && n.targets.waterMl;
-    return ml ? Math.max(4, Math.round(ml / 250)) : 8;
+    if (ml) return Math.max(4, Math.round(ml / 250));
+    const w = Number(((window.App && window.App.profile) || {}).weightKg);
+    if (w > 0) return Math.max(6, Math.round((Math.round((w * 35 + 500) / 50) * 50) / 250));
+    return 8;
   }
   function entriesAll() { return (window.App && window.App.entries) || []; }
   function keyOf(d) {
@@ -190,7 +193,7 @@
         '<div class="day-cell"><span class="dc-k">' + icon('moon') + 'النوم</span><span class="dc-v">' + (te && te.sleep != null ? fmtNum(te.sleep) + ' <small>ساعة</small>' : '—') + '</span></div>' +
         '<div class="day-cell"><span class="dc-k">' + icon('check') + 'تمرين النهارده</span><span class="dc-v">' + (te && (te.workouts || 0) > 0 ? 'تم ✓' : 'لسه') + '</span></div>' +
       '</div>' +
-      '<div class="fd-bar mt-16"><div class="fd-bar-top"><span>إنجاز اليوم</span><span><b>' + dayPct + '٪</b></span></div>' +
+      '<div class="fd-bar mt-16"><div class="fd-bar-top"><span>تسجيل النهارده</span><span><b>' + dayPct + '٪</b></span></div>' +
       '<div class="progress"><span style="width:' + dayPct + '%"></span></div></div>' +
       '<div class="form-actions" style="justify-content:flex-start">' +
         '<a class="btn btn-ghost" href="#/food">' + icon('bowl') + 'سجّل أكل</a>' +
@@ -538,6 +541,8 @@
         await window.App.refreshData();
         window.App.toast('اتسجل الاختبار');
         window.App.rerender();
+        const m2 = document.getElementById('testMsg');
+        if (m2) { m2.className = 'form-msg ok'; m2.textContent = 'اتحفظ ✓'; }
       } catch (err) {
         msg.className = 'form-msg err'; msg.textContent = err.message || 'مقدرتش أحفظ.';
         btn.disabled = false;
@@ -620,6 +625,11 @@
     const meas = (window.App && window.App.measurements) || [];
     if (L && L.rangeStats) {
       const st = L.rangeStats(entriesAll(), meals, L.daysAgoP(29), L.daysAgoP(0));
+      const allDates = entriesAll().map(e => e.date).sort();
+      const adhFrom = allDates.length && allDates[0] > st.from ? allDates[0] : st.from;
+      const adhDays = Math.max(1, Math.round((new Date(st.to + 'T00:00:00') - new Date(adhFrom + 'T00:00:00')) / 864e5) + 1);
+      const adhLogged = entriesAll().filter(e => e.date >= adhFrom && e.date <= st.to).length;
+      const adhPct = Math.round((adhLogged / adhDays) * 100);
       const mo = L.monthlyProgress(entriesAll(), meals, meas);
       const MEAS_AR = { chest: 'الصدر', arm: 'الذراع', waist: 'الوسط', thigh: 'الفخذ', shoulder: 'الكتف', hip: 'الأرداف' };
       const measRows = Object.keys(mo.measChange).map(function (k) {
@@ -642,7 +652,7 @@
         '</article>' +
         '<article class="card"><div class="card-head"><span class="card-icon">' + icon('activity') + '</span><h2>القياسات والالتزام</h2></div>' +
           '<div class="rows">' +
-            '<div class="row"><div><div class="t">نسبة الالتزام بالتسجيل</div><div class="s">' + st.loggedDays + ' يوم من ' + st.daysInRange + '</div></div><span class="end" style="color:var(--text);font-weight:600">' + st.adherence + '٪</span></div>' +
+            '<div class="row"><div><div class="t">نسبة الالتزام بالتسجيل</div><div class="s">' + adhLogged + ' يوم من ' + adhDays + '</div></div><span class="end" style="color:var(--text);font-weight:600">' + adhPct + '٪</span></div>' +
             '<div class="row"><div><div class="t">أيام فيها تمرين</div></div><span class="end" style="color:var(--text);font-weight:600">' + st.workoutDays + ' يوم · ' + st.workouts + ' جلسة</span></div>' +
             (st.bestDay ? '<div class="row"><div><div class="t">أكتر يوم التزمت فيه</div></div><span class="end" style="color:var(--text);font-weight:600">' + st.bestDay + '</span></div>' : '') +
             (measRows || '<div class="row"><div><div class="t">القياسات</div><div class="s">سجّل قياسات في شهرين عشان تظهر المقارنة</div></div><span class="end">—</span></div>') +
@@ -1262,10 +1272,10 @@
       '<ul class="feature-list">' +
         '<li>من غير حساب: بياناتك على جهازك بس، ومفيش أي حاجة بتطلع منه</li>' +
         '<li>بحساب: بياناتك بتتزامن مع سيرفر Supabase في أوروبا، ومحمية بسياسات صفوف (RLS) بتخلي حسابك هو الوحيد اللي يشوف بياناته</li>' +
-        '<li>مفيش تحليلات ولا إعلانات ولا خدمات ذكاء اصطناعي خارجية</li>' +
+        '<li>مفيش تحليلات ولا إعلانات. الخدمة الخارجية الوحيدة هي Groq، وبتشتغل بس لما تختار تسأل المساعد الذكي، وساعتها بيتبعت نص سؤالك لوحده</li>' +
         '<li>البيانات على الجهاز مش مشفرة، فأي حد يفتح المتصفح بتاعك يقدر يشوفها. اقفل شاشة موبايلك بقفل</li>' +
         '<li>خد نسخة احتياطية بالتصدير كل فترة: مسح بيانات المتصفح بيمسح كل حاجة</li>' +
-        '<li>المساعد محلي بالكامل وبيجاوب من الأرقام اللي على جهازك</li>' +
+        '<li>المساعد الصحي محلي بالكامل وبيجاوب من الأرقام اللي على جهازك، من غير أي إنترنت</li>' +
       '</ul>' +
     '</article>';
 
@@ -1855,7 +1865,9 @@
         window.App.profile = res.profile;
         window.App.me.hasProfile = true;
         msg.className = 'form-msg ok';
-        msg.textContent = 'اتحفظ في قاعدة البيانات ✓';
+        let signedNow = false;
+        try { signedNow = !!localStorage.getItem('phai.v1.session'); } catch (e) {}
+        msg.textContent = signedNow ? 'اتحفظ في قاعدة البيانات ✓' : 'اتحفظ على جهازك ✓';
         window.App.toast('ملفك الصحي اتحفظ');
         window.App.updateChrome();
       } catch (err) {
@@ -2310,9 +2322,10 @@
         try {
           await window.API.saveWeight(date, weight);
           await window.App.refreshData();
-          msg.className = 'form-msg ok'; msg.textContent = 'اتحفظ ✓';
           window.App.toast('اتسجل الوزن');
           window.App.rerender();
+          const m2 = document.getElementById('bodyWeightMsg');
+          if (m2) { m2.className = 'form-msg ok'; m2.textContent = 'اتحفظ ✓'; }
         } catch (err) {
           msg.className = 'form-msg err'; msg.textContent = err.message || 'مقدرتش أحفظ.';
           btn.disabled = false;

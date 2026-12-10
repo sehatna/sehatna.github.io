@@ -186,6 +186,10 @@
   var AI_LIMIT_MSG = 'وصلت لحد الأسئلة المسموح في الوقت ده. جرّب تاني بعد شوية، وبنك الأسئلة شغال عادي.';
 
   function aiBlock() {
+    if (state.foodAnswer) {
+      return '<div class="aiw-ai"><div class="aiw-ai-h">من قاعدة الأكل المصرية</div>' +
+        '<p class="aiw-ai-p">' + esc(state.foodAnswer) + '</p></div>';
+    }
     if (!window.PhaiAI || !window.PhaiAI.enabled()) return '';
     if (state.aiBusy) return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي</div><p class="aiw-ai-p">بفكر…</p></div>';
     if (state.aiError === 'declined') return '<div class="aiw-ai"><p class="aiw-ai-p">تمام، مفيش إرسال. تقدر ترجع لبنك الأسئلة أو تجرب كلمة تانية.</p></div>';
@@ -214,11 +218,64 @@
   }
 
   /* السؤال المكتوب بيروح للمساعد الذكي على طول، وبنك الأسئلة بيبقى اقتراحات تحت */
+  /* سؤال عن أكلة معينة: بنجاوب من قاعدة الأكل المصرية نفسها، من غير أي إنترنت */
+  function nzText(s) {
+    return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه').replace(/[؟?،,.:!\-]/g, ' ');
+  }
+  function nzWords(s) {
+    return nzText(s).split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/^ال/, ''); });
+  }
+  function foodAnswer(q) {
+    var t = String(q || '').trim();
+    if (!t || !window.LIB || !window.LIB.searchFoods) return '';
+    var key = /(سعر|سعرة|سعرات|كالوري|kcal|calorie)/i.test(t) ? 'kcal'
+      : /(بروتين|protein)/i.test(t) ? 'protein'
+      : /(كارب|نشويات|carb)/i.test(t) ? 'carbs'
+      : /(دهون|fat)/i.test(t) ? 'fat' : '';
+    if (!key) return '';
+    var qw = nzWords(t);
+    /* بندوّر على اسم الأكلة نفسه: كل كلمة في السؤال بندوّر بيها، وبنجمع النتايج */
+    var hits = [];
+    var seen = {};
+    var words = qw.filter(function (w) { return w.length > 2; });
+    for (var i = 0; i < words.length; i++) {
+      var part = window.LIB.searchFoods(words[i], 40) || [];
+      for (var k = 0; k < part.length; k++) {
+        var nm = String(part[k].ar || '');
+        if (!nm || seen[nm]) continue;
+        seen[nm] = 1;
+        hits.push(part[k]);
+      }
+    }
+    /* لازم كل كلمات اسم الأكلة تبقى مذكورة في السؤال، وبنجيب أطول اسم مطابق */
+    var f = null;
+    var best = 0;
+    for (var j = 0; j < hits.length; j++) {
+      var fw = nzWords(hits[j].ar);
+      if (!fw.length) continue;
+      var all = fw.every(function (w) { return qw.indexOf(w) > -1; });
+      if (all && fw.length > best) { f = hits[j]; best = fw.length; }
+    }
+    if (!f) return '';
+    var v = f && f.per100 ? Number(f.per100[key]) : NaN;
+    if (!isFinite(v)) return '';
+    var label = key === 'kcal' ? 'سعرة حرارية' : key === 'protein' ? 'جم بروتين' : key === 'carbs' ? 'جم كارب' : 'جم دهون';
+    var out = f.ar + ': كل ١٠٠ جم فيها ' + (Math.round(v * 10) / 10) + ' ' + label + ' تقريبًا.';
+    if (f.portions && f.portions.length) {
+      var p0 = f.portions[0];
+      out += ' و' + p0.label + ' (' + p0.grams + ' جم) فيها حوالي ' + Math.round((v * p0.grams) / 100) + ' ' + (key === 'kcal' ? 'سعرة' : 'جم') + '.';
+    }
+    return out;
+  }
+
   function askNow() {
     var inp = panel.querySelector('#aiwInput');
     state.q = (inp ? inp.value : '').trim();
-    state.aiAnswer = ''; state.aiError = '';
+    state.aiAnswer = ''; state.aiError = ''; state.foodAnswer = '';
     if (!state.q) { state.view = 'home'; render(); return; }
+    var fa = foodAnswer(state.q);
+    if (fa) { state.foodAnswer = fa; state.view = 'results'; render(); return; }
     if (!window.PhaiAI || !window.PhaiAI.enabled()) { state.view = 'results'; render(); return; }
     state.view = 'ask';
     render();
@@ -265,6 +322,10 @@
       var head = '<div class="aiw-reshead">' +
         (state.cat ? '<button type="button" class="aiw-chip on" data-cat="' + state.cat + '">' + esc(CATS[state.cat]) + ' ×</button>' : '') +
         '<span>' + res.length + ' نتيجة</span></div>';
+      if (!res.length && state.foodAnswer) {
+        bodyEl.innerHTML = aiBlock();
+        return;
+      }
       if (!res.length) {
         bodyEl.innerHTML = head + '<div class="aiw-empty"><strong>مفيش إجابة عندي للسؤال ده.</strong>' +
           '<p>قاعدة الأسئلة بتتوسّع باستمرار، ومفيش عندي إجابة موثوقة للسؤال ده دلوقتي. جرّب كلمة تانية أو اختار قسم. ولو الموضوع صحي ومقلق، اسأل دكتور.</p>' +
