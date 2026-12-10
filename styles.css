@@ -1123,6 +1123,25 @@ html[data-theme="dark"] .made-en{color:#8FB4D6}
 .crash-box p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.7}
 .crash-box .btn{align-self:flex-start}
 .lp-vitals-cap{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.7}
+/* الواجهة الرئيسية: عمودين (كلام + رسمة) */
+.lp-hero-split{text-align:start}
+.lp-hero-split h1 span{color:var(--blue-500)}
+html[data-theme="dark"] .lp-hero-split h1 span{color:var(--sky-300)}
+.lp-hero-grid{display:grid;gap:20px;align-items:center}
+.lp-hero-split .lp-sub{margin:0;max-width:56ch}
+.lp-hero-split .lp-cta{justify-content:flex-start}
+.lp-art{width:100%;max-width:520px;margin:0 auto}
+.lp-art-svg{width:100%;height:auto;display:block;border-radius:20px;box-shadow:0 18px 40px rgba(11,37,69,.18)}
+.lp-hero-split .lp-vitals-cap{margin:10px 0 0;text-align:center}
+.lp-hero-split .lp-strip{margin-top:24px;justify-content:center}
+@media (min-width:900px){
+  .lp-hero-split{padding:34px 0 12px}
+  .lp-hero-grid{grid-template-columns:1.02fr .98fr;gap:40px}
+  .lp-hero-split h1{font-size:40px;line-height:1.28;margin:12px 0 12px}
+  .lp-hero-split h1,.lp-hero-split .lp-sub{text-wrap:balance}
+  .lp-hero-split .lp-note{margin-top:12px}
+}
+
 
 /* ---------- الأمان والتنبيهات (تقديري / فحص سريع) ---------- */
 .est-note{display:flex;align-items:flex-start;gap:8px;margin:10px 2px 4px;font-size:12px;line-height:1.7;color:var(--muted)}

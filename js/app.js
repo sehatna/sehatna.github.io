@@ -123,6 +123,64 @@
       s: 'بتسجل يومك في نص دقيقة، والموقع يحسبلك مؤشراتك وتقرير أسبوعي ومقارنة بالشهر اللي فات.' }
   ];
 
+  /* رسمة الواجهة: SVG بالكود بألوان الموقع (كحلي + سماوي)، بنفس يد أغلفة المقالات */
+  function heroArt() {
+    return '<svg class="lp-art-svg" viewBox="34 92 500 330" xmlns="http://www.w3.org/2000/svg" role="img" ' +
+      'aria-label="رسم توضيحي: سعرات وبروتين ومياه وخطة أسبوعية محسوبة على جسمك">' +
+      '<defs>' +
+        '<linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2545"/><stop offset="1" stop-color="#163B69"/></linearGradient>' +
+        '<radialGradient id="hglow" cx=".22" cy=".16" r=".8"><stop offset="0" stop-color="#5AC8FA" stop-opacity=".34"/><stop offset="1" stop-color="#5AC8FA" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="hring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AC8FA"/><stop offset="1" stop-color="#4FA9E8"/></linearGradient>' +
+        '<pattern id="hgrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#5AC8FA" stroke-opacity=".08"/></pattern>' +
+        '<radialGradient id="hcore" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5AC8FA" stop-opacity=".34"/><stop offset=".55" stop-color="#5AC8FA" stop-opacity=".10"/><stop offset="1" stop-color="#5AC8FA" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<rect width="560" height="470" rx="24" fill="url(#hbg)"/>' +
+      '<rect width="560" height="470" rx="24" fill="url(#hgrid)"/>' +
+      '<rect width="560" height="470" rx="24" fill="url(#hglow)"/>' +
+      '<g transform="translate(150 236)">' +
+        '<circle r="96" fill="url(#hcore)"/>' +
+        '<circle r="34" fill="#5AC8FA" fill-opacity=".12"/>' +
+        '<circle r="11" fill="#5AC8FA"/>' +
+      '</g>' +
+      '<g transform="translate(150 236)" fill="none" stroke-linecap="round">' +
+        '<circle r="96" stroke="#5AC8FA" stroke-opacity=".16" stroke-width="12"/>' +
+        '<circle r="96" stroke="url(#hring)" stroke-width="12" stroke-dasharray="470 132" transform="rotate(-96)"/>' +
+        '<circle r="70" stroke="#5AC8FA" stroke-opacity=".13" stroke-width="10"/>' +
+        '<circle r="70" stroke="#5AC8FA" stroke-opacity=".85" stroke-width="10" stroke-dasharray="300 140" transform="rotate(-40)"/>' +
+        '<circle r="46" stroke="#E3F1FB" stroke-opacity=".12" stroke-width="8"/>' +
+        '<circle r="46" stroke="#E3F1FB" stroke-opacity=".7" stroke-width="8" stroke-dasharray="200 90" transform="rotate(20)"/>' +
+      '</g>' +
+      '<g stroke="#5AC8FA" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 6">' +
+        '<path d="M262 96 V386"/><path d="M252 96 h20"/><path d="M252 386 h20"/>' +
+      '</g>' +
+      '<g font-family="\'IBM Plex Sans Arabic\',sans-serif" direction="rtl">' +
+        '<g transform="translate(300 108)">' +
+          '<rect width="212" height="66" rx="16" fill="#FFFFFF" fill-opacity=".97"/>' +
+          '<circle cx="34" cy="33" r="14" fill="#E3F1FB"/><path d="M28 33h12M34 27v12" stroke="#1F6FB2" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<text x="196" y="27" font-size="12.5" fill="#3B4E67" text-anchor="start">سعراتك اليومية</text>' +
+          '<text x="196" y="50" font-size="16.5" font-weight="700" fill="#0F1E33" text-anchor="start">٢٠٥٠ سعرة</text>' +
+        '</g>' +
+        '<g transform="translate(316 190)">' +
+          '<rect width="196" height="66" rx="16" fill="#FFFFFF" fill-opacity=".97"/>' +
+          '<circle cx="34" cy="33" r="14" fill="#E3F1FB"/><path d="M27 36l6-8 6 8" stroke="#1F6FB2" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="180" y="27" font-size="12.5" fill="#3B4E67" text-anchor="start">البروتين</text>' +
+          '<text x="180" y="50" font-size="16.5" font-weight="700" fill="#0F1E33" text-anchor="start">١٢٦ جم</text>' +
+        '</g>' +
+        '<g transform="translate(300 272)">' +
+          '<rect width="212" height="66" rx="16" fill="#FFFFFF" fill-opacity=".97"/>' +
+          '<circle cx="34" cy="33" r="14" fill="#E3F1FB"/><path d="M34 26c5 6 8 9 8 12a8 8 0 1 1-16 0c0-3 3-6 8-12z" fill="#1F6FB2"/>' +
+          '<text x="196" y="27" font-size="12.5" fill="#3B4E67" text-anchor="start">المياه</text>' +
+          '<text x="196" y="50" font-size="16.5" font-weight="700" fill="#0F1E33" text-anchor="start">١٢ كوب</text>' +
+        '</g>' +
+        '<g transform="translate(330 354)">' +
+          '<rect width="182" height="60" rx="16" fill="#5AC8FA" fill-opacity=".16" stroke="#5AC8FA" stroke-opacity=".45"/>' +
+          '<text x="164" y="25" font-size="12" fill="#E3F1FB" text-anchor="start">خطة أسبوعية</text>' +
+          '<text x="164" y="45" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">وجبات مصرية بمقاديرها</text>' +
+        '</g>' +
+      '</g>' +
+    '</svg>';
+  }
+
   function landingHtml(signupOpen) {
     const inApp = !signupOpen;
     const cards = LANDING_FEATURES.map(function (f) {
@@ -134,37 +192,25 @@
       '</a>';
     }).join('');
     return '<div class="landing">' +
-      '<header class="lp-hero">' +
-        '<div class="lp-badge">مجاني · بدون اشتراك · بياناتك على جهازك</div>' +
-        '<h1>خطة تمرين وأكل <span>محسوبة على جسمك</span>، جاهزة في دقيقتين</h1>' +
-        '<p class="lp-sub">بتدخل طولك ووزنك وهدفك، والموقع يطلعلك خطة الأسبوع، وسعراتك وماكروزك، ووجبات مصرية بمقاديرها. ' +
-          'مش كلام عام ولا برنامج جاهز لأي حد.</p>' +
-        '<div class="lp-cta">' +
-          (inApp
-            ? '<a class="btn btn-primary btn-lg" href="#/profile">' + icon('spark') + 'ابدأ — كمّل ملفك في دقيقتين</a>'
-            : '<a class="btn btn-primary btn-lg" href="#startForm" data-scroll="startForm">' + icon('spark') + 'ابدأ — كمّل ملفك في دقيقتين</a>') +
-          '<a class="btn btn-ghost btn-lg" href="#features" data-scroll="features">شوف إيه اللي جوه</a>' +
+      '<header class="lp-hero lp-hero-split">' +
+        '<div class="lp-hero-grid">' +
+          '<div class="lp-copy">' +
+            '<div class="lp-badge">مجاني · بدون اشتراك · بياناتك على جهازك</div>' +
+            '<h1>خطة تمرين وأكل <span>محسوبة على جسمك</span>، جاهزة في دقيقتين</h1>' +
+            '<p class="lp-sub">بتدخل طولك ووزنك وهدفك، والموقع يطلعلك خطة الأسبوع، وسعراتك وماكروزك، ووجبات مصرية بمقاديرها. ' +
+              'مش كلام عام ولا برنامج جاهز لأي حد.</p>' +
+            '<div class="lp-cta">' +
+              (inApp
+                ? '<a class="btn btn-primary btn-lg" href="#/profile">' + icon('spark') + 'ابدأ — كمّل ملفك في دقيقتين</a>'
+                : '<a class="btn btn-primary btn-lg" href="#startForm" data-scroll="startForm">' + icon('spark') + 'ابدأ — كمّل ملفك في دقيقتين</a>') +
+              '<a class="btn btn-ghost btn-lg" href="#features" data-scroll="features">شوف إيه اللي جوه</a>' +
+            '</div>' +
+            '<p class="lp-note">مفيش كارت بنك، مفيش إعلانات بتتبعك، ومفيش بيانات بتطلع من جهازك.</p>' +
+          '</div>' +
+          '<div class="lp-art">' + heroArt() +
+            '<p class="lp-vitals-cap">الرسمة دي بتوضّح إيه اللي بيتحسب بعد ما تدخل طولك ووزنك وسنك. الأرقام اللي جواها مثال، وأرقامك انت بتتحسب من بياناتك.</p>' +
+          '</div>' +
         '</div>' +
-        '<p class="lp-note">مفيش كارت بنك، مفيش إعلانات بتتبعك، ومفيش بيانات بتطلع من جهازك.</p>' +
-        '<div class="lp-vitals" aria-hidden="true">' +
-          '<div class="vit">' +
-            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
-            '<circle cx="42" cy="42" r="34" class="vit-fill" style="--dash:56;stroke-dasharray:213.6;stroke-dashoffset:56"/></svg>' +
-            '<span class="vit-ic">' + icon('flame') + '</span><b>٢٥٨٠</b><small>سعرة</small></div>' +
-          '<div class="vit">' +
-            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
-            '<circle cx="42" cy="42" r="34" class="vit-fill sky" style="--dash:78;stroke-dasharray:213.6;stroke-dashoffset:78"/></svg>' +
-            '<span class="vit-ic">' + icon('dumbbell') + '</span><b>١٢٦</b><small>جم بروتين</small></div>' +
-          '<div class="vit">' +
-            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
-            '<circle cx="42" cy="42" r="34" class="vit-fill ok" style="--dash:112;stroke-dasharray:213.6;stroke-dashoffset:112"/></svg>' +
-            '<span class="vit-ic">' + icon('drop') + '</span><b>١٢</b><small>كوب مياه</small></div>' +
-          '<div class="vit">' +
-            '<svg viewBox="0 0 84 84" class="vit-ring"><circle cx="42" cy="42" r="34" class="vit-track"/>' +
-            '<circle cx="42" cy="42" r="34" class="vit-fill gold" style="--dash:70;stroke-dasharray:213.6;stroke-dashoffset:70"/></svg>' +
-            '<span class="vit-ic">' + icon('moon') + '</span><b>٧:٣٠</b><small>نوم</small></div>' +
-        '</div>' +
-        '<p class="lp-vitals-cap">ده شكل المؤشرات بعد ما تدخل أرقامك — الأرقام دي مثال، وأرقامك انت بتتحسب من طولك ووزنك وسنك.</p>' +
         '<div class="lp-strip" aria-hidden="true">' +
           '<span class="lp-strip-item">' + icon('dumbbell') + ' خطة تمرين</span>' +
           '<span class="lp-strip-item">' + icon('apple') + ' سعرات وماكروز</span>' +
