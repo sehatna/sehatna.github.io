@@ -60,7 +60,7 @@
       NAV.map(function (g) {
       return '<div class="nav-group"><div class="nav-group-title">' + g.group + '</div>' +
         g.items.map(function (i) {
-          return '<a class="nav-item' + (i.route === active ? ' active' : '') + '" href="#/' + i.route + '">' +
+          return '<a class="nav-item' + (i.route === active ? ' active' : '') + '" href="' + (i.href || ('#/' + i.route)) + '">' +
             icon(i.icon) + '<span>' + i.label + '</span>' + (i.badge ? '<span class="badge">' + i.badge + '</span>' : '') + '</a>';
         }).join('') + '</div>';
     }).join('') + legal;
