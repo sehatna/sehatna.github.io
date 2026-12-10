@@ -437,4 +437,7 @@
     };
     P.__accountHook = true;
   })();
+  /* الدخول بلينك سحري أو استعادة كلمة السر: التوكن بيوصل في الهاش قبل ما الراوتر يشتغل */
+  try { if (String(location.hash || '').indexOf('access_token=') !== -1) grabRecovery(); } catch (e) {}
+
 })();
