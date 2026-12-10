@@ -52,6 +52,7 @@
     ]},
     { group: 'المعرفة', items: [
       { route: 'articles', label: 'المقالات', icon: 'chat' },
+      { route: 'blog', label: 'المدونة', icon: 'spark', href: '/blog/' },
       { route: 'academy', label: 'أكاديمية اللياقة', icon: 'trophy' }
     ]},
     { group: 'المتابعة والتحليل', items: [
