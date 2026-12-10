@@ -313,7 +313,7 @@
   }
 
   async function refresh(route) {
-    if (!st.admin) return;
+    /* النصوص المعدّلة بتتطبّق على كل الزوار، مش المدير بس */
     var map = await loadOverrides(route);
     if (!st.editing) applyOverrides(route, map);
     bar();
@@ -344,9 +344,10 @@
   async function boot() {
     ensureStyle();
     wire();
-    st.admin = await checkAdmin();
-    if (!st.admin) return;   /* المستخدم العادي مش بيشوف أي حاجة */
+    /* بنربط الصفحات لكل الزوار عشان النصوص المعدّلة تظهر للجميع.
+       مفيش أدوات تعديل في الواجهة خلاص: التعديل من لوحة التحكم بس. */
     hookPages();
+    st.admin = await checkAdmin();
     refresh(routeNow());
     window.addEventListener('hashchange', function () { setTimeout(function () { refresh(routeNow()); }, 120); });
   }
