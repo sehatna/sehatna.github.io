@@ -8,7 +8,6 @@
     url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
     key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
   };
-  var FN_URL = SB.url + '/functions/v1/admin';
   var LS_SESSION = 'phai.v1.session';
 
   var st = {
@@ -101,26 +100,6 @@
     try { return JSON.parse(txt); } catch (e) { return null; }
   }
 
-  async function fn(action, payload) {
-    var tok = await ensureToken();
-    if (!tok) throw new Error('محتاج تسجل الدخول الأول.');
-    var r = await fetch(FN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: SB.key },
-      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
-    });
-    var txt = await r.text();
-    var data = null;
-    try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
-    if (!r.ok) {
-      var m = (data && (data.error || data.message)) || ('HTTP ' + r.status);
-      if (r.status === 401) throw new Error('الجلسة انتهت. سجّل دخول تاني من الإعدادات.');
-      if (r.status === 403) throw new Error('الحساب ده مش مدير.');
-      throw new Error(String(m).slice(0, 200));
-    }
-    return data;
-  }
-
   async function checkAdmin() {
     if (!sess()) return false;
     /* الفحص الأساسي: دالة SQL على السيرفر بتقول آه/لأ */
@@ -133,7 +112,7 @@
       var rows = await rest('admins?select=user_id&limit=1');
       if (Array.isArray(rows) && rows.length > 0) return true;
     } catch (e) { /* RLS بتمنع القراءة المباشرة */ }
-    try { await fn('stats'); return true; } catch (e) { return false; }
+    return false;
   }
 
   /* ---------- nav + title ---------- */
@@ -406,7 +385,7 @@
         var makeAdmin = b.getAttribute('data-to') === '1';
         b.disabled = true;
         try {
-          await fn('set-role', { user_id: id, admin: makeAdmin });
+          await rest('rpc/admin_set_role', { method: 'POST', body: { p_user: id, p_admin: makeAdmin } });
           st.msg = makeAdmin ? 'الحساب بقى مدير.' : 'اتسحب دور المدير من الحساب.';
           st.err = '';
           await loadUsers();
@@ -421,7 +400,7 @@
         if (!window.confirm('حذف الحساب نهائي؟ ده بيمسح حساب الدخول بتاعه.')) return;
         b.disabled = true;
         try {
-          await fn('delete-user', { user_id: id });
+          await rest('rpc/admin_delete_user', { method: 'POST', body: { p_user: id } });
           st.msg = 'الحساب اتحذف.';
           st.err = '';
           await loadUsers();
