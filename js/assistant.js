@@ -29,27 +29,54 @@
     });
   }
 
+  /* كلمات شائعة مش بتدل على موضوع — مش بنطابق بيها عشان مطلّعش نتائج وهمية */
+  var STOP = {};
+  ('ازاي ازاى إزاي إزاى ايه إيه تمام هو هي انا أنا ممكن عايز عاوز في من على عن ليه ليش ده دي دا دة اللي اللي ' +
+   'موقع موقعك شرحت شرحولي شرح يا ولا او أو مع كده بس مش لا شكرا فيه فيها انت أنت حضرتك بتاع بتاعة حاجة شيء كمان ' +
+   'برضه جدا قوي لو عشان علشان اشتغل بشتغل يعمل بتعمل اعمل قولي قول ازيك ازيكم السلام عليكم صباح مساء الخير النور ' +
+   'عايزة عاوزة محتاج محتاجة ممكنة تاني كده اكتر اقل حلو وحش').split(/\s+/).forEach(function (w) { if (w) STOP[w] = 1; });
+
+  function tok(w) {
+    var t = norm(w);
+    if (!t) return '';
+    if (t.indexOf('ال') === 0 && t.length > 3) t = t.slice(2);
+    return t;
+  }
+  function toks(str) {
+    return norm(str).split(' ').filter(Boolean).map(tok).filter(Boolean);
+  }
+
   function search(q, cat) {
     if (!db) return [];
-    var nq = norm(q);
-    var words = nq ? nq.split(' ').filter(Boolean) : [];
     var items = db.items.filter(function (i) { return i.published !== false; });
     if (cat) items = items.filter(function (i) { return i.cat === cat; });
-    if (!words.length) return items;
+    var all = toks(q);
+    if (!all.length) return items;
+    var words = all.filter(function (w) { return !STOP[w] && w.length > 1; });
+    /* لو السؤال كله كلمات شائعة، مفيش مطابقة حقيقية — منرجّعش نتائج وهمية */
+    if (!words.length) return [];
     var scored = [];
     items.forEach(function (i) {
-      var hay = norm(i.q_ar + ' ' + i.q_en + ' ' + i.a_ar);
-      var title = norm(i.q_ar + ' ' + i.q_en);
-      var s = 0;
+      var hay = toks(i.q_ar + ' ' + i.q_en + ' ' + i.a_ar);
+      var title = toks(i.q_ar + ' ' + i.q_en);
+      var hitTitle = 0, hitBody = 0;
       words.forEach(function (w) {
-        if (title.indexOf(w) > -1) s += 6;
-        if (hay.indexOf(w) > -1) s += 2;
+        var inT = title.some(function (t) { return t === w || (w.length >= 3 && t.indexOf(w) === 0) || (t.length >= 4 && w.indexOf(t) === 0); });
+        var inB = hay.some(function (t) { return t === w || (w.length >= 3 && t.indexOf(w) === 0) || (t.length >= 4 && w.indexOf(t) === 0); });
+        if (inT) hitTitle++;
+        else if (inB) hitBody++;
       });
-      if (s > 0) scored.push({ i: i, s: s });
+      var matched = hitTitle + hitBody;
+      var coverage = matched / words.length;
+      /* لازم تغطية معقولة للكلمات، وعلى الأقل كلمة واحدة في العنوان */
+      if (matched >= 1 && hitTitle >= 1 && coverage >= 0.5) {
+        scored.push({ i: i, s: hitTitle * 6 + hitBody * 2 + coverage * 4 });
+      }
     });
     scored.sort(function (a, b) { return b.s - a.s; });
     return scored.map(function (x) { return x.i; });
   }
+
 
   function itemById(id) { return db ? db.items.filter(function (i) { return i.id === id; })[0] : null; }
 
@@ -82,10 +109,10 @@
     btn.addEventListener('click', function () { toggle(); });
     panel.addEventListener('click', onClick);
     panel.querySelector('#aiwInput').addEventListener('input', function (e) {
-      state.q = e.target.value; state.view = 'results'; render();
+      state.q = e.target.value; state.view = 'results'; state.aiAnswer = ''; state.aiError = ''; render();
     });
     panel.querySelector('#aiwInput').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { state.q = e.target.value; state.view = 'results'; render(); }
+      if (e.key === 'Enter') { e.preventDefault(); askNow(); }
     });
     setOpen(read(LS.open, false), true);
     load();
@@ -99,7 +126,7 @@
     if (act === 'min') { setOpen(false); return; }
     if (act === 'back') { state.view = 'home'; state.item = null; render(); return; }
     if (act === 'home') { state.view = 'home'; state.item = null; state.q = ''; var inp = panel.querySelector('#aiwInput'); if (inp) inp.value = ''; render(); return; }
-    if (act === 'search') { state.q = panel.querySelector('#aiwInput').value; state.view = 'results'; state.aiAnswer = ''; state.aiError = ''; render(); return; }
+    if (act === 'search') { askNow(); return; }
     if (act === 'ai') { askAI(); return; }
     var tab = b.getAttribute('data-tab');
     if (tab) { state.tab = tab; state.view = 'home'; render(); return; }
@@ -186,12 +213,52 @@
     });
   }
 
+  /* السؤال المكتوب بيروح للمساعد الذكي على طول، وبنك الأسئلة بيبقى اقتراحات تحت */
+  function askNow() {
+    var inp = panel.querySelector('#aiwInput');
+    state.q = (inp ? inp.value : '').trim();
+    state.aiAnswer = ''; state.aiError = '';
+    if (!state.q) { state.view = 'home'; render(); return; }
+    if (!window.PhaiAI || !window.PhaiAI.enabled()) { state.view = 'results'; render(); return; }
+    state.view = 'ask';
+    render();
+    askAI();
+  }
+
+  function renderAsk() {
+    var res = search(state.q, '');
+    var html = '<p class="aiw-ask-q">سؤالك: ' + esc(state.q) + '</p>';
+    if (state.aiBusy) {
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div><p class="aiw-answer-p">بفكر في سؤالك…</p></div>';
+    } else if (state.aiAnswer) {
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">رد المساعد الذكي ' +
+        '<span class="aiw-ai-tag">Groq · مش بديل عن طبيب</span></div>' +
+        '<p class="aiw-answer-p">' + esc(state.aiAnswer).replace(/\n/g, '<br>') + '</p></div>';
+    } else if (state.aiError === 'declined') {
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div>' +
+        '<p class="aiw-answer-p">تمام، مفيش إرسال. تقدر تشوف الأسئلة القريبة تحت، أو تدوس «اسأل» تاني لو غيرت رأيك.</p></div>';
+    } else if (state.aiError === 'guest_hour' || state.aiError === 'ip_hour' || state.aiError === 'ip_day' || state.aiError === 'user_day' || state.aiError === 'rate' || state.aiError === 'daily') {
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div><p class="aiw-answer-p">' + AI_LIMIT_MSG + '</p></div>';
+    } else if (state.aiError) {
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div>' +
+        '<p class="aiw-answer-p">مش قادر أجاوب دلوقتي. جرّب تاني بعد شوية، ولو الموضوع صحي ومقلق اسأل دكتور. وفي أسئلة قريبة تحت تقدر تشوفها.</p></div>';
+    }
+    if (res.length) {
+      html += '<div class="aiw-sug"><div class="aiw-sug-t">أسئلة قريبة من بنك الأسئلة</div>' +
+        res.slice(0, 5).map(itemRow).join('') + '</div>';
+    } else {
+      html += '<p class="aiw-ai-note">مفيش أسئلة قريبة من سؤالك في بنك الأسئلة.</p>';
+    }
+    bodyEl.innerHTML = html;
+  }
+
   function render() {
     if (!bodyEl) return;
     if (!db) { bodyEl.innerHTML = '<div class="aiw-empty">بجيب قاعدة الأسئلة…</div>'; return; }
     panel.querySelectorAll('[data-tab]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === (state.view === 'home' ? state.tab : ''));
     });
+    if (state.view === 'ask') { renderAsk(); return; }
     if (state.view === 'item' && state.item) { renderItem(); return; }
     if (state.view === 'results') {
       var res = search(state.q, state.cat);

@@ -1164,3 +1164,16 @@ html[data-theme="dark"] .made-en{color:#8FB4D6}
 .modal-card p{margin:0 0 8px}
 .modal-card ul{margin:0 0 12px;padding-inline-start:18px;font-size:12.5px;line-height:1.9}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* ===== لوحة المساعد: السؤال للمساعد الذكي، والرد أول حاجة واضحة ===== */
+.aiw-ask-q{ font-size:12px; color:var(--muted,#64748b); margin:2px 0 10px; line-height:1.7; }
+.aiw-answer{ padding:14px 14px 13px; border-radius:14px; border:1px solid var(--border,#DCE6F1); background:var(--card-2,#F7FAFD); margin:0 0 14px; }
+.aiw-answer-h{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; font-weight:700; margin-bottom:8px; color:var(--text,#0F1E33); }
+.aiw-answer-p{ margin:0; font-size:15px; line-height:1.95; color:var(--text,#0F1E33); }
+.aiw-sug{ border-top:1px dashed var(--border,#DCE6F1); padding-top:10px; }
+.aiw-sug-t{ font-size:11.5px; color:var(--muted,#64748b); margin-bottom:6px; font-weight:600; }
+@media (max-width:480px){
+  .aiw-panel{ width:calc(100vw - 12px); height:min(92vh,780px); }
+  .aiw-body{ padding:6px 12px 14px; }
+  .aiw-answer-p{ font-size:15.5px; line-height:2; }
+}
