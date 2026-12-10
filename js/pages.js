@@ -144,6 +144,36 @@
   }
 
   /* ---------- dashboard ---------- */
+  /* تقدّمك المحفوظ على الجهاز: وزنك، احتياجك، المقالات اللي قريتها، وآخر صفحة */
+  function keepCard() {
+    const k = window.PhaiKeep;
+    if (!k) return '';
+    const p = profile() || {};
+    const w = latestWeight();
+    const np = (window.App && window.App.nutritionPlan && window.App.nutritionPlan.available) ? window.App.nutritionPlan.targets : null;
+    const arts = (window.LIB && window.LIB.ARTICLES) || [];
+    const readN = k.readCount();
+    const last = k.lastRoute();
+    const titles = (window.UI && window.UI.TITLES) || {};
+    const lastLabel = last && titles[last.route] ? titles[last.route] : null;
+    const rows = [
+      ['وزنك الأخير', w ? fmtNum(w) + ' كجم' : (p.weightKg ? fmtNum(p.weightKg) + ' كجم (من ملفك)' : 'لسه متسجلش'), 'scale'],
+      ['احتياجك اليومي', np ? Math.round(np.kcal) + ' سعرة · ' + Math.round(np.protein) + ' جم بروتين' : 'كمّل ملفك عشان يتحسب', 'flame'],
+      ['مقالات قريتها', readN + ' من ' + arts.length, 'chat'],
+      ['آخر صفحة كنت فيها', lastLabel || '—', 'arrow']
+    ];
+    return '<article class="card mt-16"><div class="card-head"><span class="card-icon">' + icon('shield') + '</span><h2>تقدّمك محفوظ</h2>' +
+      '<span class="hint">على جهازك</span></div>' +
+      '<div class="rows">' + rows.map(function (r) {
+        return '<div class="row"><span class="dot" style="background:var(--sky-400)"></span><div><div class="t">' + icon(r[2]) + ' ' + r[0] + '</div></div>' +
+          '<span class="end" style="color:var(--text);font-weight:600">' + esc(String(r[1])) + '</span></div>';
+      }).join('') + '</div>' +
+      (last && last.route !== 'dashboard'
+        ? '<div class="form-actions" style="justify-content:flex-start"><a class="btn btn-ghost" href="#/' + esc(last.route) + '">' + icon('arrow') + 'كمّل من حيث وقفت</a></div>'
+        : '') +
+    '</article>';
+  }
+
   function dashboard() {
     const p = profile();
     const e7 = lastN(7);
@@ -199,6 +229,7 @@
         '<a class="btn btn-ghost" href="#/food">' + icon('bowl') + 'سجّل أكل</a>' +
         '<a class="btn btn-ghost" href="#/tracker">' + icon('clipboard') + 'سجّل يومك</a>' +
       '</div></article>';
+    html += keepCard();
     html += '<div class="quick-grid">' +
       '<a class="quick" href="#/coach">' + icon('spark') + '<span>المدرب الشخصي</span><small>خطة الأسبوع على مستواك</small></a>' +
       '<a class="quick" href="#/nutrition">' + icon('apple') + '<span>التغذية والسعرات</span><small>سعراتك وماكروزك</small></a>' +
@@ -1186,18 +1217,27 @@
     today = dayNames[new Date().getDay()];
     const todayPlan = plan ? plan.days.find(d => d.day === today) : null;
 
+    const perm = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
     let html = pageHead('التذكيرات', 'تذكيرات بسيطة جوّه الموقع. لو فعّلت إشعارات المتصفح، هتظهر كإشعار على جهازك والموقع مفتوح.',
-      '<button class="btn btn-ghost" data-action="enable-notifications">' + icon('bell') + 'فعّل إشعارات المتصفح</button>');
+      '<button class="btn btn-ghost" data-action="enable-notifications">' + icon('bell') + 'فعّل إشعارات المتصفح</button>' +
+      (perm === 'granted' ? '<button class="btn btn-primary" data-action="test-notification">' + icon('bell') + 'جرّب إشعار</button>' : ''));
 
-    html += '<div class="notice info">' + icon('info') + '<div>الإشعارات دي بتشتغل والموقع مفتوح في تاب أو متصفح. مفيش سيرفر بيبعت إشعارات وأنت مقفّل الموقع.</div></div>';
+    html += '<div class="notice info">' + icon(perm === 'granted' ? 'check' : 'info') + '<div>' +
+      (perm === 'granted'
+        ? 'إشعارات المتصفح مفعّلة. التذكيرات اللي هتشغّلها تحت هتوصلك كإشعار على جهازك، والموقع مفتوح.'
+        : perm === 'denied'
+          ? 'المتصفح رافض الإشعارات للحساب ده. تقدر تسمح بيها من إعدادات الموقع في المتصفح، والتذكيرات هتفضل شغالة جوّه الموقع.'
+          : 'لسه مطلبتش إذن الإشعارات. دوس «فعّل إشعارات المتصفح» فوق، والتذكيرات هتشتغل حتى لو مقفلش الإذن (هتظهر جوّه الموقع بس).') +
+      '<br>مفيش سيرفر بيبعت إشعارات وأنت مقفّل الموقع.</div></div>';
 
     const list = [
-      { id: 'water', t: 'شرب المياه', s: 'كل ساعتين من ٩ صباحًا لـ ٩ مساءً', icon: 'drop' },
-      { id: 'sleep', t: 'موعد النوم', s: 'تنبيه قبل النوم بساعة', icon: 'moon' },
-      { id: 'workout', t: 'مواعيد التمارين', s: 'في أيام التدريب من خطتك', icon: 'dumbbell' },
-      { id: 'meals', t: 'مواعيد الوجبات', s: '٤ تذكيرات حسب خطة التغذية', icon: 'apple' },
-      { id: 'weight', t: 'تسجيل الوزن', s: 'مرة كل يوم الصبح', icon: 'scale' },
-      { id: 'rest', t: 'أيام الراحة', s: 'تذكير إن الراحة جزء من الخطة', icon: 'heart' }
+      { id: 'water', t: 'شرب المياه', s: '١١ الصبح، ٢، ٥، ٨ بالليل', icon: 'drop' },
+      { id: 'sleep', t: 'موعد النوم', s: '١٠:٣٠ بالليل', icon: 'moon' },
+      { id: 'workout', t: 'مواعيد التمارين', s: '٦ بالليل، في أيام التدريب بس', icon: 'dumbbell' },
+      { id: 'meals', t: 'مواعيد الوجبات', s: '٩ الصبح، ١:٣٠، ٥:٣٠، ٨:٣٠ بالليل', icon: 'apple' },
+      { id: 'weight', t: 'تسجيل الوزن', s: '٨ الصبح كل يوم', icon: 'scale' },
+      { id: 'rest', t: 'أيام الراحة', s: '١١ الصبح، في أيام الراحة بس', icon: 'heart' },
+      { id: 'articles', t: 'مقال جديد', s: 'إشعار لما ينزل مقال جديد على الموقع', icon: 'chat' }
     ];
 
     html += '<article class="card"><div class="card-head"><span class="card-icon">' + icon('bell') + '</span><h2>أنواع التذكيرات</h2>' +
@@ -1557,7 +1597,9 @@
         '<span class="art-cat">' + esc(a.cat) + '</span>' +
         '<span class="art-t">' + esc(a.title) + '</span>' +
         '<span class="art-s">' + esc(a.summary) + '</span>' +
-        '<span class="art-m">قراءة ' + a.minutes + ' دقايق</span>' +
+        '<span class="art-m">قراءة ' + a.minutes + ' دقايق' +
+          ((window.PhaiKeep && window.PhaiKeep.isRead(a.id)) ? ' · <b style="color:var(--accent)">مقروء ✓</b>' : '') +
+        '</span>' +
       '</button>';
     }).join('');
   }
@@ -1566,7 +1608,9 @@
     return '<article class="card art-body">' +
       '<img class="art-cover" src="/img/articles/' + esc(a.id) + '.svg" alt="غلاف المقال" width="1200" height="675">' +
       '<div class="card-head"><span class="card-icon">' + icon('chat') + '</span><h2>' + esc(a.title) + '</h2>' +
-      '<span class="hint">' + esc(a.cat) + ' · ' + a.minutes + ' دقايق</span></div>' +
+      '<span class="hint">' + esc(a.cat) + ' · ' + a.minutes + ' دقايق' +
+        ((window.PhaiKeep && window.PhaiKeep.isRead(a.id)) ? ' · <b style="color:var(--accent)">مقروء ✓</b>' : '') +
+      '</span></div>' +
       a.sections.map(function (s) {
         return '<h3 class="mini-h">' + esc(s.h) + '</h3>' + s.ps.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       }).join('') +
@@ -1595,6 +1639,7 @@
       const a = ((window.LIB && window.LIB.ARTICLES) || []).filter(function (x) { return x.id === id; })[0];
       const open = document.getElementById('artOpen');
       if (!a || !open) return;
+      if (window.PhaiKeep) { window.PhaiKeep.markRead(a.id); if (b.querySelector('.art-m')) { b.querySelector('.art-m').innerHTML = 'قراءة ' + a.minutes + ' دقايق · <b style="color:var(--accent)">مقروء ✓</b>'; } }
       open.innerHTML = artDetail(a);
       open.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });

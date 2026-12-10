@@ -1,10 +1,10 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v1';
+const VERSION = 'sehatna-v2';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
-  '/js/admin.js', '/js/academy.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js',
+  '/js/admin.js', '/js/academy.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js', '/js/reminders.js',
   '/data/qa.json', '/data/academy.json',
   '/logo-192.png', '/logo-512.png', '/manifest.webmanifest',
   '/about.html', '/contact.html', '/privacy.html', '/terms.html', '/disclaimer.html'
@@ -64,5 +64,16 @@ self.addEventListener('fetch', (e) => {
     } catch (err) {
       return new Response('', { status: 504 });
     }
+  })());
+});
+
+
+/* الضغط على الإشعار: بيفتح الموقع أو بيرجع للتاب المفتوح */
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if ('focus' in c) { await c.focus(); return; } }
+    if (clients.openWindow) await clients.openWindow('/');
   })());
 });

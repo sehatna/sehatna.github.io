@@ -636,7 +636,12 @@
       meals: read('meals', []),
       measurements: read('measurements', []),
       photos: read('photos', []),
-      screen: read('screen', null)
+      screen: read('screen', null),
+      keep: {
+        reminders: (function () { try { return JSON.parse(localStorage.getItem('phai-reminders') || '{}'); } catch (e) { return {}; } })(),
+        readArticles: (function () { try { return JSON.parse(localStorage.getItem('phai-art-read') || '[]'); } catch (e) { return []; } })(),
+        lastRoute: (function () { try { return JSON.parse(localStorage.getItem('phai-last-route') || 'null'); } catch (e) { return null; } })()
+      }
     };
   }
   function storageBytes() {
@@ -682,6 +687,13 @@
         return nut ? Object.assign({}, m, { name: nut.name, grams: nut.grams, kcal: nut.kcal, protein: nut.protein, carbs: nut.carbs, fat: nut.fat, fiber: nut.fiber }) : m;
       });
       write('meals', meals.slice(-4000));
+    }
+    if (obj.keep && typeof obj.keep === 'object') {
+      try {
+        if (obj.keep.reminders && typeof obj.keep.reminders === 'object') localStorage.setItem('phai-reminders', JSON.stringify(obj.keep.reminders));
+        if (Array.isArray(obj.keep.readArticles)) localStorage.setItem('phai-art-read', JSON.stringify(obj.keep.readArticles));
+        if (obj.keep.lastRoute && obj.keep.lastRoute.route) localStorage.setItem('phai-last-route', JSON.stringify(obj.keep.lastRoute));
+      } catch (e) {}
     }
     return {
       ok: true,

@@ -397,6 +397,7 @@
         navigator.serviceWorker.register('/sw.js').catch(function () {});
       });
     }
+    if (window.PhaiKeep) { try { window.PhaiKeep.init(); } catch (e) {} }
   }
   function showCrash(message) {
     var view = document.getElementById('view');
@@ -459,10 +460,21 @@
       }
 
       if (action === 'enable-notifications') {
-        if (!('Notification' in window)) { toast('المتصفح ده مش بيدعم الإشعارات', 'err'); return; }
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') { toast('الإشعارات اتفعّلت'); new Notification('صحتنا', { body: 'الإشعارات شغالة. هتوصلك التذكيرات والموقع مفتوح.' }); }
+        if (!window.PhaiKeep) { toast('الإشعارات مش متاحة دلوقتي', 'err'); return; }
+        const perm = await window.PhaiKeep.requestPermission();
+        if (perm === 'granted') {
+          toast('الإشعارات اتفعّلت');
+          window.PhaiKeep.notify('صحتنا', 'الإشعارات شغالة. هتوصلك التذكيرات والموقع مفتوح.');
+          window.App.rerender();
+        } else if (perm === 'unsupported') toast('المتصفح ده مش بيدعم الإشعارات', 'err');
         else toast('الإشعارات مرفوضة من المتصفح', 'err');
+        return;
+      }
+
+      if (action === 'test-notification') {
+        if (!window.PhaiKeep || !window.PhaiKeep.canNotify()) { toast('فعّل الإشعارات الأول', 'err'); return; }
+        window.PhaiKeep.notify('تجربة من صحتنا', 'لو شفت الرسالة دي، يبقى الإشعارات شغالة.');
+        toast('بعتنالك إشعار تجربة');
         return;
       }
 
