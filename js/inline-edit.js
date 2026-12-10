@@ -139,8 +139,10 @@
   }
 
   function bar() {
+    /* شريط التعديل العائم اتشال خلاص: التعديل بقى من لوحة التحكم بس (تاب محتوى الموقع) */
     var old = document.getElementById('ieBar');
     if (old) old.parentNode.removeChild(old);
+    return;
     if (!st.admin) return;
     var b = document.createElement('div');
     b.id = 'ieBar';
