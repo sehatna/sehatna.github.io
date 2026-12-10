@@ -84,5 +84,5 @@
   background:#fbfdff; text-align:center; font-size:12px; color:#8a99ad; min-height:60px;
 }
 .ad-slot:empty{ display:none; }
-.ad-tag{ font-size:11.5px; color:#8a99ad; }
+.ad-tag{ font-size:11.5px; color:#5c6b80; }
 .ad-slot.has-ad{ border:0; background:none; padding:0; }
