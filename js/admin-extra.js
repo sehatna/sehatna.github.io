@@ -314,9 +314,9 @@
     st.blocks.forEach(function (b) { (pages[b.page] = pages[b.page] || []).push(b); });
     var h = '<article class="card"><div class="card-head"><span class="card-icon">' + icon('grid') + '</span>' +
       '<h2>محتوى الموقع</h2><span class="hint">' + st.blocks.length + ' نص معدّل</span></div>';
-    h += '<p class="sub">أي عنوان أو نص عدّلته من على الصفحة نفسها («تعديل المحتوى») بيتخزن هنا، وتقدر تعدّله أو ترجّعه لنسخة قديمة من اللوحة.</p>';
+    h += '<p class="sub">كل نصوص الموقع بتتعدّل من هنا بس. اضغط «نص جديد»، حدّد الصفحة، وحط مفتاح النص: أول نص في الصفحة مفتاحه i0، اللي بعده i1، وهكذا بالترتيب. النص بيتحفظ في الداتابيز وبيظهر لكل الزوار بعد الريفريش.</p>';
     h += '<div class="admin-bar"><button type="button" class="btn" data-x="blk-new">' + icon('spark') + ' نص جديد</button>' +
-      '<a class="btn btn-ghost" href="/" target="_blank" rel="noopener">افتح الموقع وعدّل مباشرة</a></div>';
+      '<a class="btn btn-ghost" href="/" target="_blank" rel="noopener">اعرض الموقع</a></div>';
 
     if (st.blockEditing) {
       var b = st.blockEditing;
@@ -334,7 +334,7 @@
     }
 
     if (!st.blocks.length) {
-      h += '<div class="empty">' + icon('info') + '<strong>مفيش نصوص معدّلة</strong><span>افتح أي صفحة كمدير واضغط «تعديل المحتوى».</span></div>';
+      h += '<div class="empty">' + icon('info') + '<strong>مفيش نصوص معدّلة</strong><span>اضغط «نص جديد» وحدّد الصفحة ومفتاح النص والنص الجديد.</span></div>';
     } else {
       Object.keys(pages).sort().forEach(function (pg) {
         h += '<h3 style="font-size:14px;margin:14px 0 6px">' + esc(pg) + '</h3><div class="admin-list">';
