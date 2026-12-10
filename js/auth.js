@@ -312,4 +312,20 @@
   }
 
   installEntryPoints();
+
+  /* ربط الراوت بالصفحة: pages.js مش عارف route اسمه account، فبنلف دالة العرض بتاعته */
+  (function hookPages() {
+    var P = window.Pages;
+    if (!P || P.__accountHook) return;
+    var r0 = P.render, a0 = P.afterRender;
+    P.render = function (route) {
+      if (route === 'account') return window.AuthPage.render();
+      return r0.apply(P, arguments);
+    };
+    P.afterRender = function (route) {
+      if (route === 'account') { window.AuthPage.mount(); return; }
+      return a0.apply(P, arguments);
+    };
+    P.__accountHook = true;
+  })();
 })();
