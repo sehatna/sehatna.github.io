@@ -1196,3 +1196,15 @@ html[data-theme="dark"] .lp-hero-split h1 span{color:var(--sky-300)}
   .aiw-body{ padding:6px 12px 14px; }
   .aiw-answer-p{ font-size:15.5px; line-height:2; }
 }
+
+/* ===== تباين الأزرار: ممنوع نص أبيض على خلفية فاتحة ===== */
+a.btn-primary,.btn-primary{color:#fff}
+a.btn-primary svg,.btn-primary svg{color:#fff}
+a.btn-ghost,.btn-ghost,.chip,.admin-chip{color:var(--text-2)}
+.seo-static a.btn-primary,.seo-cta a.btn-primary{color:#fff}
+.seo-static a.btn-ghost,.seo-cta a.btn-ghost{color:var(--text-2)}
+.hero a.btn-primary,.hero .btn-primary{background:#fff;color:var(--navy-900)}
+.hero a.btn-primary svg,.hero .btn-primary svg{color:var(--navy-900)}
+html[data-theme="dark"] a.btn-primary,html[data-theme="dark"] .btn-primary{color:#fff}
+html[data-theme="dark"] a.btn-ghost,html[data-theme="dark"] .btn-ghost,html[data-theme="dark"] .chip,html[data-theme="dark"] .admin-chip{color:var(--text)}
+html[data-theme="dark"] .hero a.btn-primary,html[data-theme="dark"] .hero .btn-primary{color:var(--navy-900)}
