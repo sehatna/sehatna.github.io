@@ -1518,7 +1518,6 @@
     html += '<div class="rec-grid" id="recipeList"></div>';
     html += '<div id="recipeOpen" class="mt-16"></div>';
     html += '<p class="sub" style="font-size:11.5px;color:var(--muted);margin-top:12px">الوصفات تعليمية، ولو عندك حالة صحية أو حساسية من مكوّن، راجع طبيب أو أخصائي تغذية قبل ما تعتمد عليها.</p>';
-    html += adSlot('ad-recipes');
     return html;
   }
 
@@ -1580,7 +1579,6 @@
     html += '<div id="artOpen" class="mt-16"></div>';
     html += '<p class="sub" style="font-size:11.5px;color:var(--muted);margin-top:12px">المحتوى تعليمي عام ومش نصيحة طبية شخصية. ' +
       '<a href="/disclaimer.html">إخلاء المسؤولية الطبي</a>.</p>';
-    html += adSlot('ad-articles');
     return html;
   }
 
@@ -1693,13 +1691,8 @@
     return html;
   }
 
-  /* ---------- مساحة إعلانية (من غير أي كود إعلانات لحد الموافقة) ---------- */
-  function adSlot(id, label) {
-    return '<div class="ad-slot" id="' + esc(id) + '" data-ad="' + esc(id) + '">' +
-      '<span class="ad-tag">مساحة إعلانية</span>' +
-      '<span class="ad-note">' + esc(label || 'هتتحول لإعلان بعد الموافقة على النشر. مفيش أي كود إعلانات هنا دلوقتي.') + '</span>' +
-    '</div>';
-  }
+  /* الإعلانات مش بتتحط جوه التطبيق خالص: لا ملف صحي ولا مساعد ولا تتبع ولا حساب ولا لوحة.
+     المكان الوحيد للإعلانات هو صفحات المقالات العامة في /blog/. */
 
   function render(route) {
     if (route === 'dashboard' && !profile()) return window.App.landing();
