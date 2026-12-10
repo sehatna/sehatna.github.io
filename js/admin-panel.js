@@ -125,8 +125,9 @@
     if (!sess()) return false;
     try {
       var rows = await rest('admins?select=user_id&limit=1');
-      return Array.isArray(rows) && rows.length > 0;
-    } catch (e) { return false; }
+      if (Array.isArray(rows) && rows.length > 0) return true;
+    } catch (e) { /* RLS بتمنع القراءة المباشرة، فبنتحقق من السيرفر */ }
+    try { await fn('stats'); return true; } catch (e) { return false; }
   }
 
   /* ---------- nav + title ---------- */
