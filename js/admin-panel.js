@@ -131,13 +131,27 @@
   }
 
   /* ---------- nav + title ---------- */
-  function installNav() {
+  /* رابط اللوحة في القائمة بيظهر للمدير بس، وبعد ما السيرفر يأكد إنه مدير */
+  function addAdminNav() {
     if (!window.UI || !window.UI.NAV) return;
     var has = false;
     window.UI.NAV.forEach(function (g) {
       (g.items || []).forEach(function (i) { if (i.route === 'admin') has = true; });
     });
-    if (!has) window.UI.NAV.push({ group: 'الإدارة', items: [{ route: 'admin', label: 'لوحة التحكم', icon: 'shield' }] });
+    if (has) return;
+    window.UI.NAV.push({ group: 'الإدارة', items: [{ route: 'admin', label: 'لوحة التحكم', icon: 'shield' }] });
+  }
+  function removeAdminNav() {
+    if (!window.UI || !window.UI.NAV) return;
+    for (var i = window.UI.NAV.length - 1; i >= 0; i--) {
+      var g = window.UI.NAV[i];
+      g.items = (g.items || []).filter(function (x) { return x.route !== 'admin'; });
+      if (!g.items.length) window.UI.NAV.splice(i, 1);
+    }
+  }
+  function installNav() {
+    if (!window.UI) return;
+    window.UI.TITLES = window.UI.TITLES || {};
     window.UI.TITLES.admin = 'لوحة التحكم';
   }
 
@@ -161,6 +175,9 @@
     ['overview', 'نظرة عامة', 'grid'],
     ['users', 'المستخدمون', 'user'],
     ['comments', 'التعليقات', 'chat'],
+    ['posts', 'المدونة', 'chat'],
+    ['ads', 'الإعلانات', 'bolt'],
+    ['content', 'محتوى الموقع', 'grid'],
     ['settings', 'الإعدادات', 'settings'],
     ['qa', 'بنك الأسئلة', 'info']
   ];
@@ -289,6 +306,7 @@
     else if (st.tab === 'comments') html += commentsTab();
     else if (st.tab === 'settings') html += card('إعدادات الموقع', settingsTab(), 'settings');
     else if (st.tab === 'qa') html += '<div id="admQa"></div>';
+    else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) html += window.AdminExtra.html(st.tab);
     return html;
   }
 
@@ -322,6 +340,7 @@
     else if (st.tab === 'users') await loadUsers();
     else if (st.tab === 'comments') await loadComments();
     else if (st.tab === 'settings') await loadSettings();
+    else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) await window.AdminExtra.load(st.tab);
   }
 
   function paint() {
@@ -330,6 +349,7 @@
     view.innerHTML = body();
     wire();
     if (st.tab === 'qa' && window.QaAdminPage && window.QaAdminPage.mount) window.QaAdminPage.mount();
+    if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) window.AdminExtra.mount(st.tab);
   }
 
   function setBusy(b) { st.busy = b; }
@@ -496,6 +516,10 @@
       try { sessionStorage.setItem('phai.admin', isAdmin ? '1' : '0'); } catch (e) {}
       if (isAdmin) {
         document.documentElement.setAttribute('data-admin', '1');
+        addAdminNav();
+        if (window.App && window.App.rerender) window.App.rerender();
+      } else {
+        removeAdminNav();
         if (window.App && window.App.rerender) window.App.rerender();
       }
     }, 400);
