@@ -1,10 +1,10 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v5';
+const VERSION = 'sehatna-v6';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
-  '/js/admin.js', '/js/admin-panel.js', '/js/auth.js', '/js/academy.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js', '/js/reminders.js',
+  '/js/admin.js', '/js/admin-panel.js', '/js/auth.js', '/js/inline-edit.js', '/js/academy.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js', '/js/reminders.js',
   '/data/qa.json', '/data/academy.json',
   '/logo-192.png', '/logo-512.png', '/manifest.webmanifest',
   '/about.html', '/contact.html', '/privacy.html', '/terms.html', '/disclaimer.html'
