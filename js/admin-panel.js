@@ -285,18 +285,18 @@
       '</form>';
   }
 
+  /* أي حد مش مدير بيتعامل كأن الصفحة مش موجودة: تحويل هادي للرئيسية من غير أي رسالة */
+  function isAdminNow() {
+    try { return sessionStorage.getItem('phai.admin') === '1'; } catch (e) { return false; }
+  }
   function body() {
-    if (!sess()) {
-      return pageHead('لوحة التحكم', 'خاصة بالمدير') +
-        card('محتاج تسجيل دخول', '<p class="sub">اللوحة شغالة على حسابك في الموقع. سجّل دخول من الإعدادات وارجع هنا.</p>' +
-          '<a class="btn btn-primary" href="#/settings">افتح الإعدادات</a>', 'lock');
-    }
     if (!st.admin) {
-      var s = sess() || {};
-      return pageHead('لوحة التحكم', 'خاصة بالمدير') +
-        card('الحساب ده مش مدير', '<p class="sub">إنت داخل بـ <b>' + esc(s.email || '') + '</b>، والحساب ده مش في قائمة المديرين. ' +
-          'الوصول بيتحدد من قاعدة البيانات، فمفيش طريقة تفتح اللوحة من الواجهة.</p>' +
-          '<a class="btn btn-ghost" href="#/dashboard">ارجع للوحة التحكم</a>', 'shield');
+      if (!sess() || st.checked) {
+        setTimeout(function () {
+          if (location.hash.indexOf('admin') >= 0) location.replace('#/dashboard');
+        }, 30);
+      }
+      return '<div class="empty">' + icon('info') + '<strong>بيتحمّل…</strong></div>';
     }
     var html = pageHead('لوحة التحكم', 'إدارة الموقع والمحتوى والمستخدمين');
     html += msgBox();
@@ -488,13 +488,19 @@
       var view = document.getElementById('view');
       if (view) view.innerHTML = body();
       st.admin = await checkAdmin();
+      st.checked = true;
       if (st.admin) {
         document.documentElement.setAttribute('data-admin', '1');
       } else {
         document.documentElement.removeAttribute('data-admin');
       }
+      if (!st.admin) {
+        try { sessionStorage.setItem('phai.admin', '0'); } catch (e) {}
+        location.replace('#/dashboard');
+        return;
+      }
       paint();
-      if (st.admin) await loadTab().then(paint);
+      await loadTab().then(paint);
     }
   };
 
