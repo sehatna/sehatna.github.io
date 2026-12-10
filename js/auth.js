@@ -163,10 +163,11 @@
   function eyeSvg(open) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (open
-        ? '<path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.8C4.6 8.2 3 10.2 2.5 12c1.2 3.4 4.6 6 9.5 6 1.6 0 3-.4 4.3-1"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c4.9 0 8.3 2.6 9.5 6-.4 1.1-1 2.1-1.8 3"/>'
-        : '<path d="M2.5 12C3.7 8.6 7.1 6 12 6s8.3 2.6 9.5 6c-1.2 3.4-4.6 6-9.5 6s-8.3-2.6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>') +
+        ? '<path d="M2.5 12C3.7 8.6 7.1 6 12 6s8.3 2.6 9.5 6c-1.2 3.4-4.6 6-9.5 6s-8.3-2.6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>'
+        : '<path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.8C4.6 8.2 3 10.2 2.5 12c1.2 3.4 4.6 6 9.5 6 1.6 0 3-.4 4.3-1"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c4.9 0 8.3 2.6 9.5 6-.4 1.1-1 2.1-1.8 3"/>') +
       '</svg>';
   }
+
 
   function injectPwStyle() {
     if (document.getElementById('pwEyeStyle')) return;
@@ -174,12 +175,21 @@
     s.id = 'pwEyeStyle';
     s.textContent =
       '.pw-wrap{position:relative;display:block;width:100%}' +
-      '.pw-wrap>input{width:100%;padding-inline-end:46px}' +
-      '.pw-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;' +
-      'display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;padding:0}' +
+      '.pw-wrap>input{width:100%;padding-right:46px}' +
+      '.pw-eye{position:absolute;right:6px;left:auto;top:50%;transform:translateY(-50%);width:34px;height:34px;' +
+      'display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;padding:0;overflow:hidden}' +
       '.pw-eye:hover,.pw-eye:focus-visible{background:var(--bg-2);color:var(--text);outline:none}' +
       '.pw-eye:focus-visible{box-shadow:0 0 0 2px var(--sky-400)}' +
-      '.pw-eye svg{width:19px;height:19px}';
+      '.pw-eye-ico{position:absolute;inset:0;display:grid;place-items:center;' +
+      'transition:opacity .18s ease,transform .3s cubic-bezier(.22,.68,.35,1)}' +
+      '.pw-eye-ico svg{width:19px;height:19px}' +
+      '.pw-eye-ico[data-state="off"]{opacity:1;transform:rotate(0deg) scale(1)}' +
+      '.pw-eye-ico[data-state="on"]{opacity:0;transform:rotate(-30deg) scale(.55)}' +
+      '.pw-eye[aria-pressed="true"] .pw-eye-ico[data-state="off"]{opacity:0;transform:rotate(30deg) scale(.55)}' +
+      '.pw-eye[aria-pressed="true"] .pw-eye-ico[data-state="on"]{opacity:1;transform:rotate(0deg) scale(1)}' +
+      '.pw-eye.pw-pop{animation:pwEyePop .34s cubic-bezier(.22,.68,.35,1)}' +
+      '@keyframes pwEyePop{0%{transform:translateY(-50%) scale(1)}45%{transform:translateY(-50%) scale(.88)}100%{transform:translateY(-50%) scale(1)}}' +
+      '@media (prefers-reduced-motion:reduce){.pw-eye-ico{transition:none}.pw-eye.pw-pop{animation:none}}';
     document.head.appendChild(s);
   }
 
@@ -199,14 +209,18 @@
       btn.setAttribute('aria-label', 'إظهار كلمة السر');
       btn.setAttribute('aria-pressed', 'false');
       btn.setAttribute('title', 'إظهار كلمة السر');
-      btn.innerHTML = eyeSvg(false);
+      btn.innerHTML = '<span class="pw-eye-ico" data-state="off">' + eyeSvg(false) + '</span>' +
+        '<span class="pw-eye-ico" data-state="on">' + eyeSvg(true) + '</span>';
       btn.addEventListener('click', function () {
         var show = inp.type === 'password';
         inp.type = show ? 'text' : 'password';
         btn.setAttribute('aria-pressed', show ? 'true' : 'false');
-        btn.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
-        btn.setAttribute('title', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
-        btn.innerHTML = eyeSvg(show);
+        var label = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        btn.classList.remove('pw-pop');
+        void btn.offsetWidth;
+        btn.classList.add('pw-pop');
         try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
       });
       wrap.appendChild(btn);
