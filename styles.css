@@ -702,7 +702,7 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 .aiw-search{display:flex;gap:6px;padding:10px 12px}
 .aiw-search input{flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#e2e8f0);
   background:var(--soft,#f8fafc);color:inherit;font-size:13px;font-family:inherit}
-.aiw-go{border:0;border-radius:10px;padding:0 13px;background:var(--accent,#2f7fd6);color:#fff;font-size:12.5px;cursor:pointer;font-family:inherit}
+.aiw-go{border:0;border-radius:10px;padding:0 13px;background:#1b5e9b;color:#fff;font-size:12.5px;cursor:pointer;font-family:inherit}
 .aiw-tabs{display:flex;gap:4px;padding:0 12px 8px}
 .aiw-tabs button{border:0;background:transparent;color:var(--muted,#64748b);font-size:12px;padding:6px 9px;border-radius:8px;cursor:pointer;font-family:inherit}
 .aiw-tabs button.on{background:var(--soft,#f1f5f9);color:inherit;font-weight:600}
