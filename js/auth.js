@@ -33,7 +33,7 @@
       if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
     });
     if (!params.access_token) return false;
-    if (params.type !== 'recovery' && params.type !== 'invite' && params.type !== 'signup') return false;
+    if (params.type !== 'recovery' && params.type !== 'invite' && params.type !== 'signup' && params.type !== 'magiclink') return false;
     setSess({
       access_token: params.access_token,
       refresh_token: params.refresh_token || '',
