@@ -1206,7 +1206,7 @@
             '<div class="row"><span class="dot" style="background:' + (todayPlan.kind === 'training' ? 'var(--ok)' : 'var(--border-strong)') + '"></span><div><div class="t">' +
             (todayPlan.kind === 'training' ? 'يوم تدريب: ' + todayPlan.title : 'يوم راحة') + '</div><div class="s">' +
             (todayPlan.kind === 'training' ? todayPlan.items.filter(i => i.section === 'أساسي').length + ' تمرين أساسي' : (todayPlan.note || '')) + '</div></div></div>' +
-            '<div class="row"><span class="dot" style="background:var(--sky-400)"></span><div><div class="t">المياه</div><div class="s">الهدف ٨ أكواب</div></div></div>' +
+            '<div class="row"><span class="dot" style="background:var(--sky-400)"></span><div><div class="t">المياه</div><div class="s">الهدف ' + waterTargetCups() + ' أكواب</div></div></div>' +
             '<div class="row"><span class="dot" style="background:var(--sky-400)"></span><div><div class="t">النوم</div><div class="s">هدف ٧–٨ ساعات</div></div></div>' +
           '</div>'
         : '<div class="empty">' + icon('info') + '<strong>افتح صفحة التمارين مرة واحدة</strong><span>عشان أقرأ خطتك وأعرض تذكيرات النهارده.</span></div>') +
