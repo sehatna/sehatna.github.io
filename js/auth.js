@@ -34,11 +34,20 @@
     });
     if (!params.access_token) return false;
     if (params.type !== 'recovery' && params.type !== 'invite' && params.type !== 'signup' && params.type !== 'magiclink') return false;
+    var uid = params.user_id || null, mail = params.email || '';
+    if ((!uid || !mail) && params.access_token) {
+      try {
+        var b64 = params.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        var pl = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        uid = uid || pl.sub || null;
+        mail = mail || pl.email || '';
+      } catch (e) {}
+    }
     setSess({
       access_token: params.access_token,
       refresh_token: params.refresh_token || '',
-      user_id: params.user_id || null,
-      email: params.email || '',
+      user_id: uid,
+      email: mail,
       expires_at: Date.now() + (Number(params.expires_in || 3600) - 60) * 1000
     });
     st.recovery = true;
