@@ -15,6 +15,7 @@
   var st = {
     admin: false,
     editing: false,
+    original: {},
     route: '',
     overrides: {},      /* route -> { block_key: value } */
     fetched: {},
@@ -222,9 +223,10 @@
           });
           if (ins.ok && Array.isArray(ins.data) && ins.data[0]) {
             id = ins.data[0].id;
+            /* بنحفظ النص الأصلي قبل التعديل عشان «رجوع لآخر نسخة» يرجّعه */
             await rest('content_revisions', {
               method: 'POST',
-              body: JSON.stringify({ block_id: id, value: '', action: 'create', created_by: me && me.user_id })
+              body: JSON.stringify({ block_id: id, value: st.original[key] || '', action: 'create', created_by: me && me.user_id })
             });
           }
         }
@@ -292,6 +294,8 @@
       var act = b.getAttribute('data-ie');
       if (act === 'on') {
         st.editing = true; st.msg = ''; st.err = '';
+        st.original = {};
+        nodes().forEach(function (el, i) { st.original['i' + i] = String(el.textContent || '').trim(); });
         setEditable(true); bar();
       } else if (act === 'off') {
         st.editing = false; st.msg = ''; st.err = '';
