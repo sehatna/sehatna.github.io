@@ -158,6 +158,71 @@
     return html;
   }
 
+
+  /* ---------- زرار العين لإظهار/إخفاء كلمة السر ---------- */
+  function eyeSvg(open) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (open
+        ? '<path d="M3 3l18 18"/><path d="M10.6 10.7a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.8C4.6 8.2 3 10.2 2.5 12c1.2 3.4 4.6 6 9.5 6 1.6 0 3-.4 4.3-1"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c4.9 0 8.3 2.6 9.5 6-.4 1.1-1 2.1-1.8 3"/>'
+        : '<path d="M2.5 12C3.7 8.6 7.1 6 12 6s8.3 2.6 9.5 6c-1.2 3.4-4.6 6-9.5 6s-8.3-2.6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>') +
+      '</svg>';
+  }
+
+  function injectPwStyle() {
+    if (document.getElementById('pwEyeStyle')) return;
+    var s = document.createElement('style');
+    s.id = 'pwEyeStyle';
+    s.textContent =
+      '.pw-wrap{position:relative;display:block;width:100%}' +
+      '.pw-wrap>input{width:100%;padding-inline-end:46px}' +
+      '.pw-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;' +
+      'display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;padding:0}' +
+      '.pw-eye:hover,.pw-eye:focus-visible{background:var(--bg-2);color:var(--text);outline:none}' +
+      '.pw-eye:focus-visible{box-shadow:0 0 0 2px var(--sky-400)}' +
+      '.pw-eye svg{width:19px;height:19px}';
+    document.head.appendChild(s);
+  }
+
+  function enhancePasswords(root) {
+    var scope = root || document;
+    var list = scope.querySelectorAll ? scope.querySelectorAll('input[type="password"]') : [];
+    Array.prototype.forEach.call(list, function (inp) {
+      if (inp.getAttribute('data-pw-eye') === '1') return;
+      inp.setAttribute('data-pw-eye', '1');
+      var wrap = document.createElement('span');
+      wrap.className = 'pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-eye';
+      btn.setAttribute('aria-label', 'إظهار كلمة السر');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('title', 'إظهار كلمة السر');
+      btn.innerHTML = eyeSvg(false);
+      btn.addEventListener('click', function () {
+        var show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+        btn.setAttribute('title', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+        btn.innerHTML = eyeSvg(show);
+        try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function watchPasswords() {
+    injectPwStyle();
+    enhancePasswords(document);
+    var view = document.getElementById('view');
+    if (!view || view.__pwWatch) return;
+    view.__pwWatch = true;
+    var obs = new MutationObserver(function () { enhancePasswords(view); });
+    obs.observe(view, { childList: true, subtree: true });
+  }
+
   function render() {
     grabRecovery();
     var html = pageHead('الحساب', 'حسابك في صحتنا بيخلي بياناتك تفضل معاك على أي جهاز. الموقع مجاني بالكامل ومفيش أي اشتراك.');
@@ -192,6 +257,7 @@
   function mount() {
     var view = document.getElementById('view');
     if (!view) return;
+    watchPasswords();
 
     view.querySelectorAll('[data-authmode]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -313,6 +379,33 @@
 
   installEntryPoints();
 
+
+  /* ---------- قفل الخطوات اللي بتحفظ بيانات شخصية على غير المسجل ---------- */
+  var GATED = { profile: 1, tracker: 1, body: 1, tests: 1 };
+  var GATE_TEXT = {
+    profile: 'الملف الصحي بيتبني على طولك ووزنك وسنك وأهدافك، ومحتاج حساب عشان يتحفظ ويتزامن معاك.',
+    tracker: 'المتابعة اليومية بتسجل وزنك ونومك ومياهك وأكلك، ومحتاج حساب عشان بياناتك تتحفظ.',
+    body: 'تطور الجسم فيه قياساتك وصورك، ومحتاج حساب عشان تفضل خاصة بيك.',
+    tests: 'اختبارات اللياقة بتتسجل في تاريخك الصحي، ومحتاج حساب عشان تتحفظ.'
+  };
+
+  function gateHtml(route) {
+    var t = GATE_TEXT[route] || 'الخطوة دي بتحفظ بيانات شخصية، ومحتاج حساب عشان تكمل.';
+    return '<div class="page-head"><h1 class="page-title">سجّل الأول</h1>' +
+      '<p class="sub">' + esc(t) + '</p></div>' +
+      '<article class="card" style="max-width:560px">' +
+        '<div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>الحساب مطلوب للخطوة دي</h2></div>' +
+        '<p class="sub" style="font-size:13px;color:var(--muted);margin-bottom:14px">' +
+          'التسجيل مجاني بالكامل، مفيش اشتراك ولا كارت. بتعمل حساب مرة واحدة وبياناتك تفضل معاك على أي جهاز.</p>' +
+        '<div class="admin-bar" style="margin-bottom:0">' +
+          '<a class="btn btn-primary" href="#/account">إنشاء حساب جديد</a>' +
+          '<a class="btn btn-ghost" href="#/account">عندي حساب · دخول</a>' +
+        '</div>' +
+        '<p class="sub" style="font-size:12px;color:var(--muted);margin:14px 0 0">' +
+          'المقالات وأدوات الموقع العامة مفتوحة للزوار من غير حساب.</p>' +
+      '</article>';
+  }
+
   /* ربط الراوت بالصفحة: pages.js مش عارف route اسمه account، فبنلف دالة العرض بتاعته */
   (function hookPages() {
     var P = window.Pages;
@@ -320,10 +413,12 @@
     var r0 = P.render, a0 = P.afterRender;
     P.render = function (route) {
       if (route === 'account') return window.AuthPage.render();
+      if (GATED[route] && !sess()) return gateHtml(route);
       return r0.apply(P, arguments);
     };
     P.afterRender = function (route) {
       if (route === 'account') { window.AuthPage.mount(); return; }
+      if (GATED[route] && !sess()) { watchPasswords(); return; }
       return a0.apply(P, arguments);
     };
     P.__accountHook = true;
