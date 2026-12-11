@@ -115,7 +115,6 @@
       if (e.key === 'Enter') { e.preventDefault(); askNow(); }
     });
     setOpen(read(LS.open, false), true);
-    load();
   }
 
   function onClick(e) {
@@ -172,7 +171,14 @@
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.classList.toggle('hidden', !!open);
     if (!silent) write(LS.open, !!open);
-    if (open) { var i = panel.querySelector('#aiwInput'); if (i && window.innerWidth > 480) setTimeout(function () { i.focus(); }, 220); }
+    if (open) {
+      if (!db) load();
+      startModalWatch();
+      var i = panel.querySelector('#aiwInput');
+      if (i && window.innerWidth > 480) setTimeout(function () { i.focus(); }, 220);
+    } else {
+      stopModalWatch();
+    }
   }
   function toggle() { setOpen(!panel.classList.contains('open')); }
 
@@ -397,7 +403,25 @@
   }
 
   /* الأسئلة بتتحمّل من قاعدة البيانات (Supabase) ولو مش متاحة نرجع للملف المحلي */
+  /* الكاش في sessionStorage: بنجيب بنك الأسئلة مرة واحدة في الجلسة بدل كل صفحة */
+  var QA_CACHE = 'phai-qa-v1', QA_TTL = 6 * 60 * 60 * 1000;
+  function cacheGet() {
+    try {
+      var raw = sessionStorage.getItem(QA_CACHE);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.items) || !d.items.length) return null;
+      if (Date.now() - (d.t || 0) > QA_TTL) return null;
+      return d.items;
+    } catch (e) { return null; }
+  }
+  function cacheSet(items) {
+    try { sessionStorage.setItem(QA_CACHE, JSON.stringify({ t: Date.now(), items: items })); } catch (e) {}
+  }
+
   function load() {
+    var cached = cacheGet();
+    if (cached) { db = { source: 'cache', items: cached }; render(); return; }
     var q = SB.url + '/rest/v1/qa_questions?select=id,cat,q_ar,q_en,a_ar,source_name,source_url,reviewed_on,caveat' +
       '&published=eq.true&order=sort_order.asc&limit=1000';
     fetch(q, { headers: { apikey: SB.key, Authorization: 'Bearer ' + SB.key }, cache: 'no-cache' })
@@ -405,6 +429,7 @@
       .then(function (rows) {
         if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
         db = { source: 'db', items: rows.map(mapRow) };
+        cacheSet(db.items);
         render();
       })
       .catch(function () {
@@ -416,24 +441,32 @@
       });
   }
 
-  /* hide the launcher while a modal/dialog is open so it never covers it */
-  function watchModals() {
-    setInterval(function () {
-      if (!root) return;
-      var open = false;
-      document.querySelectorAll('[class*="modal"],[class*="Modal"],dialog[open],[aria-modal="true"]').forEach(function (el) {
-        if (root.contains(el)) return;
-        var cs = getComputedStyle(el);
-        if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 40) open = true;
-      });
-      root.classList.toggle('behind-modal', open);
-    }, 500);
+  /* بيخفي الزرار وهو المودال/الديالوج مفتوح. المؤقت بيشتغل بس واللوحة مفتوحة،
+     مش طول ما الصفحة مفتوحة. */
+  var modalTimer = null;
+  function modalTick() {
+    if (!root) return;
+    var open = false;
+    document.querySelectorAll('[class*="modal"],[class*="Modal"],dialog[open],[aria-modal="true"]').forEach(function (el) {
+      if (root.contains(el)) return;
+      var cs = getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 40) open = true;
+    });
+    root.classList.toggle('behind-modal', open);
+  }
+  function startModalWatch() {
+    if (modalTimer) return;
+    modalTick();
+    modalTimer = setInterval(modalTick, 500);
+  }
+  function stopModalWatch() {
+    if (modalTimer) { clearInterval(modalTimer); modalTimer = null; }
+    if (root) root.classList.remove('behind-modal');
   }
 
   function boot() {
     build();
     render();
-    watchModals();
     window.PhaiAssistant = { open: function () { setOpen(true); }, close: function () { setOpen(false); }, search: function (q) { state.q = q; state.view = 'results'; render(); setOpen(true); }, source: function () { return db ? db.source : null; }, count: function () { return db ? db.items.length : 0; } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

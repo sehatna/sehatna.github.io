@@ -85,22 +85,65 @@
 
   /* ---------- هل الحساب مدير؟ ---------- */
   async function checkAdmin() {
-    if (!sess()) return false;
+    var me = sess();
+    if (!me) return false;
+    var ck = 'phai-admin-' + (me.user_id || me.user && me.user.id || '');
+    try {
+      var c = sessionStorage.getItem(ck);
+      if (c === '1') return true;
+      if (c === '0') return false;
+    } catch (e) {}
     try {
       /* مسار الصلاحية الوحيد: دالة admin_is_admin على السيرفر */
       var r = await rest('rpc/admin_is_admin', { method: 'POST', body: '{}' });
-      return r.ok && r.data === true;
+      var ok = r.ok && r.data === true;
+      try { sessionStorage.setItem(ck, ok ? '1' : '0'); } catch (e2) {}
+      return ok;
     } catch (e) { return false; }
   }
 
   /* ---------- تحميل المحتوى المعدّل ---------- */
-  async function loadOverrides(route) {
-    if (st.fetched[route]) return st.overrides[route] || {};
-    var r = await rest('content_blocks?select=block_key,value&page=eq.' + encodeURIComponent(route) + '&published=is.true');
+  /* استعلام واحد لكل الجلسة (كل الصفحات) وبيتخزن في sessionStorage،
+     بدل استعلام على content_blocks مع كل تنقّل. */
+  var CB_CACHE = 'phai-cb-v1', CB_TTL = 10 * 60 * 1000;
+  var allBlocks = null;   /* { page: { block_key: value } } */
+
+  function cbCacheGet() {
+    try {
+      var raw = sessionStorage.getItem(CB_CACHE);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !d.map || Date.now() - (d.t || 0) > CB_TTL) return null;
+      return d.map;
+    } catch (e) { return null; }
+  }
+  function cbCacheSet(map) {
+    try { sessionStorage.setItem(CB_CACHE, JSON.stringify({ t: Date.now(), map: map })); } catch (e) {}
+  }
+  function cbCacheDrop() { try { sessionStorage.removeItem(CB_CACHE); } catch (e) {} }
+
+  async function loadAllBlocks() {
+    if (allBlocks) return allBlocks;
+    var cached = cbCacheGet();
+    if (cached) { allBlocks = cached; return allBlocks; }
+    var r = await rest('content_blocks?select=page,block_key,value&published=is.true&limit=500');
     var map = {};
     if (r.ok && Array.isArray(r.data)) {
-      r.data.forEach(function (row) { map[row.block_key] = row.value; });
+      r.data.forEach(function (row) {
+        if (!row || !row.page) return;
+        if (!map[row.page]) map[row.page] = {};
+        map[row.page][row.block_key] = row.value;
+      });
     }
+    allBlocks = map;
+    cbCacheSet(map);
+    return map;
+  }
+
+  async function loadOverrides(route) {
+    if (st.fetched[route]) return st.overrides[route] || {};
+    var all = await loadAllBlocks();
+    var map = (all && all[route]) || {};
     st.overrides[route] = map;
     st.fetched[route] = true;
     return map;
@@ -236,6 +279,7 @@
         map[key] = val;
       }
       st.overrides[route] = map;
+      if (allBlocks) { allBlocks[route] = map; cbCacheSet(allBlocks); } else { cbCacheDrop(); }
       st.msg = 'اتحفظ واتنشر ✓';
       st.editing = false;
       setEditable(false);
@@ -278,6 +322,7 @@
       }
       st.overrides[route] = map;
       st.fetched[route] = true;
+      if (allBlocks) { allBlocks[route] = map; cbCacheSet(allBlocks); } else { cbCacheDrop(); }
       st.msg = restored ? 'رجعت ' + restored + ' نسخة' : 'مفيش نسخة أقدم';
       st.editing = false;
       applyOverrides(route, map);

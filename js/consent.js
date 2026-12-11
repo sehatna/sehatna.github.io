@@ -4,7 +4,7 @@
   var BAR_ID = 'phaiConsentBar';
   var SB = {
     url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
-    key: 'sb_publishable_NCfok04XWbDv8DZX2VnEAw_PN_MBNGz'
+    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
   };
 
   /* الشريط مش بيظهر غير لما يبقى فيه إعلانات شغالة فعلاً،
