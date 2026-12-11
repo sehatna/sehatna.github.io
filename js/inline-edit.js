@@ -186,29 +186,8 @@
     /* شريط التعديل العائم اتشال خلاص: التعديل بقى من لوحة التحكم بس (تاب محتوى الموقع) */
     var old = document.getElementById('ieBar');
     if (old) old.parentNode.removeChild(old);
-    return;
-    if (!st.admin) return;
-    var b = document.createElement('div');
-    b.id = 'ieBar';
-    b.className = 'ie-bar';
-    if (!st.editing) {
-      b.innerHTML = '<button type="button" class="ie-btn" data-ie="on">' + icon('spark') + ' تعديل المحتوى</button>';
-    } else {
-      b.innerHTML =
-        '<button type="button" class="ie-btn primary" data-ie="save"' + (st.busy ? ' disabled' : '') + '>' + icon('check') + ' حفظ ونشر</button>' +
-        '<button type="button" class="ie-btn" data-ie="revert"' + (st.busy ? ' disabled' : '') + '>' + icon('arrow') + ' رجوع لآخر نسخة</button>' +
-        '<button type="button" class="ie-btn" data-ie="off">إلغاء</button>' +
-        '<span class="ie-msg">' + esc(st.msg || 'اضغط على أي عنوان أو نص وعدّله') + '</span>';
-    }
-    if (st.err) {
-      var e = document.createElement('span');
-      e.className = 'ie-msg';
-      e.style.color = '#b42318';
-      e.textContent = st.err;
-      b.appendChild(e);
-    }
-    document.body.appendChild(b);
   }
+
 
   function setEditable(on) {
     nodes().forEach(function (el) {

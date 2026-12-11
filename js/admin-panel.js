@@ -367,7 +367,6 @@
     if (sr) sr.addEventListener('input', function () {
       st.userQuery = sr.value;
       var list = view.querySelector('.admin-list');
-      var host = view.querySelector('#view') || view;
       var tmp = document.createElement('div');
       tmp.innerHTML = usersTab();
       var fresh = tmp.querySelector('.admin-list');
@@ -452,7 +451,12 @@
           per_page: Math.max(3, Math.min(60, Number(fd.get('blog_per_page')) || 12)),
           base: String(fd.get('blog_base') || '/blog').trim() || '/blog'
         };
-        var ads = { enabled: fd.get('ads_enabled') === 'on', provider: 'adsterra' };
+        /* دمج مع القيمة المتخزنة بدل استبدالها، عشان أي إعداد تاني في نفس المفتاح ما يتمسحش */
+        var prevAds = (st.settings && st.settings.ads) || {};
+        var ads = Object.assign({}, prevAds, {
+          enabled: fd.get('ads_enabled') === 'on',
+          provider: prevAds.provider || 'adsterra'
+        });
         var btn = form.querySelector('button[type=submit]');
         if (btn) btn.disabled = true;
         try {

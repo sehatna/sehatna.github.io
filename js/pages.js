@@ -1283,7 +1283,6 @@
     let html = pageHead('الإعدادات والبيانات', 'المظهر، وبياناتك على الجهاز، والنسخة الاحتياطية.',
       '<a class="btn btn-ghost" href="#/dashboard">' + icon('arrow') + 'رجوع</a>');
 
-    const acc = window.API.accountState ? null : null;
     html += '<article class="card" id="accountCard" style="margin-bottom:16px"><div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>الحساب والمزامنة</h2>' +
       '<span class="hint" id="accountHint">بيتحمّل…</span></div><div id="accountBody"><div class="empty">' + icon('lock') + '<strong>بنجهز حالة الحساب…</strong></div></div></article>';
 
@@ -1550,7 +1549,10 @@
       Array.prototype.forEach.call(document.querySelectorAll('#tagChips .chip'), function (c) { c.classList.toggle('on', c === b); });
       renderRecipeList();
     });
-    document.getElementById('view').addEventListener('click', function (e) {
+    const viewEl = document.getElementById('view');
+    if (viewEl && !viewEl.__recipeWire) {
+      viewEl.__recipeWire = true;
+      viewEl.addEventListener('click', function (e) {
       const b = e.target.closest('[data-recipe]');
       if (!b) return;
       const id = b.getAttribute('data-recipe');
@@ -1559,7 +1561,8 @@
       if (!r || !open) return;
       open.innerHTML = recipeDetail(r);
       open.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+      });
+    }
   }
 
   /* ---------- المقالات ---------- */
@@ -1630,7 +1633,10 @@
       Array.prototype.forEach.call(document.querySelectorAll('#artChips .chip'), function (c) { c.classList.toggle('on', c === b); });
       renderArtList();
     });
-    document.getElementById('view').addEventListener('click', function (e) {
+    const viewEl2 = document.getElementById('view');
+    if (viewEl2 && !viewEl2.__artWire) {
+      viewEl2.__artWire = true;
+      viewEl2.addEventListener('click', function (e) {
       const b = e.target.closest('[data-art]');
       if (!b) return;
       const id = b.getAttribute('data-art');
@@ -1640,7 +1646,8 @@
       if (window.PhaiKeep) { window.PhaiKeep.markRead(a.id); if (b.querySelector('.art-m')) { b.querySelector('.art-m').innerHTML = 'قراءة ' + a.minutes + ' دقايق · <b style="color:var(--accent)">مقروء ✓</b>'; } }
       open.innerHTML = artDetail(a);
       open.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+      });
+    }
   }
 
   /* ---------- القوة الانفجارية ---------- */
@@ -1919,6 +1926,8 @@
     function wireEntryForm() {
     const form = document.getElementById('entryForm');
     if (!form) return;
+    if (form.__wired) return;
+    form.__wired = true;
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       const msg = document.getElementById('entryMsg');

@@ -854,6 +854,13 @@
   }
   function clearAll() {
     var keys = scopeKeys();
+    /* بنمسح كل مفاتيح الموقع (phai*) مش مساحة الحساب بس:
+       التذكيرات، الثيم، الموافقة، آخر مسار، والمقالات المقروءة. */
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('phai') === 0 && keys.indexOf(k) < 0) keys.push(k);
+      });
+    } catch (e) { /* ignore */ }
     try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
     return { ok: true, removed: keys.length };
   }

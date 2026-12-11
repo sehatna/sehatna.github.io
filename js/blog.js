@@ -348,7 +348,7 @@
           body: JSON.stringify({
             post_id: st.post.id,
             user_id: s.user_id,
-            author_name: (s.email || '').split('@')[0] || 'مستخدم',
+            author_name: s.full_name || s.name || 'زائر',
             body: body.slice(0, 1200),
             status: 'pending'
           })
