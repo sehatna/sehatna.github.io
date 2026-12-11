@@ -380,16 +380,51 @@
     });
   }
 
+  function mealRowBody(m) {
+    return {
+      client_id: m.id, log_date: m.date, slot: m.slot, food_id: m.foodId, name_ar: m.name,
+      grams: m.grams, kcal: m.kcal, protein_g: m.protein, carbs_g: m.carbs, fat_g: m.fat, fiber_g: m.fiber
+    };
+  }
+
   async function pushMealRow(m) {
     if (!session() || !m) return;
     await sb('meal_logs?on_conflict=user_id,client_id', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates' },
-      body: {
-        client_id: m.id, log_date: m.date, slot: m.slot, food_id: m.foodId, name_ar: m.name,
-        grams: m.grams, kcal: m.kcal, protein_g: m.protein, carbs_g: m.carbs, fat_g: m.fat, fiber_g: m.fiber
-      }
+      body: mealRowBody(m)
     });
+  }
+
+  /* إرسال الصفوف على دفعات (100 صف في الطلب) بدل طلب لكل صف:
+     أسرع بكتير، ولو دفعة فشلت الباقي بيكمل بدل ما المزامنة كلها تقف. */
+  async function pushRowsBatched(table, conflict, rows, mapRow, batchSize) {
+    var out = { sent: 0, failed: 0 };
+    if (!rows || !rows.length) return out;
+    var s = await ensureToken();
+    if (!s) { out.failed = rows.length; return out; }
+    var size = batchSize || 100;
+    for (var i = 0; i < rows.length; i += size) {
+      var chunk = [];
+      for (var j = i; j < Math.min(i + size, rows.length); j++) {
+        var row = mapRow(rows[j]);
+        if (!row) continue;
+        if (row.user_id === undefined) row.user_id = s.user_id;
+        chunk.push(row);
+      }
+      if (!chunk.length) continue;
+      try {
+        await sb(table + '?on_conflict=' + conflict, {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates' },
+          body: chunk
+        });
+        out.sent += chunk.length;
+      } catch (e) {
+        out.failed += chunk.length;
+      }
+    }
+    return out;
   }
 
   async function deleteMealRow(id) {
@@ -397,15 +432,19 @@
     await sb('meal_logs?client_id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
   }
 
+  function measRowBody(m) {
+    return {
+      log_date: m.date, chest_cm: m.chest, arm_cm: m.arm, waist_cm: m.waist,
+      thigh_cm: m.thigh, shoulder_cm: m.shoulder, hip_cm: m.hip, note: m.note || null
+    };
+  }
+
   async function pushMeasurementRow(m) {
     if (!session() || !m) return;
     await sb('measurements?on_conflict=user_id,log_date', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates' },
-      body: {
-        log_date: m.date, chest_cm: m.chest, arm_cm: m.arm, waist_cm: m.waist,
-        thigh_cm: m.thigh, shoulder_cm: m.shoulder, hip_cm: m.hip, note: m.note || null
-      }
+      body: measRowBody(m)
     });
   }
 
@@ -464,17 +503,30 @@
     var prof = read('profile', null);
     if (prof) { await pushProfile(prof); result.pushed++; }
 
+    result.failed = 0;
     var entries = read('entries', []);
-    for (var i = 0; i < entries.length; i++) { await pushEntry(entries[i]); result.pushed++; }
+    if (entries.length) {
+      var rEnt = await pushRowsBatched('daily_logs', 'user_id,log_date', entries, function (e) { return { log_date: e.date, data: e }; });
+      result.pushed += rEnt.sent; result.failed += rEnt.failed;
+    }
 
     var meals = read('meals', []);
-    for (var j = 0; j < meals.length; j++) { await pushMealRow(meals[j]); result.pushed++; }
+    if (meals.length) {
+      var rMeal = await pushRowsBatched('meal_logs', 'user_id,client_id', meals, mealRowBody);
+      result.pushed += rMeal.sent; result.failed += rMeal.failed;
+    }
 
     var meas = read('measurements', []);
-    for (var k = 0; k < meas.length; k++) { await pushMeasurementRow(meas[k]); result.pushed++; }
+    if (meas.length) {
+      var rMeas = await pushRowsBatched('measurements', 'user_id,log_date', meas, measRowBody);
+      result.pushed += rMeas.sent; result.failed += rMeas.failed;
+    }
 
     var tests = read('tests', []);
-    for (var t = 0; t < tests.length; t++) { await pushTestRow(tests[t]); result.pushed++; }
+    if (tests.length) {
+      var rTest = await pushRowsBatched('fitness_tests', 'user_id,test_date', tests, function (t) { return { test_date: t.date, data: t }; });
+      result.pushed += rTest.sent; result.failed += rTest.failed;
+    }
 
     var photos = read('photos', []);
     for (var p = 0; p < photos.length; p++) { try { await pushPhoto(photos[p]); result.pushed++; } catch (e) {} }
@@ -549,7 +601,7 @@
         if (!pid || byId[pid]) continue;
         var link = await signedPhotoUrl(row.storage_path);
         if (!link) continue;
-        lph.push({ id: pid, date: row.log_date, data: '', url: link, note: row.note || '' });
+        lph.push({ id: pid, date: row.log_date, data: '', url: link, path: row.storage_path, urlAt: Date.now(), note: row.note || '' });
         byId[pid] = true;
         pad++;
       }
@@ -682,6 +734,27 @@
     mustWrite('measurements', next);
     if (session()) deleteMeasurementRow(date).catch(function () {});
     return { ok: true, removed: all.length - next.length };
+  }
+
+  /* الصور اللي على السيرفر: رابطها الموقّع بيخلص بعد 7 أيام، فبنجدده لما يقرب يخلص
+     بدل ما الصورة تبوظ بصمت على جهاز تاني. */
+  async function refreshPhotoLinks() {
+    if (!session()) return;
+    var all = read('photos', []);
+    if (!Array.isArray(all) || !all.length) return;
+    var changed = false;
+    var now = Date.now();
+    for (var i = 0; i < all.length; i++) {
+      var ph = all[i];
+      if (!ph || !ph.path || ph.data) continue;
+      var stale = !ph.url || !ph.urlAt || (now - Number(ph.urlAt)) > 6 * 24 * 60 * 60 * 1000;
+      if (!stale) continue;
+      try {
+        var link = await signedPhotoUrl(ph.path);
+        if (link) { ph.url = link; ph.urlAt = now; changed = true; }
+      } catch (e) {}
+    }
+    if (changed) write('photos', all);
   }
 
   function listPhotos() {
@@ -963,7 +1036,7 @@
       return Promise.resolve({ measurement: r, measurements: listMeasurements() });
     },
     deleteMeasurement: function (date) { return Promise.resolve(deleteMeasurement(date)); },
-    getPhotos: function () { return Promise.resolve({ photos: listPhotos() }); },
+    getPhotos: function () { return refreshPhotoLinks().then(function () { return { photos: listPhotos() }; }); },
     addPhoto: function (p) {
       var r = addPhoto(p);
       if (!r) return Promise.reject(new Error('الصورة مش صالحة. جرّب صورة تانية.'));
