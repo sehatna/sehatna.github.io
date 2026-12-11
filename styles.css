@@ -1215,3 +1215,7 @@ html[data-theme="dark"] .hero a.btn-primary,html[data-theme="dark"] .hero .btn-p
 .fd-chip.on{color:var(--navy-900)}
 html[data-theme="dark"] .chip.on,html[data-theme="dark"] .admin-chip.on{background:var(--sky-300);border-color:var(--sky-300);color:#062034}
 html[data-theme="dark"] .fd-chip.on{color:var(--sky-300)}
+
+/* ===== الوضع الداكن: الروابط اللي من غير كلاس (جوه الفقرات والفوتر) ===== */
+html[data-theme="dark"] a:not([class]){color:var(--sky-300)}
+html[data-theme="dark"] a:not([class]):hover{color:var(--text)}
