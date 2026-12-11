@@ -300,10 +300,25 @@
     } catch (e) { dropSession(); return null; }
   }
 
+  var USER_TABLES = ['profiles', 'daily_logs', 'meal_logs', 'measurements', 'fitness_tests', 'progress_photos', 'achievements', 'challenge_progress', 'coach_messages'];
+
   async function sb(path, opts) {
     var s = await ensureToken();
     if (!s) throw new Error('محتاج تسجل الدخول الأول.');
     var o = opts || {};
+    /* ربط صريح بالحساب: كل استعلام على جداول المستخدم بيتقيد بـuser_id بتاع الجلسة،
+       مش معتمد على الـRLS لوحدها. */
+    var table = String(path).split('?')[0];
+    if (USER_TABLES.indexOf(table) >= 0 && s.user_id) {
+      var method0 = o.method || 'GET';
+      if (method0 === 'GET' || method0 === 'DELETE') {
+        if (String(path).indexOf('user_id=') < 0) {
+          path = path + (path.indexOf('?') >= 0 ? '&' : '?') + 'user_id=eq.' + encodeURIComponent(s.user_id);
+        }
+      } else if (o.body && typeof o.body === 'object' && !Array.isArray(o.body) && o.body.user_id === undefined) {
+        o.body.user_id = s.user_id;
+      }
+    }
     var headers = Object.assign({
       'apikey': SB.key,
       'Authorization': 'Bearer ' + s.access_token,
