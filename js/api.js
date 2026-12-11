@@ -5,16 +5,66 @@
   'use strict';
 
   var PREFIX = 'phai.v1.';
+  var SESSION_KEY = PREFIX + 'session';
+  var LEGACY_OWNER_KEY = PREFIX + '__legacyOwner';
+
+  function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rawSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function sessionRaw() { try { return JSON.parse(rawGet(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+
+  /* كل حساب ليه مساحة تخزين مستقلة: phai.v1.u.<user_id>.<key>
+     ولو مفيش حساب مسجل دخول، البيانات بتتخزن في مساحة الجهاز phai.v1.<key>. */
+  function scopePrefix() {
+    var s = sessionRaw();
+    return (s && s.user_id) ? (PREFIX + 'u.' + s.user_id + '.') : PREFIX;
+  }
+
+  /* نقل بيانات النسخة القديمة (قبل عزل الحسابات) لصاحبها مرة واحدة بس.
+     لو مفيش جلسة وقت التحميل، البيانات دي بتفضل بيانات جهاز ومش بتتنقل لأي حساب. */
+  function adoptLegacy() {
+    try {
+      if (rawGet(LEGACY_OWNER_KEY) !== null) return;
+      var s = sessionRaw();
+      var legacy = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + 'u.') !== 0 && k !== SESSION_KEY && k !== LEGACY_OWNER_KEY) legacy.push(k);
+      }
+      if (!s || !s.user_id) { rawSet(LEGACY_OWNER_KEY, ''); return; }
+      var sp = PREFIX + 'u.' + s.user_id + '.';
+      legacy.forEach(function (k) { rawSet(sp + k.slice(PREFIX.length), rawGet(k) || ''); });
+      legacy.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      rawSet(LEGACY_OWNER_KEY, s.user_id);
+    } catch (e) {}
+  }
+  adoptLegacy();
 
   function read(key, dflt) {
     try {
-      var raw = localStorage.getItem(PREFIX + key);
+      var raw = key === 'session' ? rawGet(SESSION_KEY) : rawGet(scopePrefix() + key);
       return raw ? JSON.parse(raw) : dflt;
     } catch (e) { return dflt; }
   }
   function write(key, value) {
-    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); return true; }
-    catch (e) { return false; }
+    try {
+      localStorage.setItem(key === 'session' ? SESSION_KEY : (scopePrefix() + key), JSON.stringify(value));
+      return true;
+    } catch (e) { return false; }
+  }
+  function scopeKeys() {
+    var out = [], sp = scopePrefix();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX) !== 0) continue;
+        if (sp === PREFIX) {
+          if (k.indexOf(PREFIX + 'u.') === 0) continue;
+          if (k === SESSION_KEY || k === LEGACY_OWNER_KEY) continue;
+          out.push(k);
+        } else if (k.indexOf(sp) === 0) out.push(k);
+      }
+    } catch (e) {}
+    return out;
   }
   function lib() {
     if (!window.LIB) throw new Error('الملف الأساسي مش محمّل. اعمل تحديث للصفحة.');
@@ -647,22 +697,13 @@
   function storageBytes() {
     var n = 0;
     try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf(PREFIX) === 0) n += (k.length + (localStorage.getItem(k) || '').length) * 2;
-      }
+      scopeKeys().forEach(function (k) { n += (k.length + (localStorage.getItem(k) || '').length) * 2; });
     } catch (e) { return 0; }
     return n;
   }
   function clearAll() {
-    var keys = [];
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
-      }
-      keys.forEach(function (k) { localStorage.removeItem(k); });
-    } catch (e) { /* ignore */ }
+    var keys = scopeKeys();
+    try { keys.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
     return { ok: true, removed: keys.length };
   }
   function importPayload(obj) {
