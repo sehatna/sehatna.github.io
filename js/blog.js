@@ -237,10 +237,21 @@
       await loadComments(st.post.id);
       /* عدّاد المشاهدات بقى على السيرفر (دالة increment_post_views) بدل PATCH من المتصفح،
          لأن الزائر مش مسموح له يعدّل جدول المقالات. */
-      api('rpc/increment_post_views', {
-        method: 'POST',
-        body: JSON.stringify({ p_id: st.post.id })
-      }).catch(function () {});
+      /* عدّاد المشاهدات: مرة واحدة لكل مقال في الجلسة، عشان الزائر ما يرفعش الرقم
+         بتحديث الصفحة كل شوية. */
+      try {
+        var seenKey = 'phai-viewed';
+        var seen = [];
+        try { seen = JSON.parse(sessionStorage.getItem(seenKey) || '[]'); } catch (e) { seen = []; }
+        if (seen.indexOf(st.post.id) < 0) {
+          seen.push(st.post.id);
+          try { sessionStorage.setItem(seenKey, JSON.stringify(seen.slice(-50))); } catch (e) {}
+          api('rpc/increment_post_views', {
+            method: 'POST',
+            body: JSON.stringify({ p_id: st.post.id })
+          }).catch(function () {});
+        }
+      } catch (e) {}
     } catch (e) {
       st.err = 'مش قادرين نفتح المقال دلوقتي.';
     }

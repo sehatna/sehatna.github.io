@@ -309,7 +309,7 @@
             var p1 = String(fd.get('password') || '');
             var p2 = String(fd.get('password2') || '');
             if (p1 !== p2) throw new Error('كلمتين السر مش متطابقين.');
-            if (p1.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل.');
+            if (p1.length < 8) throw new Error('كلمة السر لازم ٨ حروف على الأقل.');
             await window.API.signup(email, p1);
             await saveName(String(fd.get('name') || '').trim());
             st.msg = 'الحساب اتعمل، وإنت داخل دلوقتي.';

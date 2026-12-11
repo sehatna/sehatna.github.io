@@ -305,6 +305,21 @@
 
   function session() { return read('session', null); }
   function setSession(s) { write('session', s); return s; }
+
+  /* الاسم من جدول البروفايل لو مش موجود في الميتاداتا (حسابات قديمة) */
+  async function hydrateName(s) {
+    if (!s || !s.access_token || s.full_name) return s;
+    try {
+      var r = await fetch(SB.url + '/rest/v1/profiles?select=full_name&user_id=eq.' + encodeURIComponent(s.user_id), {
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + s.access_token }
+      });
+      if (!r.ok) return s;
+      var rows = await r.json();
+      var nm = rows && rows[0] && String(rows[0].full_name || '').trim();
+      if (nm) { s.full_name = nm; setSession(s); }
+    } catch (e) {}
+    return s;
+  }
   function dropSession() { try { localStorage.removeItem(PREFIX + 'session'); } catch (e) {} }
 
   function sessionFrom(json) {
@@ -314,6 +329,9 @@
       refresh_token: json.refresh_token,
       user_id: (json.user && json.user.id) || (json.id) || null,
       email: (json.user && json.user.email) || json.email || '',
+      /* الاسم من الميتاداتا أو من البروفايل — بيتحط هنا عشان تعليقات المدونة
+         تستخدمه بدل ما تاخد جزء من الإيميل أو تفضل «زائر» على طول */
+      full_name: String((json.user && json.user.user_metadata && (json.user.user_metadata.full_name || json.user.user_metadata.name)) || '').trim(),
       expires_at: Date.now() + (Number(json.expires_in || 3600) - 60) * 1000
     };
   }
@@ -949,6 +967,7 @@
       var s = sessionFrom(j);
       if (!s) return Promise.reject(new Error('الحساب اتعمل بس محتاج تأكيد الإيميل.'));
       setSession(s);
+      await hydrateName(s);
       return { ok: true, session: syncState() };
     },
     login: async function (email, password) {
@@ -957,6 +976,7 @@
       var s = sessionFrom(j);
       if (!s) return Promise.reject(new Error('مقدرتش أسجل الدخول.'));
       setSession(s);
+      await hydrateName(s);
       return { ok: true, session: syncState() };
     },
     logout: function () {

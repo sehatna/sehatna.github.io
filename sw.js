@@ -1,6 +1,6 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v37';
+const VERSION = 'sehatna-v38';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (e) => {
     try {
       const res = await Promise.race([
         fetch(req),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200))
       ]);
       if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
