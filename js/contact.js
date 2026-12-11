@@ -38,7 +38,8 @@
     }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
-    }).then(function () {
+    }).then(function (j) {
+      if (j && String(j.success) === 'false') throw new Error('not-delivered');
       form.reset();
       say('وصلت رسالتك، هنرد عليك على الإيميل في أقرب وقت.', 'ok');
     }).catch(function () {
