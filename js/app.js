@@ -9,6 +9,7 @@
 
   function currentRoute() {
     const h = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    if (!h) return 'home'; /* لينك الموقع الأساسي = الصفحة الرئيسية، مش اللوحة */
     return routes.has(h) ? h : 'dashboard';
   }
 
@@ -97,13 +98,14 @@
     if (!window.App.authenticated) return;
     const route = currentRoute();
     const viewEl = document.getElementById('view');
-    viewEl.innerHTML = window.Pages.render(route);
+    const isHome = route === 'home';
+    viewEl.innerHTML = isHome ? landingHtml(false) : window.Pages.render(route);
     viewEl.dataset.rendered = '1';
-    const landingShown = route === 'dashboard' && !window.App.profile;
-    document.getElementById('crumb').textContent = landingShown ? 'ابدأ' : (TITLES[route] || 'لوحة التحكم');
+    const landingShown = isHome || (route === 'dashboard' && !window.App.profile);
+    document.getElementById('crumb').textContent = isHome ? 'الصفحة الرئيسية' : (landingShown ? 'ابدأ' : (TITLES[route] || 'لوحة التحكم'));
     document.title = (landingShown ? 'صحتنا — خطة أكل وتمرين محسوبة على جسمك ومتابعة يومية' : (TITLES[route] || 'لوحة التحكم') + ' — صحتنا');
     buildNav(route);
-    window.Pages.afterRender(route);
+    if (!isHome) window.Pages.afterRender(route);
     /* المحتوى الثابت للسيو بيظهر على شاشة البداية بس (ولمن الجافاسكريبت مقفول) */
     var seo = document.getElementById('seoStatic');
     if (seo) seo.hidden = !landingShown;
@@ -323,6 +325,7 @@
         let after = '';
         try { after = sessionStorage.getItem('phai.afterAuth') || ''; sessionStorage.removeItem('phai.afterAuth'); } catch (e2) {}
         if (after && routes.has(after)) location.hash = '#/' + after;
+        else if (!location.hash) location.hash = '#/dashboard'; /* بعد الدخول بنفسه: اللوحة */
       } catch (err) {
         msg.textContent = err.message || 'حصل خطأ، جرّب تاني.';
         btn.disabled = false;
@@ -565,7 +568,6 @@
       e.target.value = '';
     });
 
-    if (!location.hash) location.replace('#/dashboard');
 
     // Never leave the page blank: if anything throws before the first render,
     // or the bundle never runs, say so in Arabic instead of showing an empty screen.
