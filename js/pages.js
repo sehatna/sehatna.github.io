@@ -2564,10 +2564,20 @@
     try { st = await window.API.accountState(); } catch (e) {}
     if (st.signedIn) {
       if (hint) hint.textContent = 'متزامن مع السيرفر';
+      let claimHtml = '';
+      try {
+        if (window.API.hasDeviceData && window.API.hasDeviceData()) {
+          claimHtml =
+            '<div class="row"><div><div class="t">بيانات على الجهاز</div>' +
+            '<div class="s">فيه بيانات اتسجلت على الجهاز قبل ما تعمل الحساب، ولسه مش مرتبطة بيه.</div></div>' +
+            '<button class="btn btn-ghost" data-acc="claim">' + icon('plus') + 'استورد بيانات الجهاز</button></div>';
+        }
+      } catch (e) {}
       body.innerHTML =
         '<div class="rows">' +
           '<div class="row"><div><div class="t">الإيميل</div><div class="s">' + esc(st.email || '') + '</div></div><span class="chip chip-ok">مسجل</span></div>' +
           '<div class="row"><div><div class="t">آخر مزامنة</div><div class="s">' + esc(accFmt(st.last && st.last.at)) + (st.last ? ' · اترفع ' + st.last.pushed + ' واتنزل ' + st.last.pulled : '') + '</div></div></div>' +
+          claimHtml +
         '</div>' +
         '<div class="form-actions">' +
           '<button class="btn btn-primary" data-acc="sync">' + icon('check') + 'زامن دلوقتي</button>' +
@@ -2616,6 +2626,23 @@
         }
         return;
       }
+      if (kind === 'claim') {
+        const ok = window.confirm('هننقل بيانات الجهاز (المتابعة اليومية، القياسات، الصور، الملف الصحي) لحسابك. البيانات دي هتفضل موجودة على الجهاز. تحب نكمل؟');
+        if (!ok) return;
+        b.disabled = true;
+        try {
+          const r = await window.API.claimDeviceData();
+          if (!r || !r.ok) throw new Error((r && r.error) || 'الاستيراد فشل.');
+          await window.App.refreshData();
+          window.App.toast('اتنقل ' + r.moved + ' عنصر من بيانات الجهاز');
+          await loadAccountCard();
+        } catch (err) {
+          setMsg(err.message || 'الاستيراد فشل. جرّب تاني.', 'err');
+          b.disabled = false;
+        }
+        return;
+      }
+
       if (kind === 'sync') {
         b.disabled = true; setMsg('بزامن…');
         try {

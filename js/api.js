@@ -19,6 +19,42 @@
     return (s && s.user_id) ? (PREFIX + 'u.' + s.user_id + '.') : PREFIX;
   }
 
+  /* مفاتيح بيانات الجهاز اللي مش مرتبطة بأي حساب */
+  function deviceKeys() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + 'u.') !== 0 &&
+            k !== SESSION_KEY && k !== LEGACY_OWNER_KEY) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  /* فيه بيانات جهاز لسه محتاجة تتورد للحساب؟ */
+  function hasDeviceData() {
+    if (!sessionRaw()) return false;
+    return deviceKeys().length > 0;
+  }
+
+  /* نقل بيانات الجهاز لحساب المستخدم — بموافقته، وبدون ما نكتب فوق أي حاجة موجودة */
+  function claimDeviceData() {
+    var s = sessionRaw();
+    if (!s || !s.user_id) return { ok: false, error: 'محتاج تسجل الدخول الأول.' };
+    var keys = deviceKeys();
+    if (!keys.length) return { ok: false, error: 'مفيش بيانات جهاز محتاجة استيراد.' };
+    var sp = PREFIX + 'u.' + s.user_id + '.';
+    var moved = 0;
+    keys.forEach(function (k) {
+      var target = sp + k.slice(PREFIX.length);
+      if (rawGet(target) === null) { rawSet(target, rawGet(k) || ''); moved++; }
+    });
+    keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    rawSet(LEGACY_OWNER_KEY, s.user_id);
+    return { ok: true, moved: moved };
+  }
+
   /* نقل بيانات النسخة القديمة (قبل عزل الحسابات) لصاحبها مرة واحدة بس.
      لو مفيش جلسة وقت التحميل، البيانات دي بتفضل بيانات جهاز ومش بتتنقل لأي حساب. */
   function adoptLegacy() {
@@ -477,23 +513,6 @@
     });
   }
 
-  /* رابط موقّع مؤقت لصورة على السيرفر (الـ bucket خاص، مفيش رابط دائم) */
-  async function signedPhotoUrl(path) {
-    var s = await ensureToken();
-    if (!s) return '';
-    var r = await fetch(SB.url + '/storage/v1/object/sign/progress-photos/' + path, {
-      method: 'POST',
-      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: 604800 })
-    });
-    if (!r.ok) return '';
-    var j = null;
-    try { j = await r.json(); } catch (e) { return ''; }
-    var rel = (j && (j.signedURL || j.signedUrl)) || '';
-    if (!rel) return '';
-    return rel.charAt(0) === '/' ? SB.url + '/storage/v1' + rel : rel;
-  }
-
   /* full sync: push everything on this device, then pull what this device is missing */
   async function syncNow() {
     var s = await ensureToken();
@@ -599,9 +618,7 @@
         var row = remotePhotos[pi];
         var pid = String(row.storage_path || '').split('/').pop().replace(/\.jpg$/, '');
         if (!pid || byId[pid]) continue;
-        var link = await signedPhotoUrl(row.storage_path);
-        if (!link) continue;
-        lph.push({ id: pid, date: row.log_date, data: '', url: link, path: row.storage_path, urlAt: Date.now(), note: row.note || '' });
+        lph.push({ id: pid, date: row.log_date, data: '', path: row.storage_path, note: row.note || '' });
         byId[pid] = true;
         pad++;
       }
@@ -757,27 +774,41 @@
     return url;
   }
 
+  /* المتخزن في الجهاز مسار الملف بس. الـblob URL بيتولد في الذاكرة كل مرة
+     وبيتقرأ من PHOTO_OBJ، وعمره ما بيتكتب في localStorage لأن الـblob بيموت
+     مع الصفحة، ولما يتخزن كانت الصورة بتتكسر بعد أول reload. */
   async function refreshPhotoLinks() {
     if (!session()) return;
     var all = read('photos', []);
     if (!Array.isArray(all) || !all.length) return;
-    var changed = false;
-    var now = Date.now();
+    var dirty = false;
     for (var i = 0; i < all.length; i++) {
       var ph = all[i];
-      if (!ph || !ph.path || ph.data) continue;
-      if (ph.url && String(ph.url).indexOf('blob:') === 0) continue;
-      try {
-        var link = await photoObjectUrl(ph.path);
-        if (link) { ph.url = link; ph.urlAt = now; changed = true; }
-      } catch (e) {}
+      if (!ph) continue;
+      if (ph.url) { delete ph.url; dirty = true; }   /* تنضيف أي رابط قديم متخزن */
+      if (ph.urlAt) { delete ph.urlAt; dirty = true; }
+      if (!ph.path || ph.data) continue;
+      try { await photoObjectUrl(ph.path); } catch (e) {}
     }
-    if (changed) write('photos', all);
+    if (dirty) write('photos', all);
+  }
+
+  function photoUrlNow(ph) {
+    if (!ph) return '';
+    if (ph.data) return ph.data;
+    var c = ph.path ? PHOTO_OBJ[ph.path] : null;
+    return c ? c.url : '';
   }
 
   function listPhotos() {
     var all = read('photos', []);
-    return Array.isArray(all) ? all.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }) : [];
+    if (!Array.isArray(all)) return [];
+    return all.map(function (p) {
+      var o = {};
+      for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) o[k] = p[k];
+      o.url = photoUrlNow(p);
+      return o;
+    }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
   }
 
   function addPhoto(input) {
@@ -1098,6 +1129,8 @@
     mealTotals: function (date) { return mealTotals(mealsBetween(date, date)); },
 
     storageInfo: function () { return { bytes: storageBytes(), entries: read('entries', []).length, tests: read('tests', []).length, messages: read('messages', []).length, hasProfile: !!read('profile', null) }; },
+    hasDeviceData: hasDeviceData,
+    claimDeviceData: claimDeviceData,
     clearAll: clearAll,
     getScreen: getScreen,
     saveScreen: saveScreen
