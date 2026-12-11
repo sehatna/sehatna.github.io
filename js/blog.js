@@ -235,10 +235,11 @@
         }
       });
       await loadComments(st.post.id);
-      api('posts?id=eq.' + encodeURIComponent(st.post.id), {
-        method: 'PATCH',
-        headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ views: (Number(st.post.views) || 0) + 1 })
+      /* عدّاد المشاهدات بقى على السيرفر (دالة increment_post_views) بدل PATCH من المتصفح،
+         لأن الزائر مش مسموح له يعدّل جدول المقالات. */
+      api('rpc/increment_post_views', {
+        method: 'POST',
+        body: JSON.stringify({ p_id: st.post.id })
       }).catch(function () {});
     } catch (e) {
       st.err = 'مش قادرين نفتح المقال دلوقتي.';
