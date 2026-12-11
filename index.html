@@ -41,8 +41,11 @@
   try {
     if (!('serviceWorker' in navigator)) return;
     var had = !!navigator.serviceWorker.controller;
+    /* أول زيارة خالص: مفيش تسجيل سابق، فمفيش نسخة قديمة نستبدلها */
+    var hadReg = false;
+    try { navigator.serviceWorker.getRegistration().then(function (r) { hadReg = !!r; }).catch(function () {}); } catch (e) {}
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!had) return;
+      if (!had && !hadReg) return;
       try { if (sessionStorage.getItem('phai.sw-reloaded') === '1') return; } catch (e) {}
       var el = document.activeElement;
       var tag = el && el.tagName ? el.tagName : '';
