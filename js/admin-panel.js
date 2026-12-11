@@ -224,6 +224,18 @@
         '<button type="button" class="btn btn-ghost btn-sm danger" data-usr-del="' + esc(u.id) + '">حذف</button>' +
         '</div></div>';
     }).join('') + '</div>';
+    /* ترقيم الصفحات: من غير كده أي مستخدم بعد أول 50 مش بيظهر ولا بيتدار */
+    var per = 50;
+    var total = st.usersTotal || st.users.length;
+    var pages = Math.max(1, Math.ceil(total / per));
+    var page = st.userPage || 1;
+    if (pages > 1) {
+      html += '<div class="admin-bar" style="justify-content:space-between;margin-top:10px">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-users-page="prev"' + (page <= 1 ? ' disabled' : '') + '>السابق</button>' +
+        '<span class="hint">صفحة ' + fmtNum(page) + ' من ' + fmtNum(pages) + ' · ' + fmtNum(total) + ' مستخدم</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-users-page="next"' + (page >= pages ? ' disabled' : '') + '>التالي</button>' +
+        '</div>';
+    }
     return html;
   }
 
@@ -302,7 +314,8 @@
   }
   async function loadUsers() {
     try {
-      var rows = await rest('rpc/admin_users', { method: 'POST', body: { q: '', p_page: 1, p_per: 200 } });
+      var per = 50;
+      var rows = await rest('rpc/admin_users', { method: 'POST', body: { q: '', p_page: st.userPage || 1, p_per: per } });
       st.users = Array.isArray(rows) ? rows : [];
       st.usersTotal = (st.users[0] && st.users[0].total) || st.users.length;
       st.err = '';
@@ -372,6 +385,17 @@
       var fresh = tmp.querySelector('.admin-list');
       if (list && fresh) list.replaceWith(fresh);
       else if (list && !fresh) { list.innerHTML = ''; }
+    });
+
+    view.querySelectorAll('[data-users-page]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var dir = b.getAttribute('data-users-page');
+        var next = (st.userPage || 1) + (dir === 'next' ? 1 : -1);
+        if (next < 1) return;
+        st.userPage = next;
+        await loadUsers();
+        paint();
+      });
     });
 
     view.querySelectorAll('[data-usr-role]').forEach(function (b) {

@@ -1870,6 +1870,11 @@
       e.preventDefault();
       const msg = document.getElementById('profileMsg');
       const btn = document.getElementById('saveProfileBtn');
+      const fail = function (field, text) {
+        msg.className = 'form-msg err'; msg.setAttribute('role', 'alert'); msg.textContent = text;
+        if (field) { field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', msg.id); field.focus(); }
+      };
+      form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
       const fd = new FormData(form);
       const data = {};
       ['name', 'birthDate', 'sex', 'heightCm', 'weightKg', 'waistCm', 'activityLevel', 'workNature', 'fitnessLevel', 'goal',
@@ -1878,9 +1883,9 @@
       });
       data.equipment = fd.getAll('equipment');
 
-      if (!data.name) { msg.className = 'form-msg err'; msg.textContent = 'الاسم مطلوب.'; return; }
-      if (!data.birthDate) { msg.className = 'form-msg err'; msg.textContent = 'تاريخ الميلاد مطلوب.'; return; }
-      if (!data.sex) { msg.className = 'form-msg err'; msg.textContent = 'اختر الجنس.'; return; }
+      if (!data.name) { fail(form.querySelector('[name="name"]'), 'الاسم مطلوب.'); return; }
+      if (!data.birthDate) { fail(form.querySelector('[name="birthDate"]'), 'تاريخ الميلاد مطلوب.'); return; }
+      if (!data.sex) { fail(form.querySelector('[name="sex"]'), 'اختر الجنس.'); return; }
 
       /* حماية الفئات الحساسة: منع هدف النزول لمن هو تحت 18 أو مؤشره أقل من 18.5 */
       const ageNow = ageOf(data.birthDate);
@@ -1932,6 +1937,11 @@
       e.preventDefault();
       const msg = document.getElementById('entryMsg');
       const btn = document.getElementById('saveEntryBtn');
+      const fail = function (field, text) {
+        msg.className = 'form-msg err'; msg.setAttribute('role', 'alert'); msg.textContent = text;
+        if (field) { field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', msg.id); field.focus(); }
+      };
+      form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
       const fd = new FormData(form);
       const pick = k => { const v = (fd.get(k) || '').toString(); return v === '' ? null : v; };
       const num = k => { const v = pick(k); if (v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -1943,7 +1953,7 @@
         activity: lvl('activity'), energy: lvl('energy'), mood: lvl('mood'),
         symptoms: pick('symptoms') || '', notes: pick('notes') || ''
       };
-      if (!payload.date) { msg.className = 'form-msg err'; msg.textContent = 'اختار التاريخ.'; return; }
+      if (!payload.date) { fail(form.querySelector('[name="date"]'), 'اختار التاريخ.'); return; }
       btn.disabled = true; msg.className = 'form-msg'; msg.textContent = 'بيتحفظ…';
       try {
         await window.API.saveEntry(payload);

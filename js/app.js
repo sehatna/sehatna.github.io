@@ -271,69 +271,6 @@
     '</div>';
   }
 
-  function renderAuth(me) {
-    document.body.classList.add('auth-mode');
-    window.App.authenticated = false;
-    const signupOpen = !!(me && me.signupOpen);
-    const view = document.getElementById('view');
-    view.innerHTML = landingHtml(signupOpen);
-    view.dataset.rendered = '1';
-
-    if (!document.getElementById('authForm')) return;
-    view.addEventListener('click', function (e) {
-      const go = e.target.closest('[data-goto]');
-      if (go) { try { sessionStorage.setItem('phai.afterAuth', go.getAttribute('data-goto')); } catch (err) {} }
-      const sc = e.target.closest('[data-scroll]');
-      if (sc) {
-        const el = document.getElementById(sc.getAttribute('data-scroll'));
-        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      }
-    });
-
-    let mode = signupOpen ? 'signup' : 'login';
-    const tabs = view.querySelectorAll('[data-tab]');
-    tabs.forEach(function (b) {
-      b.addEventListener('click', function () {
-        mode = b.dataset.tab;
-        tabs.forEach(x => x.classList.toggle('on', x === b));
-        document.getElementById('pass2Wrap').style.display = mode === 'signup' ? '' : 'none';
-        document.getElementById('authBtn').textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
-        document.getElementById('authMsg').textContent = '';
-      });
-    });
-
-    const form = document.getElementById('authForm');
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPass').value;
-      const msg = document.getElementById('authMsg');
-      const btn = document.getElementById('authBtn');
-      msg.textContent = '';
-      if (!email || !pass) { msg.textContent = 'اكتب البريد وكلمة السر.'; return; }
-      if (mode === 'signup') {
-        const p2 = document.getElementById('authPass2').value;
-        if (pass.length < 8) { msg.textContent = 'كلمة السر لازم ٨ حروف على الأقل.'; return; }
-        if (pass !== p2) { msg.textContent = 'كلمتا السر مش متطابقتين.'; return; }
-      }
-      btn.disabled = true;
-      btn.textContent = 'لحظة…';
-      try {
-        if (mode === 'signup') await window.API.signup(email, pass);
-        else await window.API.login(email, pass);
-        await boot();
-        let after = '';
-        try { after = sessionStorage.getItem('phai.afterAuth') || ''; sessionStorage.removeItem('phai.afterAuth'); } catch (e2) {}
-        if (after && routes.has(after)) location.hash = '#/' + after;
-        else if (!location.hash) location.hash = '#/dashboard'; /* بعد الدخول بنفسه: اللوحة */
-      } catch (err) {
-        msg.textContent = err.message || 'حصل خطأ، جرّب تاني.';
-        btn.disabled = false;
-        btn.textContent = mode === 'signup' ? 'إنشاء الحساب' : 'تسجيل الدخول';
-      }
-    });
-  }
-
   function daysBack(n) {
     const d = new Date();
     d.setDate(d.getDate() - n);
@@ -380,8 +317,8 @@
     window.App.me = me;
     window.App.authenticated = !!me.authenticated;
 
-    if (!me.authenticated) { renderAuth(me); return; }
-
+    /* التطبيق محلي-أولًا: me() بترجع authenticated=true دايمًا، فمسار شاشة الدخول القديم
+       (renderAuth) اتشال خلاص لأنه كان كود ميت مش بيوصل له أي مستخدم. */
     document.body.classList.remove('auth-mode');
     window.App.profile = null;
     try {

@@ -387,15 +387,23 @@
       window.UI.TITLES.account = 'الحساب';
     }
     document.addEventListener('DOMContentLoaded', function () {
-      ['avatarTop', 'avatarSide'].forEach(function (id) {
-        var el = document.getElementById(id);
+      function makeAccountLink(el) {
         if (!el) return;
         el.style.cursor = 'pointer';
         el.setAttribute('title', 'الحساب');
+        el.setAttribute('role', 'button');
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', 'الحساب');
         el.addEventListener('click', function () { location.hash = '#/account'; });
-      });
-      var chip = document.querySelector('.userchip');
-      if (chip) { chip.style.cursor = 'pointer'; chip.addEventListener('click', function () { location.hash = '#/account'; }); }
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+            ev.preventDefault();
+            location.hash = '#/account';
+          }
+        });
+      }
+      ['avatarTop', 'avatarSide'].forEach(function (id) { makeAccountLink(document.getElementById(id)); });
+      makeAccountLink(document.querySelector('.userchip'));
     });
   }
 
