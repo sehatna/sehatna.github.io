@@ -313,14 +313,13 @@
             await window.API.signup(email, p1);
             await saveName(String(fd.get('name') || '').trim());
             st.msg = 'الحساب اتعمل، وإنت داخل دلوقتي.';
-            repaint();
-            refreshChrome();
+            /* إعادة تحميل عشان الموقع يقرأ بيانات الحساب الجديد بس (كل حساب مساحة مستقلة) */
+            location.reload();
             return;
           }
           await window.API.login(email, String(fd.get('password') || ''));
           st.msg = 'تم تسجيل الدخول.';
-          repaint();
-          refreshChrome();
+          location.reload();
         } catch (e) {
           st.err = e.message || 'حصلت مشكلة.';
           repaint();
@@ -361,8 +360,8 @@
         document.documentElement.removeAttribute('data-admin');
         st.msg = 'خروج تم.';
         st.err = '';
-        repaint();
-        refreshChrome();
+        /* الخروج بينضّف الجلسة من الذاكرة، وبيانات كل حساب بتفضل معزولة لوحدها */
+        location.reload();
       });
     });
   }
