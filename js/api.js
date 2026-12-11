@@ -486,6 +486,493 @@
       headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ expiresIn: 604800 })
     });
+   The site is static: no server, no account, no network call of any kind.
+   Everything lives in this browser's localStorage, on this device only. */
+(function () {
+  'use strict';
+
+  var PREFIX = 'phai.v1.';
+  var SESSION_KEY = PREFIX + 'session';
+  var LEGACY_OWNER_KEY = PREFIX + '__legacyOwner';
+
+  function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rawSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function sessionRaw() { try { return JSON.parse(rawGet(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+
+  /* كل حساب ليه مساحة تخزين مستقلة: phai.v1.u.<user_id>.<key>
+     ولو مفيش حساب مسجل دخول، البيانات بتتخزن في مساحة الجهاز phai.v1.<key>. */
+  function scopePrefix() {
+    var s = sessionRaw();
+    return (s && s.user_id) ? (PREFIX + 'u.' + s.user_id + '.') : PREFIX;
+  }
+
+  /* نقل بيانات النسخة القديمة (قبل عزل الحسابات) لصاحبها مرة واحدة بس.
+     لو مفيش جلسة وقت التحميل، البيانات دي بتفضل بيانات جهاز ومش بتتنقل لأي حساب. */
+  function adoptLegacy() {
+    try {
+      if (rawGet(LEGACY_OWNER_KEY) !== null) return;
+      var s = sessionRaw();
+      var legacy = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0 && k.indexOf(PREFIX + 'u.') !== 0 && k !== SESSION_KEY && k !== LEGACY_OWNER_KEY) legacy.push(k);
+      }
+      if (!s || !s.user_id) { rawSet(LEGACY_OWNER_KEY, ''); return; }
+      var sp = PREFIX + 'u.' + s.user_id + '.';
+      legacy.forEach(function (k) { rawSet(sp + k.slice(PREFIX.length), rawGet(k) || ''); });
+      legacy.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      rawSet(LEGACY_OWNER_KEY, s.user_id);
+    } catch (e) {}
+  }
+  adoptLegacy();
+
+  function read(key, dflt) {
+    try {
+      var raw = key === 'session' ? rawGet(SESSION_KEY) : rawGet(scopePrefix() + key);
+      return raw ? JSON.parse(raw) : dflt;
+    } catch (e) { return dflt; }
+  }
+  function write(key, value) {
+    try {
+      localStorage.setItem(key === 'session' ? SESSION_KEY : (scopePrefix() + key), JSON.stringify(value));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* فشل الحفظ لازم يبان للمستخدم، مش يعدي بصمت (البند 11) */
+  function storageFullError() {
+    return new Error('مساحة المتصفح امتلت، مقدرتش أحفظ البيانات. امسح صور قديمة من «تطور الجسم» أو نزّل نسخة احتياطية، وجرب تاني.');
+  }
+  function mustWrite(key, value) {
+    if (!write(key, value)) throw storageFullError();
+    return true;
+  }
+
+  /* أي دالة في الـAPI بترمي خطأ متزامن لازم ترجع Promise مرفوض، عشان الواجهة تمسك الخطأ */
+  function guardApi(obj) {
+    Object.keys(obj).forEach(function (k) {
+      var fn = obj[k];
+      if (typeof fn !== 'function') return;
+      obj[k] = function () {
+        try { return fn.apply(this, arguments); }
+        catch (e) { return Promise.reject(e); }
+      };
+    });
+    return obj;
+  }
+  function scopeKeys() {
+    var out = [], sp = scopePrefix();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX) !== 0) continue;
+        if (sp === PREFIX) {
+          if (k.indexOf(PREFIX + 'u.') === 0) continue;
+          if (k === SESSION_KEY || k === LEGACY_OWNER_KEY) continue;
+          out.push(k);
+        } else if (k.indexOf(sp) === 0) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function lib() {
+    if (!window.LIB) throw new Error('الملف الأساسي مش محمّل. اعمل تحديث للصفحة.');
+    return window.LIB;
+  }
+  function sortByDate(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
+
+  /* ---------- profile ---------- */
+  var TEXT_FIELDS = ['name', 'birthDate', 'sex', 'activityLevel', 'workNature', 'goal', 'sleepQuality', 'currentDiet', 'fitnessLevel', 'place'];
+  var NUM_FIELDS = ['heightCm', 'weightKg', 'waistCm', 'sleepHours'];
+  var LONG_FIELDS = ['chronicConditions', 'injuries', 'medications', 'allergies', 'notes'];
+  var LIST_FIELDS = ['equipment'];
+
+  function normalizeProfile(input) {
+    var out = {};
+    var src = input && typeof input === 'object' ? input : {};
+    TEXT_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = typeof v === 'string' ? v.trim().slice(0, 200) : '';
+    });
+    NUM_FIELDS.forEach(function (k) {
+      var v = Number(src[k]);
+      out[k] = isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : null;
+    });
+    LONG_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = typeof v === 'string' ? v.trim().slice(0, 2000) : '';
+    });
+    LIST_FIELDS.forEach(function (k) {
+      var v = src[k];
+      out[k] = Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }).map(function (x) { return x.trim().slice(0, 60); }).slice(0, 30) : [];
+    });
+    if (out.birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(out.birthDate)) out.birthDate = '';
+    if (out.place && out.place !== 'البيت' && out.place !== 'الجيم') out.place = '';
+    var av = src.avatar;
+    out.avatar = (typeof av === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(av) && av.length < 400000) ? av : '';
+    if (out.heightCm && (out.heightCm < 80 || out.heightCm > 250)) out.heightCm = null;
+    if (out.weightKg && (out.weightKg < 25 || out.weightKg > 350)) out.weightKg = null;
+    if (out.waistCm && (out.waistCm < 40 || out.waistCm > 200)) out.waistCm = null;
+    if (out.sleepHours && (out.sleepHours < 0 || out.sleepHours > 24)) out.sleepHours = null;
+    return out;
+  }
+
+  /* ---------- entries ---------- */
+  function clampInt(v, lo, hi) {
+    var n = Number(v);
+    if (!isFinite(n)) return null;
+    return Math.max(lo, Math.min(hi, Math.round(n)));
+  }
+  function clampNum(v, lo, hi) {
+    var n = Number(v);
+    if (!isFinite(n)) return null;
+    return Math.round(Math.max(lo, Math.min(hi, n)) * 10) / 10;
+  }
+  function upsertEntry(body) {
+    var date = String(body.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var e = {
+      date: date,
+      weight: clampNum(body.weight, 25, 350),
+      water: clampInt(body.water, 0, 30),
+      sleep: clampNum(body.sleep, 0, 24),
+      activity: clampInt(body.activity, 1, 5),
+      energy: clampInt(body.energy, 1, 5),
+      mood: clampInt(body.mood, 1, 5),
+      workouts: clampInt(body.workouts, 0, 10) || 0,
+      meals: clampInt(body.meals, 0, 10) || 0,
+      steps: clampInt(body.steps, 0, 100000),
+      symptoms: typeof body.symptoms === 'string' ? body.symptoms.trim().slice(0, 1000) : '',
+      notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
+    };
+    var all = read('entries', []).filter(function (x) { return x.date !== date; });
+    all.push(e);
+    all.sort(sortByDate);
+    mustWrite('entries', all);
+    if (session()) pushEntry(e).catch(function () {});
+    return e;
+  }
+  function listEntries(days) {
+    var n = Math.max(1, Math.min(400, Number(days) || 60));
+    return read('entries', []).slice().sort(sortByDate).slice(-n);
+  }
+
+  /* ---------- fitness tests ---------- */
+  function listTests() {
+    return read('tests', []).slice().sort(function (a, b) {
+      if (a.date === b.date) return (b.id || 0) - (a.id || 0);
+      return a.date < b.date ? 1 : -1;
+    }).slice(0, 50);
+  }
+  function addTest(body) {
+    var date = String(body.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    var all = read('tests', []);
+    var maxId = all.reduce(function (m, t) { return Math.max(m, t.id || 0); }, 0);
+    all.push({
+      id: maxId + 1,
+      date: date,
+      plankSec: clampInt(body.plankSec, 0, 600),
+      pushups: clampInt(body.pushups, 0, 200),
+      squats: clampInt(body.squats, 0, 300),
+      balanceSec: clampInt(body.balanceSec, 0, 600),
+      sitReachCm: clampNum(body.sitReachCm, -30, 60),
+      note: typeof body.note === 'string' ? body.note.slice(0, 500) : ''
+    });
+    mustWrite('tests', all);
+    if (session()) pushTestRow(all[all.length - 1]).catch(function () {});
+    return listTests();
+  }
+
+  /* ---------- الفحص القصير (على الجهاز بس، مش بيتزامن ولا بيتبعت للسيرفر) ---------- */
+  function getScreen() {
+    var s = read('screen', null);
+    if (!s || typeof s !== 'object' || s.v !== 1) return null;
+    return { v: 1, any: !!s.any, at: s.at || '' };
+  }
+  function saveScreen(obj) {
+    var val = { v: 1, any: !!(obj && obj.any), at: new Date().toISOString() };
+    write('screen', val);
+    return val;
+  }
+  function withScreen(p) {
+    var o = {};
+    var src = p && typeof p === 'object' ? p : {};
+    for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) o[k] = src[k];
+    o.__screen = getScreen();
+    return o;
+  }
+
+  /* ---------- plans ---------- */
+  function usable(kind, built) {
+    // A plan built from an incomplete profile is not worth caching: it would
+    // keep showing empty targets after the profile is filled in.
+    if (!built) return false;
+    var p = read('profile', null);
+    if (!p || !p.weightKg) return false; /* مفيش ملف صحي = مفيش خطة تتخزن (مهم بعد مسح البيانات) */
+    if (kind === 'nutrition') return built.available !== false;
+    return true;
+  }
+  function plan(kind) {
+    var cached = read(kind, null);
+    if (cached && usable(kind, cached)) return cached;
+    var profile = withScreen(read('profile', null) || {});
+    var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
+    if (usable(kind, built)) write(kind, built);
+    return built;
+  }
+  function rebuild(kind) {
+    var profile = withScreen(read('profile', null) || {});
+    var built = kind === 'workout' ? lib().buildProgram(profile) : lib().buildNutrition(profile);
+    if (usable(kind, built)) write(kind, built);
+    return built;
+  }
+
+  /* ---------- derived ---------- */
+  function profileNow() { return read('profile', null) || {}; }
+  function scoresNow() {
+    return lib().computeScores(profileNow(), listEntries(400), listTests());
+  }
+  function context() {
+    var profile = profileNow();
+    var entries = listEntries(120);
+    var tests = listTests();
+    return {
+      profile: profile,
+      entries: entries,
+      tests: tests,
+      scores: lib().computeScores(profile, entries, tests),
+      workout: read('workout', null) || lib().buildProgram(withScreen(profile)),
+      nutrition: read('nutrition', null) || lib().buildNutrition(withScreen(profile))
+    };
+  }
+
+  /* ---------- backup ---------- */
+  /* ---------- الحساب والمزامنة (Supabase) ---------- */
+  var SB = {
+    url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
+    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
+  };
+
+  function session() { return read('session', null); }
+  function setSession(s) { write('session', s); return s; }
+  function dropSession() { try { localStorage.removeItem(PREFIX + 'session'); } catch (e) {} }
+
+  function sessionFrom(json) {
+    if (!json || !json.access_token) return null;
+    return {
+      access_token: json.access_token,
+      refresh_token: json.refresh_token,
+      user_id: (json.user && json.user.id) || (json.id) || null,
+      email: (json.user && json.user.email) || json.email || '',
+      expires_at: Date.now() + (Number(json.expires_in || 3600) - 60) * 1000
+    };
+  }
+
+  async function sbAuth(path, body) {
+    var r = await fetch(SB.url + '/auth/v1/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    var data = null;
+    try { data = await r.json(); } catch (e) { data = null; }
+    if (!r.ok) {
+      var msg = (data && (data.msg || data.message || data.error_description)) || 'مشكلة في الاتصال بالسيرفر.';
+      throw new Error(translateAuthError(msg, r.status));
+    }
+    return data;
+  }
+
+  function translateAuthError(msg, status) {
+    var m = String(msg || '');
+    if (/already registered|already exists/i.test(m)) return 'الإيميل ده معمول بيه حساب قبل كده. جرّب تسجيل الدخول.';
+    if (/Invalid login credentials/i.test(m)) return 'الإيميل أو كلمة السر غلط.';
+    if (/Password should be at least/i.test(m)) return 'كلمة السر قصيرة، لازم ٦ حروف على الأقل.';
+    if (/Unable to validate email|invalid format/i.test(m)) return 'اكتب إيميل صحيح.';
+    if (status === 429) return 'محاولات كتير في وقت قصير. استنى شوية وجرب تاني.';
+    return m || 'حصلت مشكلة، جرّب تاني.';
+  }
+
+  async function ensureToken() {
+    var s = session();
+    if (!s) return null;
+    if (s.expires_at && Date.now() < s.expires_at) return s;
+    if (!s.refresh_token) { dropSession(); return null; }
+    try {
+      var j = await sbAuth('token?grant_type=refresh_token', { refresh_token: s.refresh_token });
+      var next = sessionFrom(j);
+      if (next && !next.user_id) next.user_id = s.user_id;
+      if (next && !next.email) next.email = s.email;
+      setSession(next);
+      return next;
+    } catch (e) { dropSession(); return null; }
+  }
+
+  var USER_TABLES = ['profiles', 'daily_logs', 'meal_logs', 'measurements', 'fitness_tests', 'progress_photos', 'achievements', 'challenge_progress', 'coach_messages'];
+
+  async function sb(path, opts) {
+    var s = await ensureToken();
+    if (!s) throw new Error('محتاج تسجل الدخول الأول.');
+    var o = opts || {};
+    /* ربط صريح بالحساب: كل استعلام على جداول المستخدم بيتقيد بـuser_id بتاع الجلسة،
+       مش معتمد على الـRLS لوحدها. */
+    var table = String(path).split('?')[0];
+    if (USER_TABLES.indexOf(table) >= 0 && s.user_id) {
+      var method0 = o.method || 'GET';
+      if (method0 === 'GET' || method0 === 'DELETE') {
+        if (String(path).indexOf('user_id=') < 0) {
+          path = path + (path.indexOf('?') >= 0 ? '&' : '?') + 'user_id=eq.' + encodeURIComponent(s.user_id);
+        }
+      } else if (o.body && typeof o.body === 'object' && !Array.isArray(o.body) && o.body.user_id === undefined) {
+        o.body.user_id = s.user_id;
+      }
+    }
+    var headers = Object.assign({
+      'apikey': SB.key,
+      'Authorization': 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    }, o.headers || {});
+    var r = await fetch(SB.url + '/rest/v1/' + path, {
+      method: o.method || 'GET', headers: headers,
+      body: o.body === undefined ? undefined : JSON.stringify(o.body)
+    });
+    if (!r.ok) {
+      var t = '';
+      try { t = await r.text(); } catch (e) {}
+      throw new Error('مزامنة: ' + (t ? t.slice(0, 160) : r.status));
+    }
+    if (o.raw) return r;
+    var txt = await r.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  function mergeFlag(on) { write('syncWanted', !!on); }
+
+  async function pushProfile(profile) {
+    if (!session()) return;
+    await sb('profiles?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { full_name: profile && profile.name ? profile.name : '', data: profile || {} }
+    });
+  }
+
+  async function pushEntry(entry) {
+    if (!session() || !entry || !entry.date) return;
+    await sb('daily_logs?on_conflict=user_id,log_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { log_date: entry.date, data: entry }
+    });
+  }
+
+  function mealRowBody(m) {
+    return {
+      client_id: m.id, log_date: m.date, slot: m.slot, food_id: m.foodId, name_ar: m.name,
+      grams: m.grams, kcal: m.kcal, protein_g: m.protein, carbs_g: m.carbs, fat_g: m.fat, fiber_g: m.fiber
+    };
+  }
+
+  async function pushMealRow(m) {
+    if (!session() || !m) return;
+    await sb('meal_logs?on_conflict=user_id,client_id', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: mealRowBody(m)
+    });
+  }
+
+  /* إرسال الصفوف على دفعات (100 صف في الطلب) بدل طلب لكل صف:
+     أسرع بكتير، ولو دفعة فشلت الباقي بيكمل بدل ما المزامنة كلها تقف. */
+  async function pushRowsBatched(table, conflict, rows, mapRow, batchSize) {
+    var out = { sent: 0, failed: 0 };
+    if (!rows || !rows.length) return out;
+    var s = await ensureToken();
+    if (!s) { out.failed = rows.length; return out; }
+    var size = batchSize || 100;
+    for (var i = 0; i < rows.length; i += size) {
+      var chunk = [];
+      for (var j = i; j < Math.min(i + size, rows.length); j++) {
+        var row = mapRow(rows[j]);
+        if (!row) continue;
+        if (row.user_id === undefined) row.user_id = s.user_id;
+        chunk.push(row);
+      }
+      if (!chunk.length) continue;
+      try {
+        await sb(table + '?on_conflict=' + conflict, {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates' },
+          body: chunk
+        });
+        out.sent += chunk.length;
+      } catch (e) {
+        out.failed += chunk.length;
+      }
+    }
+    return out;
+  }
+
+  async function deleteMealRow(id) {
+    if (!session()) return;
+    await sb('meal_logs?client_id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+  }
+
+  function measRowBody(m) {
+    return {
+      log_date: m.date, chest_cm: m.chest, arm_cm: m.arm, waist_cm: m.waist,
+      thigh_cm: m.thigh, shoulder_cm: m.shoulder, hip_cm: m.hip, note: m.note || null
+    };
+  }
+
+  async function pushMeasurementRow(m) {
+    if (!session() || !m) return;
+    await sb('measurements?on_conflict=user_id,log_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: measRowBody(m)
+    });
+  }
+
+  async function pushTestRow(t) {
+    if (!session() || !t) return;
+    await sb('fitness_tests?on_conflict=user_id,test_date', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { test_date: t.date, data: t }
+    });
+  }
+
+  async function pushPhoto(p) {
+    var s = await ensureToken();
+    if (!s) return;
+    var bin = atob(String(p.data).split(',')[1] || '');
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var path = s.user_id + '/' + p.id + '.jpg';
+    var up = await fetch(SB.url + '/storage/v1/object/progress-photos/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+      body: bytes
+    });
+    if (!up.ok) throw new Error('رفع الصورة للسيرفر فشل.');
+    await sb('progress_photos?on_conflict=user_id,storage_path', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates' },
+      body: { log_date: p.date, storage_path: path, note: p.note || null }
+    });
+  }
+
+  /* رابط موقّع مؤقت لصورة على السيرفر (الـ bucket خاص، مفيش رابط دائم) */
+  async function signedPhotoUrl(path) {
+    var s = await ensureToken();
+    if (!s) return '';
+    var r = await fetch(SB.url + '/storage/v1/object/sign/progress-photos/' + path, {
+      method: 'POST',
+      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 604800 })
+    });
     if (!r.ok) return '';
     var j = null;
     try { j = await r.json(); } catch (e) { return ''; }
@@ -736,8 +1223,27 @@
     return { ok: true, removed: all.length - next.length };
   }
 
-  /* الصور اللي على السيرفر: رابطها الموقّع بيخلص بعد 7 أيام، فبنجدده لما يقرب يخلص
-     بدل ما الصورة تبوظ بصمت على جهاز تاني. */
+  /* الصور على السيرفر: الـbucket خاص، وسياسة storage.objects بتسمح لصاحب الحساب
+     يقرأ صوره هو بس. فبنجيب الصورة بالتوكن بتاع صاحبها ونعرضها كـblob، والرابط
+     ده مش بيخلص زي الروابط الموقّعة. */
+  var PHOTO_OBJ = {};
+  async function photoObjectUrl(path) {
+    if (!path) return '';
+    var cached = PHOTO_OBJ[path];
+    if (cached && cached.url && (Date.now() - cached.at) < 30 * 60 * 1000) return cached.url;
+    var s = await ensureToken();
+    if (!s) return '';
+    var r = await fetch(SB.url + '/storage/v1/object/authenticated/progress-photos/' + path, {
+      headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token }
+    });
+    if (!r.ok) return '';
+    var blob = await r.blob();
+    var url = URL.createObjectURL(blob);
+    if (cached && cached.url) { try { URL.revokeObjectURL(cached.url); } catch (e) {} }
+    PHOTO_OBJ[path] = { url: url, at: Date.now() };
+    return url;
+  }
+
   async function refreshPhotoLinks() {
     if (!session()) return;
     var all = read('photos', []);
@@ -747,10 +1253,9 @@
     for (var i = 0; i < all.length; i++) {
       var ph = all[i];
       if (!ph || !ph.path || ph.data) continue;
-      var stale = !ph.url || !ph.urlAt || (now - Number(ph.urlAt)) > 6 * 24 * 60 * 60 * 1000;
-      if (!stale) continue;
+      if (ph.url && String(ph.url).indexOf('blob:') === 0) continue;
       try {
-        var link = await signedPhotoUrl(ph.path);
+        var link = await photoObjectUrl(ph.path);
         if (link) { ph.url = link; ph.urlAt = now; changed = true; }
       } catch (e) {}
     }
