@@ -904,6 +904,48 @@
     } catch (e) { return 0; }
     return n;
   }
+  /* ---------- قفل الملف الصحي (رقم سري اختياري) ----------
+     الرقم بيتخزن مشفّر (PBKDF2-SHA256 + salt عشوائي)، مش نص صريح.
+     القفل بيتخزن في مساحة الحساب لو مسجل، أو على الجهاز لو مش مسجل. */
+  var PIN_KEY = 'pin';
+  function lockState() {
+    var v = read(PIN_KEY, null);
+    return { enabled: !!(v && v.hash), at: (v && v.at) || null };
+  }
+  function b64(buf) {
+    var bytes = new Uint8Array(buf), out = '';
+    for (var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    return btoa(out);
+  }
+  async function derivePin(pin, saltB64, iters) {
+    var salt = Uint8Array.from(atob(saltB64), function (c) { return c.charCodeAt(0); });
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iters, hash: 'SHA-256' }, key, 256);
+    return b64(bits);
+  }
+  async function setPin(pin) {
+    pin = String(pin || '').trim();
+    if (!/^[0-9]{4,8}$/.test(pin)) return { ok: false, error: 'الرقم السري لازم من ٤ لـ٨ أرقام.' };
+    if (!window.crypto || !crypto.subtle) return { ok: false, error: 'المتصفح ده مش بيدعم التشفير المطلوب للقفل.' };
+    var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    var iters = 120000;
+    var hash = await derivePin(pin, salt, iters);
+    if (!write(PIN_KEY, { salt: salt, hash: hash, iters: iters, at: Date.now() })) {
+      return { ok: false, error: 'مقدرتش أحفظ القفل على الجهاز.' };
+    }
+    return { ok: true };
+  }
+  async function verifyPin(pin) {
+    var v = read(PIN_KEY, null);
+    if (!v || !v.hash) return { ok: true };
+    var h = await derivePin(String(pin || '').trim(), v.salt, v.iters || 120000);
+    return { ok: h === v.hash };
+  }
+  function clearPin() {
+    try { localStorage.removeItem(scopePrefix() + PIN_KEY); } catch (e) {}
+    return { ok: true };
+  }
+
   function clearAll() {
     var keys = scopeKeys();
     /* بنمسح كل مفاتيح الموقع (phai*) مش مساحة الحساب بس:
@@ -1152,6 +1194,10 @@
     mealTotals: function (date) { return mealTotals(mealsBetween(date, date)); },
 
     storageInfo: function () { return { bytes: storageBytes(), entries: read('entries', []).length, tests: read('tests', []).length, messages: read('messages', []).length, hasProfile: !!read('profile', null) }; },
+    lockState: lockState,
+    setPin: setPin,
+    verifyPin: verifyPin,
+    clearPin: clearPin,
     hasDeviceData: hasDeviceData,
     claimDeviceData: claimDeviceData,
     clearAll: clearAll,

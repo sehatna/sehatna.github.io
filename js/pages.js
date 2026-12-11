@@ -1286,6 +1286,8 @@
     html += '<article class="card" id="accountCard" style="margin-bottom:16px"><div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>الحساب والمزامنة</h2>' +
       '<span class="hint" id="accountHint">بيتحمّل…</span></div><div id="accountBody"><div class="empty">' + icon('lock') + '<strong>بنجهز حالة الحساب…</strong></div></div></article>';
 
+    html += '<article class="card" id="pinCard" style="margin-bottom:16px">' + pinCardHtml() + '</article>';
+
     html += '<div class="grid cols-2">' +
       '<article class="card"><div class="card-head"><span class="card-icon">' + icon('moon') + '</span><h2>المظهر</h2></div>' +
         '<p class="sub" style="font-size:12.5px;color:var(--muted);margin-bottom:12px">الوضع الفاتح والداكن، والاتجاه من اليمين للشمال بشكل دائم.</p>' +
@@ -1701,7 +1703,117 @@
   /* الإعلانات مش بتتحط جوه التطبيق خالص: لا ملف صحي ولا مساعد ولا تتبع ولا حساب ولا لوحة.
      المكان الوحيد للإعلانات هو صفحات المقالات العامة في /blog/. */
 
+  /* ---------- قفل الملف الصحي ---------- */
+  var LOCKED_ROUTES = { profile: 1, tracker: 1, body: 1 };
+  function pinUnlocked() {
+    try { return sessionStorage.getItem('phai-pin-ok') === '1'; } catch (e) { return false; }
+  }
+  function pinLocked() {
+    try { return !!(window.API.lockState && window.API.lockState().enabled) && !pinUnlocked(); } catch (e) { return false; }
+  }
+
+  function lockScreen(route) {
+    return pageHead('الملف مقفول', 'الملف الصحي والمتابعة محميين برقم سري إنت اللي حطيته.',
+      '<a class="btn btn-ghost" href="#/dashboard">' + icon('arrow') + 'رجوع</a>') +
+      '<article class="card" style="max-width:460px">' +
+        '<div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>اكتب الرقم السري</h2></div>' +
+        '<form id="pinUnlockForm">' +
+          '<div class="field"><label for="pinInput">الرقم السري</label>' +
+            '<input id="pinInput" name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="٤ أرقام على الأقل" dir="ltr"></div>' +
+          '<div class="form-actions"><button class="btn btn-primary" type="submit">' + icon('check') + 'فتح</button></div>' +
+          '<span class="form-msg" id="pinMsg"></span>' +
+        '</form>' +
+        '<p class="sub" style="font-size:13px;color:var(--muted);margin-top:10px">نسيت الرقم؟ لو عندك حساب مسجل دخول، تقدر تمسح القفل من <a href="#/settings">الإعدادات</a>. لو مفيش حساب، البيانات المحلية مش هتفتح تاني — ده سبب إن القفل اختياري.</p>' +
+      '</article>';
+  }
+
+  function pinCardHtml() {
+    var st = { enabled: false };
+    try { st = window.API.lockState(); } catch (e) {}
+    if (st.enabled) {
+      var signed = false;
+      try { signed = !!window.API.accountState && !!window.API.accountState().signedIn; } catch (e) {}
+      return '<div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>قفل الملف الصحي</h2>' +
+        '<span class="chip chip-ok">مفعّل</span></div>' +
+        '<p class="sub" style="font-size:13px;color:var(--muted);margin:0 0 10px">الملف الصحي والمتابعة اليومية بيتطلبوا الرقم السري في كل جلسة جديدة.</p>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-ghost" data-pin="change">تغيير الرقم السري</button>' +
+          (signed ? '<button class="btn btn-ghost" data-pin="forgot" style="border-color:rgba(192,57,43,.45);color:var(--bad)">نسيت الرقم — امسح القفل</button>' : '') +
+        '</div>' +
+        (signed ? '' : '<p class="sub" style="font-size:12.5px;color:var(--muted);margin-top:8px">مسح القفل متاح بس لما تكون مسجل دخول، عشان محدش يمسحه من غير حسابك.</p>') +
+        '<span class="form-msg" id="pinCardMsg"></span>';
+    }
+    return '<div class="card-head"><span class="card-icon">' + icon('lock') + '</span><h2>قفل الملف الصحي</h2><span class="chip">مقفول لأ</span></div>' +
+      '<p class="sub" style="font-size:13px;color:var(--muted);margin:0 0 10px">تقدر تحمي الملف الصحي والمتابعة برقم سري من ٤ لـ٨ أرقام. الرقم بيتخزن مشفّر على الجهاز، ومحدش يقدر يقراه — ولا إحنا.</p>' +
+      '<div class="notice info" style="margin-bottom:10px">' + icon('info') + '<div><strong>قبل ما تفعّل:</strong> لو نسيت الرقم ومفيش عندك حساب مسجل دخول، مش هتقدر تفتح بياناتك المحلية تاني. الحساب بيسمحلك تمسح القفل لو نسيته.</div></div>' +
+      '<form id="pinSetForm">' +
+        '<div class="grid cols-2">' +
+          '<div class="field"><label for="pinNew">الرقم السري</label><input id="pinNew" name="pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="٤ لـ٨ أرقام" dir="ltr"></div>' +
+          '<div class="field"><label for="pinNew2">تأكيد الرقم</label><input id="pinNew2" name="pin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="نفس الرقم" dir="ltr"></div>' +
+        '</div>' +
+        '<div class="form-actions"><button class="btn btn-primary" type="submit">' + icon('lock') + 'فعّل القفل</button></div>' +
+        '<span class="form-msg" id="pinCardMsg"></span>' +
+      '</form>';
+  }
+
+  function wirePin() {
+    var setForm = document.getElementById('pinSetForm');
+    if (setForm && !setForm.__wired) {
+      setForm.__wired = true;
+      setForm.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var msg = document.getElementById('pinCardMsg');
+        var p1 = String((setForm.querySelector('[name=pin]') || {}).value || '').trim();
+        var p2 = String((setForm.querySelector('[name=pin2]') || {}).value || '').trim();
+        if (p1 !== p2) { msg.className = 'form-msg err'; msg.textContent = 'الرقمين مش متطابقين.'; return; }
+        msg.className = 'form-msg'; msg.textContent = 'بيتشفّر…';
+        var r = await window.API.setPin(p1);
+        if (!r.ok) { msg.className = 'form-msg err'; msg.textContent = r.error || 'مقدرتش أحفظ القفل.'; return; }
+        try { sessionStorage.setItem('phai-pin-ok', '1'); } catch (e) {}
+        window.App.toast('القفل اتفعّل');
+        window.App.rerender();
+      });
+    }
+    var unlock = document.getElementById('pinUnlockForm');
+    if (unlock && !unlock.__wired) {
+      unlock.__wired = true;
+      unlock.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var msg = document.getElementById('pinMsg');
+        var pin = String((unlock.querySelector('[name=pin]') || {}).value || '').trim();
+        msg.className = 'form-msg'; msg.textContent = 'بنتحقق…';
+        var r = await window.API.verifyPin(pin);
+        if (!r.ok) { msg.className = 'form-msg err'; msg.textContent = 'الرقم مش صح. جرّب تاني.'; return; }
+        try { sessionStorage.setItem('phai-pin-ok', '1'); } catch (e) {}
+        window.App.rerender();
+      });
+    }
+    document.querySelectorAll('[data-pin]').forEach(function (b) {
+      if (b.__wired) return;
+      b.__wired = true;
+      b.addEventListener('click', async function () {
+        var msg = document.getElementById('pinCardMsg');
+        var kind = b.getAttribute('data-pin');
+        if (kind === 'change') {
+          var np = window.prompt('اكتب الرقم السري الجديد (٤ لـ٨ أرقام):');
+          if (!np) return;
+          var r = await window.API.setPin(np);
+          if (msg) { msg.className = 'form-msg ' + (r.ok ? 'ok' : 'err'); msg.textContent = r.ok ? 'الرقم اتغير.' : (r.error || 'فشل.'); }
+          return;
+        }
+        if (kind === 'forgot') {
+          if (!window.confirm('هنمسح قفل الملف الصحي من الحساب. البيانات نفسها مش هتتمسح. تحب نكمل؟')) return;
+          window.API.clearPin();
+          try { sessionStorage.setItem('phai-pin-ok', '1'); } catch (e) {}
+          window.App.toast('القفل اتمسح');
+          window.App.rerender();
+        }
+      });
+    });
+  }
+
   function render(route) {
+    if (LOCKED_ROUTES[route] && pinLocked()) return lockScreen(route);
     if (route === 'dashboard' && !profile()) return window.App.landing();
     if (route === 'dashboard') return dashboard();
     if (route === 'profile') return profilePage();
@@ -1740,6 +1852,7 @@
       if (w) window.Charts.line(w, { height: 230, series: [{ values: withW.map(e => e.weight), color: 'var(--blue-500)' }], emptyText: 'تطور الوزن' });
       if (a) window.Charts.bars(a, { height: 230, values: last14.map(e => e.workouts || 0), emptyText: 'النشاط اليومي' });
     }
+    if (document.getElementById('pinSetForm') || document.getElementById('pinUnlockForm') || document.querySelector('[data-pin]')) wirePin();
     if (route === 'tracker') wireEntryForm();
     if (route === 'tests') wireTests();
     if (route === 'reports') {
