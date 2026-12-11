@@ -333,6 +333,26 @@
   /* ---------- PWA + معالجة أخطاء مش شاشة بيضا ---------- */
   function bootPwa() {
     if ('serviceWorker' in navigator) {
+      /* لو نسخة SW جديدة خدت السيطرة، الصفحة اللي كانت مفتوحة بتكون لسه شغالة
+         على السكربتات القديمة. بنعمل reload مرة واحدة بس عشان الزائر يشوف
+         النسخة الجديدة من أول زيارة، وبحماية من الحلقات ومن الإدخال الناقص. */
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloading) return;      /* أول تثبيت: مفيش نسخة قديمة */
+        var already = false;
+        try { already = sessionStorage.getItem('phai.sw-reloaded') === '1'; } catch (e) {}
+        if (already) return;                          /* مرة واحدة في الجلسة */
+        var el = document.activeElement;
+        var tag = el && el.tagName ? el.tagName : '';
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (el && el.isContentEditable)) return; /* نص إدخال */
+        var dlg = document.querySelector('[role="dialog"],[aria-modal="true"]');
+        if (dlg) return;                              /* فورم/مودال مفتوح */
+        if (document.querySelector('[aria-invalid="true"]')) return; /* خطأ تحقق معروض */
+        try { sessionStorage.setItem('phai.sw-reloaded', '1'); } catch (e) {}
+        reloading = true;
+        location.reload();
+      });
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('/sw.js').catch(function () {});
       });
