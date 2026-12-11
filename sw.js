@@ -1,6 +1,6 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v21';
+const VERSION = 'sehatna-v22';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
