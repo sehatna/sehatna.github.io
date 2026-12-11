@@ -159,6 +159,7 @@
     ['posts', 'المدونة', 'chat'],
     ['ads', 'الإعلانات', 'bolt'],
     ['content', 'محتوى الموقع', 'grid'],
+    ['messages', 'الرسايل', 'chat'],
     ['settings', 'الإعدادات', 'settings'],
     ['qa', 'بنك الأسئلة', 'info']
   ];
@@ -297,6 +298,7 @@
     if (st.tab === 'overview') html += overviewTab();
     else if (st.tab === 'users') html += usersTab();
     else if (st.tab === 'comments') html += commentsTab();
+    else if (st.tab === 'messages') html += messagesTab();
     else if (st.tab === 'settings') html += card('إعدادات الموقع', settingsTab(), 'settings');
     else if (st.tab === 'qa') html += '<div id="admQa"></div>';
     else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) html += window.AdminExtra.html(st.tab);
@@ -323,6 +325,33 @@
       st.err = 'قائمة المستخدمين مش راجعة من السيرفر دلوقتي (' + String(e.message || '').slice(0, 80) + ').';
     }
   }
+  async function loadMessages() {
+    try {
+      st.messages = (await rest('contact_messages?select=id,name,contact,message,is_read,created_at&order=created_at.desc&limit=300')) || [];
+    } catch (e) { st.err = e.message; }
+  }
+
+  function messagesTab() {
+    var rows = st.messages || [];
+    var unread = rows.filter(function (m) { return !m.is_read; }).length;
+    var html = '<div class="admin-bar"><span class="hint">' + fmtNum(rows.length) + ' رسالة · ' + fmtNum(unread) + ' غير مقروءة</span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-msg-all="1">علّم الكل مقروء</button></div>';
+    if (!rows.length) {
+      return html + '<div class="empty">' + icon('chat') + '<strong>مفيش رسايل لسه</strong><span>أي رسالة من صفحة «تواصل معنا» هتظهر هنا.</span></div>';
+    }
+    html += '<div class="admin-list">' + rows.map(function (m) {
+      return '<div class="admin-row"><div class="admin-row-main"><b>' + esc(m.name || 'بدون اسم') +
+        (m.is_read ? '' : ' <span class="chip chip-warn">جديدة</span>') + '</b>' +
+        '<span class="admin-meta">' + esc(fmtDate(m.created_at)) + ' · ' + esc(m.contact || '') + '</span>' +
+        '<p style="margin:6px 0 0;font-size:13px;white-space:pre-wrap">' + esc(m.message) + '</p></div>' +
+        '<div class="admin-row-actions">' +
+        (m.is_read ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-msg-read="' + esc(m.id) + '">علّم مقروء</button>') +
+        '<button type="button" class="btn btn-ghost btn-sm danger" data-msg-del="' + esc(m.id) + '">حذف</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
   async function loadComments() {
     try {
       st.comments = (await rest('comments?select=id,post_id,author_name,body,status,created_at&order=created_at.desc&limit=200')) || [];
@@ -342,6 +371,7 @@
     if (st.tab === 'overview') await loadStats();
     else if (st.tab === 'users') await loadUsers();
     else if (st.tab === 'comments') await loadComments();
+    else if (st.tab === 'messages') await loadMessages();
     else if (st.tab === 'settings') await loadSettings();
     else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) await window.AdminExtra.load(st.tab);
   }
@@ -430,6 +460,34 @@
 
     view.querySelectorAll('[data-cmt-filter]').forEach(function (b) {
       b.addEventListener('click', function () { st.commentFilter = b.getAttribute('data-cmt-filter'); paint(); });
+    });
+
+    view.querySelectorAll('[data-msg-read]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try { await rest('contact_messages?id=eq.' + b.getAttribute('data-msg-read'), { method: 'PATCH', body: { is_read: true } }); st.msg = 'اتعلمت مقروءة.'; await loadMessages(); }
+        catch (e) { st.err = e.message; }
+        paint();
+      });
+    });
+
+    view.querySelectorAll('[data-msg-del]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        if (!window.confirm('حذف الرسالة نهائي؟')) return;
+        b.disabled = true;
+        try { await rest('contact_messages?id=eq.' + b.getAttribute('data-msg-del'), { method: 'DELETE' }); st.msg = 'الرسالة اتحذفت.'; await loadMessages(); }
+        catch (e) { st.err = e.message; }
+        paint();
+      });
+    });
+
+    view.querySelectorAll('[data-msg-all]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try { await rest('contact_messages?is_read=eq.false', { method: 'PATCH', body: { is_read: true } }); st.msg = 'كل الرسايل اتعلمت مقروءة.'; await loadMessages(); }
+        catch (e) { st.err = e.message; }
+        paint();
+      });
     });
 
     view.querySelectorAll('[data-cmt-ok]').forEach(function (b) {
