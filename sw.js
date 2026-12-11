@@ -1,6 +1,6 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v32';
+const VERSION = 'sehatna-v33';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
@@ -59,15 +59,18 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(VERSION);
     /* الأصول بتتخزن من غير ?v=، فالمقارنة لازم تتجاهل الـquery */
     const hit = await cache.match(req, { ignoreSearch: true });
-    if (hit) {
-      fetch(req).then((r) => { if (r && r.ok) cache.put(req, r.clone()); }).catch(() => {});
-      return hit;
-    }
+    /* الشبكة الأول بسقف 3 ثواني، والكاش بديل لو النت قطع.
+       قبل كده كان الكاش الأول، وده اللي كان بيخلي أول تحميل بعد أي نشر
+       ياخد السكربت القديم لحد ما الصفحة تتعملها reload. */
     try {
-      const res = await fetch(req);
+      const res = await Promise.race([
+        fetch(req),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
+      ]);
       if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
     } catch (err) {
+      if (hit) return hit;
       return new Response('', { status: 504 });
     }
   })());

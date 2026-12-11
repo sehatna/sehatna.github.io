@@ -1219,3 +1219,10 @@ html[data-theme="dark"] .fd-chip.on{color:var(--sky-300)}
 /* ===== الوضع الداكن: الروابط اللي من غير كلاس (جوه الفقرات والفوتر) ===== */
 html[data-theme="dark"] a:not([class]){color:var(--sky-300)}
 html[data-theme="dark"] a:not([class]):hover{color:var(--text)}
+
+/* ---------- أهداف اللمس: 44×44 كحد أدنى ---------- */
+.icon-btn{width:44px;height:44px}
+.btn{min-height:44px}
+.btn-sm{min-height:44px;padding-top:10px;padding-bottom:10px}
+.ie-btn{min-height:44px;padding:11px 14px}
+.admin-row-actions .btn{min-height:44px}
