@@ -51,6 +51,28 @@
       return true;
     } catch (e) { return false; }
   }
+
+  /* فشل الحفظ لازم يبان للمستخدم، مش يعدي بصمت (البند 11) */
+  function storageFullError() {
+    return new Error('مساحة المتصفح امتلت، مقدرتش أحفظ البيانات. امسح صور قديمة من «تطور الجسم» أو نزّل نسخة احتياطية، وجرب تاني.');
+  }
+  function mustWrite(key, value) {
+    if (!write(key, value)) throw storageFullError();
+    return true;
+  }
+
+  /* أي دالة في الـAPI بترمي خطأ متزامن لازم ترجع Promise مرفوض، عشان الواجهة تمسك الخطأ */
+  function guardApi(obj) {
+    Object.keys(obj).forEach(function (k) {
+      var fn = obj[k];
+      if (typeof fn !== 'function') return;
+      obj[k] = function () {
+        try { return fn.apply(this, arguments); }
+        catch (e) { return Promise.reject(e); }
+      };
+    });
+    return obj;
+  }
   function scopeKeys() {
     var out = [], sp = scopePrefix();
     try {
@@ -139,7 +161,7 @@
     var all = read('entries', []).filter(function (x) { return x.date !== date; });
     all.push(e);
     all.sort(sortByDate);
-    write('entries', all);
+    mustWrite('entries', all);
     if (session()) pushEntry(e).catch(function () {});
     return e;
   }
@@ -170,7 +192,7 @@
       sitReachCm: clampNum(body.sitReachCm, -30, 60),
       note: typeof body.note === 'string' ? body.note.slice(0, 500) : ''
     });
-    write('tests', all);
+    mustWrite('tests', all);
     if (session()) pushTestRow(all[all.length - 1]).catch(function () {});
     return listTests();
   }
@@ -571,7 +593,7 @@
     all.push(entry);
     // keep the log bounded: newest 4000 meals is years of use
     if (all.length > 4000) all = all.slice(all.length - 4000);
-    write('meals', all);
+    mustWrite('meals', all);
     if (session()) pushMealRow(entry).catch(function () {});
     return entry;
   }
@@ -579,7 +601,7 @@
   function deleteMeal(id) {
     var all = listMeals();
     var next = all.filter(function (m) { return m.id !== id; });
-    write('meals', next);
+    mustWrite('meals', next);
     if (session()) deleteMealRow(id).catch(function () {});
     return { ok: true, removed: all.length - next.length };
   }
@@ -644,15 +666,21 @@
     var all = listMeasurements().filter(function (x) { return x.date !== m.date; });
     all.push(m);
     all.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    write('measurements', all);
+    mustWrite('measurements', all);
     if (session()) pushMeasurementRow(m).catch(function () {});
     return m;
+  }
+
+  async function deleteMeasurementRow(date) {
+    if (!session()) return;
+    await sb('measurements?log_date=eq.' + encodeURIComponent(date), { method: 'DELETE' });
   }
 
   function deleteMeasurement(date) {
     var all = listMeasurements();
     var next = all.filter(function (x) { return x.date !== date; });
-    write('measurements', next);
+    mustWrite('measurements', next);
+    if (session()) deleteMeasurementRow(date).catch(function () {});
     return { ok: true, removed: all.length - next.length };
   }
 
@@ -680,10 +708,27 @@
     return { photo: rec };
   }
 
+  async function deletePhotoRemote(p) {
+    var s = await ensureToken();
+    if (!s) return;
+    var path = s.user_id + '/' + p.id + '.jpg';
+    /* الملف من الـstorage الأول، وبعده الصف من الجدول */
+    try {
+      await fetch(SB.url + '/storage/v1/object/progress-photos/' + path, {
+        method: 'DELETE',
+        headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token }
+      });
+    } catch (e) {}
+    await sb('progress_photos?storage_path=eq.' + encodeURIComponent(path), { method: 'DELETE' });
+  }
+
   function deletePhoto(id) {
     var all = listPhotos();
+    var target = null;
+    for (var i = 0; i < all.length; i++) { if (all[i].id === id) target = all[i]; }
     var next = all.filter(function (p) { return p.id !== id; });
-    write('photos', next);
+    mustWrite('photos', next);
+    if (session() && target) deletePhotoRemote(target).catch(function () {});
     return { ok: true, removed: all.length - next.length };
   }
 
@@ -762,7 +807,7 @@
   }
 
   /* ---------- public API (same shapes the pages already use) ---------- */
-  window.API = {
+  window.API = guardApi({
     me: function () {
       var s = session();
       return Promise.resolve({ authenticated: true, signupOpen: false, local: !s, user: s ? { email: s.email, id: s.user_id } : null });
@@ -944,5 +989,5 @@
     clearAll: clearAll,
     getScreen: getScreen,
     saveScreen: saveScreen
-  };
+  });
 })();
