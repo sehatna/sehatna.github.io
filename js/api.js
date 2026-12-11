@@ -913,7 +913,7 @@
     signup: async function (email, password) {
       var e = String(email || '').trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(new Error('اكتب إيميل صحيح.'));
-      if (String(password || '').length < 6) return Promise.reject(new Error('كلمة السر لازم ٦ حروف على الأقل.'));
+      if (String(password || '').length < 8) return Promise.reject(new Error('كلمة السر لازم ٨ حروف على الأقل.'));
       var j = await sbAuth('signup', { email: e, password: password });
       var s = sessionFrom(j);
       if (!s) return Promise.reject(new Error('الحساب اتعمل بس محتاج تأكيد الإيميل.'));
@@ -941,7 +941,7 @@
     changePassword: async function (password) {
       var s = await ensureToken();
       if (!s) return Promise.reject(new Error('محتاج تسجل الدخول الأول.'));
-      if (String(password || '').length < 6) return Promise.reject(new Error('كلمة السر لازم ٦ حروف على الأقل.'));
+      if (String(password || '').length < 8) return Promise.reject(new Error('كلمة السر لازم ٨ حروف على الأقل.'));
       var r = await fetch(SB.url + '/auth/v1/user', {
         method: 'PUT',
         headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },

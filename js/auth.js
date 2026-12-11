@@ -134,8 +134,8 @@
     return tabs + '<form id="authForm" class="form-grid">' +
       (!isLogin ? '<label class="fld span2"><span>الاسم</span><input name="name" autocomplete="name" placeholder="اسمك"></label>' : '') +
       '<label class="fld span2"><span>الإيميل</span><input name="email" type="email" required autocomplete="email" placeholder="name@example.com" dir="ltr"></label>' +
-      '<label class="fld span2"><span>كلمة السر</span><input name="password" type="password" required minlength="6" autocomplete="' + (isLogin ? 'current-password' : 'new-password') + '" placeholder="٦ حروف على الأقل" dir="ltr"></label>' +
-      (!isLogin ? '<label class="fld span2"><span>تأكيد كلمة السر</span><input name="password2" type="password" required minlength="6" autocomplete="new-password" dir="ltr"></label>' : '') +
+      '<label class="fld span2"><span>كلمة السر</span><input name="password" type="password" required minlength="8" autocomplete="' + (isLogin ? 'current-password' : 'new-password') + '" placeholder="٨ حروف على الأقل" dir="ltr"></label>' +
+      (!isLogin ? '<label class="fld span2"><span>تأكيد كلمة السر</span><input name="password2" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>' : '') +
       '<div class="form-actions span2"><button class="btn btn-primary" type="submit">' + (isLogin ? 'دخول' : 'إنشاء الحساب') + '</button>' +
       (isLogin ? '<button class="btn btn-ghost" type="button" data-authmode="forgot">نسيت كلمة السر؟</button>' : '') +
       '</div>' +
@@ -153,8 +153,8 @@
 
     html += '<div class="mt-16">' + card('كلمة السر', (st.showPwForm
       ? '<form id="pwForm" class="form-grid">' +
-          '<label class="fld"><span>كلمة السر الجديدة</span><input name="password" type="password" required minlength="6" autocomplete="new-password" dir="ltr"></label>' +
-          '<label class="fld"><span>تأكيدها</span><input name="password2" type="password" required minlength="6" autocomplete="new-password" dir="ltr"></label>' +
+          '<label class="fld"><span>كلمة السر الجديدة</span><input name="password" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>' +
+          '<label class="fld"><span>تأكيدها</span><input name="password2" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>' +
           '<div class="form-actions span2"><button class="btn btn-primary" type="submit">حفظ كلمة السر</button>' +
           '<button class="btn btn-ghost" type="button" data-pw-cancel="1">إلغاء</button></div>' +
         '</form>'
@@ -253,8 +253,8 @@
     if (st.recovery) {
       html += card('كلمة سر جديدة', (st.showPwForm
         ? '<form id="pwForm" class="form-grid">' +
-            '<label class="fld"><span>كلمة السر الجديدة</span><input name="password" type="password" required minlength="6" autocomplete="new-password" dir="ltr"></label>' +
-            '<label class="fld"><span>تأكيدها</span><input name="password2" type="password" required minlength="6" autocomplete="new-password" dir="ltr"></label>' +
+            '<label class="fld"><span>كلمة السر الجديدة</span><input name="password" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>' +
+            '<label class="fld"><span>تأكيدها</span><input name="password2" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>' +
             '<div class="form-actions span2"><button class="btn btn-primary" type="submit">حفظ كلمة السر</button></div>' +
           '</form>'
         : '<p class="sub">اللينك مش صالح. جرّب تطلب لينك جديد من صفحة الدخول.</p>'), 'lock');
