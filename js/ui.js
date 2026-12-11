@@ -30,12 +30,14 @@
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.4 10.5V7.8a3.6 3.6 0 0 1 7.2 0v2.7"/>',
     spark: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/>',
     sleep: '<path d="M4 8.5h6l-6 7h6"/><path d="M14 15.5h6l-6 4h6" opacity=".7"/>',
+    home: '<path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/>',
     bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-8.5 8.5 8.5 8.5 0 0 1-8.5-8.5z"/><path d="M8 8.5c0-1.6 1.6-1.6 1.6-3.2M12 8.5c0-1.6 1.6-1.6 1.6-3.2M16 8.5c0-1.6 1.6-1.6 1.6-3.2"/>'
   };
 
   const NAV = [
     { group: 'الرئيسية', items: [
+      { route: 'home', label: 'الصفحة الرئيسية', icon: 'home' },
       { route: 'dashboard', label: 'لوحة التحكم', icon: 'grid' },
       { route: 'profile', label: 'الملف الصحي', icon: 'user' },
       { route: 'tracker', label: 'المتابعة اليومية', icon: 'clipboard' },
@@ -76,7 +78,7 @@
   }
 
   const TITLES = {
-    dashboard: 'لوحة التحكم', profile: 'الملف الصحي', tracker: 'المتابعة اليومية', body: 'تطور الجسم',
+    home: 'الصفحة الرئيسية', dashboard: 'لوحة التحكم', profile: 'الملف الصحي', tracker: 'المتابعة اليومية', body: 'تطور الجسم',
     coach: 'المدرب الشخصي', fitness: 'خطة التمرين', nutrition: 'التغذية والسعرات',
     recipes: 'الوجبات والوصفات', food: 'قاعدة الأكل المصري', articles: 'المقالات', academy: 'أكاديمية اللياقة', supplements: 'الفيتامينات والمكملات',
     power: 'القوة الانفجارية', assistant: 'المساعد الصحي', scores: 'التقييم الصحي', tests: 'اختبارات اللياقة',
