@@ -1,7 +1,11 @@
 -- 0003_functions_policies_grants.sql
--- الحالة الفعلية للدوال والـtriggers والسياسات والصلاحيات في القاعدة، مولّدة من
--- pg_get_functiondef / pg_get_triggerdef / pg_policies / role_table_grants بتاريخ 2026-12-11.
--- الملف مرجع للتشغيل على قاعدة جديدة؛ القاعدة الحالية فيها نفس الحالة بالفعل.
+-- الحالة الفعلية للدوال والـtriggers والسياسات والصلاحيات، مولّدة من القاعدة
+-- (pg_get_functiondef / pg_get_triggerdef / pg_policies / role_table_grants /
+--  role_routine_grants) بتاريخ 2026-12-11.
+-- الملف قابل للتطبيق بعد 0001 و0002 وقابل لإعادة التنفيذ: كل سياسة وكل trigger
+-- بيتشال الأول، والدوال بتتعمل CREATE OR REPLACE.
+-- ملاحظة: triggers مخطط storage مش موجودة هنا لأنها مملوكة لـSupabase نفسه
+-- (protect_delete, enforce_bucket_name_length, ...) وبتتعمل تلقائيًا مع المشروع.
 
 
 -- ===== الدوال =====
@@ -10,7 +14,7 @@ CREATE OR REPLACE FUNCTION public.touch_updated_at()
  LANGUAGE plpgsql
 AS $function$
 begin new.updated_at = now(); return new; end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.rls_auto_enable()
  RETURNS event_trigger
@@ -43,7 +47,7 @@ BEGIN
   END LOOP;
 END;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger
@@ -57,7 +61,7 @@ begin
   on conflict (user_id) do nothing;
   return new;
 end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.grant_pending_admin()
  RETURNS trigger
@@ -74,7 +78,7 @@ begin
   end if;
   return new;
 end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.ai_rate_hit(p_key text, p_hour_limit integer, p_day_limit integer)
  RETURNS text
@@ -92,7 +96,7 @@ begin
   insert into public.ai_rate (rkey) values (p_key);
   return 'ok';
 end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
  RETURNS boolean
@@ -102,7 +106,7 @@ CREATE OR REPLACE FUNCTION public.is_admin()
 AS $function$
   select exists (select 1 from public.admins a where a.user_id = auth.uid());
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.admin_is_admin()
  RETURNS boolean
@@ -112,7 +116,7 @@ CREATE OR REPLACE FUNCTION public.admin_is_admin()
 AS $function$
   select exists (select 1 from public.admins a where a.user_id = auth.uid());
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.admin_users(q text DEFAULT ''::text, p_page integer DEFAULT 1, p_per integer DEFAULT 50)
  RETURNS TABLE(id uuid, email text, created_at timestamp with time zone, last_sign_in_at timestamp with time zone, email_confirmed boolean, is_admin boolean, full_name text, total bigint)
@@ -136,7 +140,7 @@ AS $function$
   limit greatest(1, least(200, coalesce(p_per,50)))
   offset (greatest(1, coalesce(p_page,1)) - 1) * greatest(1, least(200, coalesce(p_per,50)));
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.admin_stats()
  RETURNS jsonb
@@ -156,7 +160,7 @@ AS $function$
     'qa_questions', (select count(*) from public.qa_questions)
   ) else '{}'::jsonb end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.admin_set_role(p_user uuid, p_admin boolean)
  RETURNS boolean
@@ -174,7 +178,7 @@ begin
   end if;
   return true;
 end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.admin_delete_user(p_user uuid)
  RETURNS boolean
@@ -188,7 +192,7 @@ begin
   delete from auth.users where id = p_user;
   return true;
 end $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.increment_post_views(p_id uuid)
  RETURNS void
@@ -202,7 +206,7 @@ begin
    where id = p_id and status = 'published';
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.delete_my_account()
  RETURNS void
@@ -229,7 +233,7 @@ begin
   delete from auth.users where id = uid;
 end;
 $function$
-
+;
 
 CREATE OR REPLACE FUNCTION public.comments_guard()
  RETURNS trigger
@@ -255,87 +259,140 @@ begin
     raise exception 'تمهّل شوية: مسموح ٣ تعليقات كل ١٠ دقايق.' using errcode = 'check_violation';
   end if;
   return new;
-end $function$
+end $function$ ;
 
--- ===== الـtriggers =====
-CREATE TRIGGER update_objects_updated_at BEFORE UPDATE ON storage.objects FOR EACH ROW EXECUTE FUNCTION storage.update_updated_at_column()
-CREATE TRIGGER enforce_bucket_name_length_trigger BEFORE INSERT OR UPDATE OF name ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.enforce_bucket_name_length()
-CREATE TRIGGER protect_buckets_delete BEFORE DELETE ON storage.buckets FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()
-CREATE TRIGGER protect_objects_delete BEFORE DELETE ON storage.objects FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()
-CREATE TRIGGER protect_bucket_control_insert BEFORE INSERT ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.protect_bucket_control_columns('service_role')
-CREATE TRIGGER protect_bucket_control_update BEFORE UPDATE OF lifecycle_configuration, lifecycle_configuration_generation ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.protect_bucket_control_columns()
-CREATE TRIGGER protect_bucket_control_update_role AFTER UPDATE OF lifecycle_configuration, lifecycle_configuration_generation ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.enforce_bucket_lifecycle_service_role('service_role')
-CREATE TRIGGER enforce_versioning_status_transition BEFORE UPDATE OF versioning_status ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.enforce_versioning_status_transition()
-CREATE TRIGGER protect_active_lifecycle_states BEFORE DELETE ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.protect_active_lifecycle_states()
-CREATE TRIGGER wake_lifecycle_on_versioning_enable AFTER UPDATE OF versioning_status ON storage.buckets FOR EACH ROW WHEN ((new.lifecycle_configuration IS NOT NULL)) EXECUTE FUNCTION storage.wake_lifecycle_state()
-CREATE TRIGGER wake_lifecycle_on_policy_write AFTER INSERT OR UPDATE OF lifecycle_configuration_generation ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.wake_lifecycle_state()
-CREATE TRIGGER qa_touch BEFORE UPDATE ON public.qa_questions FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
-CREATE TRIGGER trg_touch BEFORE UPDATE ON public.site_settings FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
-CREATE TRIGGER trg_touch BEFORE UPDATE ON public.content_blocks FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
-CREATE TRIGGER trg_touch BEFORE UPDATE ON public.posts FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
-CREATE TRIGGER trg_touch BEFORE UPDATE ON public.ad_units FOR EACH ROW EXECUTE FUNCTION touch_updated_at()
-CREATE TRIGGER comments_guard_ins BEFORE INSERT ON public.comments FOR EACH ROW EXECUTE FUNCTION comments_guard()
+-- ===== الصلاحيات على الدوال =====
+GRANT EXECUTE ON FUNCTION public.ai_rate_hit(p_key text, p_hour_limit integer, p_day_limit integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.admin_is_admin() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_users(q text, p_page integer, p_per integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_stats() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_set_role(p_user uuid, p_admin boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_delete_user(p_user uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_post_views(p_id uuid) TO anon;
+GRANT EXECUTE ON FUNCTION public.increment_post_views(p_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.delete_my_account() TO authenticated;
+
+-- ===== الـtriggers (مخطط public) =====
+DO $$
+DECLARE t text;
+BEGIN
+  BEGIN EXECUTE $q$CREATE TRIGGER qa_touch BEFORE UPDATE ON public.qa_questions FOR EACH ROW EXECUTE FUNCTION touch_updated_at()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+  BEGIN EXECUTE $q$CREATE TRIGGER trg_touch BEFORE UPDATE ON public.site_settings FOR EACH ROW EXECUTE FUNCTION touch_updated_at()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+  BEGIN EXECUTE $q$CREATE TRIGGER trg_touch BEFORE UPDATE ON public.content_blocks FOR EACH ROW EXECUTE FUNCTION touch_updated_at()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+  BEGIN EXECUTE $q$CREATE TRIGGER trg_touch BEFORE UPDATE ON public.posts FOR EACH ROW EXECUTE FUNCTION touch_updated_at()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+  BEGIN EXECUTE $q$CREATE TRIGGER trg_touch BEFORE UPDATE ON public.ad_units FOR EACH ROW EXECUTE FUNCTION touch_updated_at()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+  BEGIN EXECUTE $q$CREATE TRIGGER comments_guard_ins BEFORE INSERT ON public.comments FOR EACH ROW EXECUTE FUNCTION comments_guard()$q$; EXCEPTION WHEN undefined_function OR duplicate_object OR undefined_object THEN NULL; END;
+END $$;
 
 -- ===== السياسات (public + storage) =====
+DROP POLICY IF EXISTS photos_own_all ON storage.objects;
 CREATE POLICY photos_own_all ON storage.objects AS PERMISSIVE FOR ALL TO public USING (((bucket_id = 'progress-photos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))) WITH CHECK (((bucket_id = 'progress-photos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)));
+DROP POLICY IF EXISTS own_select ON public.profiles;
 CREATE POLICY own_select ON public.profiles AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.profiles;
 CREATE POLICY own_insert ON public.profiles AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.profiles;
 CREATE POLICY own_update ON public.profiles AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.profiles;
 CREATE POLICY own_delete ON public.profiles AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.daily_logs;
 CREATE POLICY own_select ON public.daily_logs AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.daily_logs;
 CREATE POLICY own_insert ON public.daily_logs AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.daily_logs;
 CREATE POLICY own_update ON public.daily_logs AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.daily_logs;
 CREATE POLICY own_delete ON public.daily_logs AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.fitness_tests;
 CREATE POLICY own_select ON public.fitness_tests AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.fitness_tests;
 CREATE POLICY own_insert ON public.fitness_tests AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.fitness_tests;
 CREATE POLICY own_update ON public.fitness_tests AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.fitness_tests;
 CREATE POLICY own_delete ON public.fitness_tests AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.meal_logs;
 CREATE POLICY own_select ON public.meal_logs AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.meal_logs;
 CREATE POLICY own_insert ON public.meal_logs AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.meal_logs;
 CREATE POLICY own_update ON public.meal_logs AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.meal_logs;
 CREATE POLICY own_delete ON public.meal_logs AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.measurements;
 CREATE POLICY own_select ON public.measurements AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.measurements;
 CREATE POLICY own_insert ON public.measurements AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.measurements;
 CREATE POLICY own_update ON public.measurements AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.measurements;
 CREATE POLICY own_delete ON public.measurements AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.progress_photos;
 CREATE POLICY own_select ON public.progress_photos AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.progress_photos;
 CREATE POLICY own_insert ON public.progress_photos AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.progress_photos;
 CREATE POLICY own_update ON public.progress_photos AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.progress_photos;
 CREATE POLICY own_delete ON public.progress_photos AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.achievements;
 CREATE POLICY own_select ON public.achievements AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.achievements;
 CREATE POLICY own_insert ON public.achievements AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.achievements;
 CREATE POLICY own_update ON public.achievements AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.achievements;
 CREATE POLICY own_delete ON public.achievements AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.challenge_progress;
 CREATE POLICY own_select ON public.challenge_progress AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.challenge_progress;
 CREATE POLICY own_insert ON public.challenge_progress AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.challenge_progress;
 CREATE POLICY own_update ON public.challenge_progress AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.challenge_progress;
 CREATE POLICY own_delete ON public.challenge_progress AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_select ON public.coach_messages;
 CREATE POLICY own_select ON public.coach_messages AS PERMISSIVE FOR SELECT TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_insert ON public.coach_messages;
 CREATE POLICY own_insert ON public.coach_messages AS PERMISSIVE FOR INSERT TO public WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_update ON public.coach_messages;
 CREATE POLICY own_update ON public.coach_messages AS PERMISSIVE FOR UPDATE TO public USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+DROP POLICY IF EXISTS own_delete ON public.coach_messages;
 CREATE POLICY own_delete ON public.coach_messages AS PERMISSIVE FOR DELETE TO public USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS admins_self_read ON public.admins;
 CREATE POLICY admins_self_read ON public.admins AS PERMISSIVE FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+DROP POLICY IF EXISTS qa_public_read ON public.qa_questions;
 CREATE POLICY qa_public_read ON public.qa_questions AS PERMISSIVE FOR SELECT TO anon,authenticated USING ((published = true));
-CREATE POLICY qa_admin_all ON public.qa_questions AS PERMISSIVE FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid())))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))));
+DROP POLICY IF EXISTS qa_admin_all ON public.qa_questions;
+CREATE POLICY qa_admin_all ON public.qa_questions AS PERMISSIVE FOR ALL TO authenticated USING ((EXISTS ( SELECT 1    FROM admins a   WHERE (a.user_id = auth.uid())))) WITH CHECK ((EXISTS ( SELECT 1    FROM admins a   WHERE (a.user_id = auth.uid()))));
+DROP POLICY IF EXISTS "read published posts" ON public.posts;
 CREATE POLICY "read published posts" ON public.posts AS PERMISSIVE FOR SELECT TO public USING (((status = 'published'::text) OR is_admin()));
+DROP POLICY IF EXISTS "read enabled ads" ON public.ad_units;
 CREATE POLICY "read enabled ads" ON public.ad_units AS PERMISSIVE FOR SELECT TO public USING (((enabled = true) OR is_admin()));
+DROP POLICY IF EXISTS "read published content" ON public.content_blocks;
 CREATE POLICY "read published content" ON public.content_blocks AS PERMISSIVE FOR SELECT TO public USING (((published = true) OR is_admin()));
+DROP POLICY IF EXISTS "read approved comments" ON public.comments;
 CREATE POLICY "read approved comments" ON public.comments AS PERMISSIVE FOR SELECT TO public USING (((status = 'approved'::text) OR is_admin()));
+DROP POLICY IF EXISTS "admin write" ON public.site_settings;
 CREATE POLICY "admin write" ON public.site_settings AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.content_blocks;
 CREATE POLICY "admin write" ON public.content_blocks AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.content_revisions;
 CREATE POLICY "admin write" ON public.content_revisions AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.posts;
 CREATE POLICY "admin write" ON public.posts AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.post_revisions;
 CREATE POLICY "admin write" ON public.post_revisions AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.ad_units;
 CREATE POLICY "admin write" ON public.ad_units AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "admin write" ON public.comments;
 CREATE POLICY "admin write" ON public.comments AS PERMISSIVE FOR ALL TO public USING (is_admin()) WITH CHECK (is_admin());
+DROP POLICY IF EXISTS "insert own comment" ON public.comments;
 CREATE POLICY "insert own comment" ON public.comments AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (((auth.uid() = user_id) AND (status = 'pending'::text)));
+DROP POLICY IF EXISTS "read public settings" ON public.site_settings;
 CREATE POLICY "read public settings" ON public.site_settings AS PERMISSIVE FOR SELECT TO public USING (((key = 'ads'::text) OR is_admin()));
 
--- ===== الصلاحيات =====
+-- ===== الصلاحيات على الجداول =====
 GRANT SELECT ON public.qa_questions TO anon;
 GRANT INSERT ON public.qa_questions TO authenticated;
 GRANT SELECT ON public.qa_questions TO authenticated;

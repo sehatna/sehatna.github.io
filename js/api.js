@@ -39,7 +39,7 @@
   }
 
   /* نقل بيانات الجهاز لحساب المستخدم — بموافقته، وبدون ما نكتب فوق أي حاجة موجودة */
-  function claimDeviceData() {
+  async function claimDeviceData() {
     var s = sessionRaw();
     if (!s || !s.user_id) return { ok: false, error: 'محتاج تسجل الدخول الأول.' };
     var keys = deviceKeys();
@@ -52,6 +52,9 @@
     });
     keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     rawSet(LEGACY_OWNER_KEY, s.user_id);
+    /* بنزامن على طول بعد النقل، عشان البيانات توصل السيرفر من غير ما المستخدم
+       يدوس «زامن دلوقتي» بنفسه */
+    try { await syncNow(); } catch (e) {}
     return { ok: true, moved: moved };
   }
 
