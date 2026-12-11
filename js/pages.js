@@ -98,7 +98,7 @@
     return Math.round((n / COMPLETENESS_KEYS.length) * 100);
   }
   function fmtNum(n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 1 : d); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  var esc = window.PhaiCore.esc;
 
   function pageHead(title, sub, actions) {
     return '<section class="page-head"><div><h1>' + title + '</h1>' +

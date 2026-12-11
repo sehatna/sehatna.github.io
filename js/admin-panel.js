@@ -26,11 +26,7 @@
   };
 
   /* ---------- helpers ---------- */
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
   function icon(name, cls) {
     return window.UI && window.UI.icon ? window.UI.icon(name, cls) : '';
   }

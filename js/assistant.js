@@ -23,11 +23,7 @@
       .replace(/\s+/g, ' ').trim();
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
 
   /* كلمات شائعة مش بتدل على موضوع — مش بنطابق بيها عشان مطلّعش نتائج وهمية */
   var STOP = {};
@@ -392,7 +388,10 @@
     bodyEl.scrollTop = 0;
   }
 
-  var SB = { url: 'https://ivhgwqfjwsttslbocapz.supabase.co', key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz' };
+  var SB = {
+    url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
+    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
+  };
 
   function mapRow(r) {
     return {

@@ -9,11 +9,7 @@
     return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
   function done() { try { return JSON.parse(localStorage.getItem(KEY) || '{"done":[]}').done || []; } catch (e) { return []; } }
   function setDone(list) { try { localStorage.setItem(KEY, JSON.stringify({ done: list })); } catch (e) {} }
 

@@ -301,10 +301,7 @@
 
   /* ---------- backup ---------- */
   /* ---------- الحساب والمزامنة (Supabase) ---------- */
-  var SB = {
-    url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
-    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
-  };
+  var SB = window.PhaiCore.SB;
 
   function session() { return read('session', null); }
   function setSession(s) { write('session', s); return s; }

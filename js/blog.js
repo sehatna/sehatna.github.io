@@ -9,11 +9,7 @@
   var LS = 'phai.v1.session';
   var st = { posts: [], cat: '', tag: '', q: '', page: 1, per: 12, post: null, comments: [], loading: true, err: '', msg: '' };
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
   function sess() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
 
   async function api(path, init) {

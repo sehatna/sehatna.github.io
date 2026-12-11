@@ -1,7 +1,10 @@
 /* لوحة إدارة بنك الأسئلة — للمشرفين فقط (جدول admins في قاعدة البيانات) */
 (function () {
   'use strict';
-  var SB = { url: 'https://ivhgwqfjwsttslbocapz.supabase.co', key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz' };
+  var SB = {
+    url: 'https://ivhgwqfjwsttslbocapz.supabase.co',
+    key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
+  };
   var CATS = [
     ['nutrition', 'التغذية'], ['exercise', 'التمرين'], ['weightloss', 'إنقاص الوزن'], ['muscle', 'بناء العضل'],
     ['sleep', 'النوم'], ['supplements', 'المكملات'], ['hydration', 'المياه والترطيب'], ['general', 'الصحة العامة'],
@@ -9,11 +12,7 @@
   ];
   var st = { rows: [], q: '', filter: 'all', editing: null, msg: '', err: '' };
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
   function sess() { try { return JSON.parse(localStorage.getItem('phai.v1.session') || 'null'); } catch (e) { return null; } }
   function catName(k) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === k) return CATS[i][1]; return k; }
 

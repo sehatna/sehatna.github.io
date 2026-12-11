@@ -16,11 +16,7 @@
   };
 
   /* ---------- helpers ---------- */
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  var esc = window.PhaiCore.esc;
   function sess() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
   function icon(n) { return (window.UI && window.UI.icon) ? window.UI.icon(n) : ''; }
   function fmtDate(s) { return s ? String(s).slice(0, 16).replace('T', ' ') : ''; }
