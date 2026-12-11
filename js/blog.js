@@ -356,7 +356,8 @@
         st.msg = 'تعليقك وصل ومستني موافقة.';
         render();
       } catch (e) {
-        if (m) m.textContent = 'مش قادرين نبعت التعليق. جرّب تاني.';
+        var em = (e && e.message) ? String(e.message) : '';
+        if (m) m.textContent = /تمهّل|تعليقات/.test(em) ? em : 'مش قادرين نبعت التعليق. جرّب تاني.';
         if (btn) btn.disabled = false;
       }
     });
