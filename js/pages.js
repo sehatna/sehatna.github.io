@@ -837,6 +837,7 @@
     }
     html += estNote();
     html += '<div id="workoutBody"><article class="card"><div class="empty">' + icon('spark') + '<strong>بجهّز خطتك…</strong></div></article></div>';
+    html += '<div class="mt-16"></div>' + (window.PhaiTraining ? window.PhaiTraining.html() : '');
     return html;
   }
 
@@ -1861,7 +1862,7 @@
       if (el) window.Charts.line(el, { height: 240, series: [{ values: withW.map(e => e.weight), color: 'var(--blue-500)' }], emptyText: 'تطور الوزن' });
     }
     if (route === 'profile') wireProfileForm();
-    if (route === 'fitness') loadWorkoutPage();
+    if (route === 'fitness') { loadWorkoutPage(); if (window.PhaiTraining) window.PhaiTraining.mount(); }
     if (route === 'coach') wireCoach();
     if (route === 'recipes') wireRecipes();
     if (route === 'articles') wireArticles();
