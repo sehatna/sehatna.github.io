@@ -2,7 +2,7 @@
    استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة (عشان المحتوى يفضل حديث)،
    والأصول الثابتة (CSS/JS/خطوط/صور/داتا) مخزّن-أولًا بمفتاح كامل بالـ?v=
    عشان أي نسخة جديدة تتنزّل مرة واحدة وبعدها الزيارات كلها تيجي من الكاش. */
-const VERSION = 'sehatna-v49';
+const VERSION = 'sehatna-v50';
 const CORE = [
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
   '/js/config.js', '/js/core.js', '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
@@ -24,9 +24,15 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     /* بنخزّن اللي نقدر عليه؛ لو ملف واحد فشل مش بنفشل التثبيت كله */
-    await Promise.all(CORE.map(async (u) => {
-      try { await cache.add(new Request(u, { cache: 'reload' })); } catch (err) {}
-    }));
+    /* ملاحظة: ممنوع {cache:'reload'} جوه service worker — كروم بيرمي TypeError
+       وcache.add بيفشل لكل ملف، فالنسخة المحفوظة كانت بتفضل فاضية.
+       بنستخدم add عادي على دفعات صغيرة عشان التثبيت ما يتزحمش. */
+    for (let i = 0; i < CORE.length; i += 6) {
+      const batch = CORE.slice(i, i + 6);
+      await Promise.all(batch.map(async (u) => {
+        try { await cache.add(u); } catch (err) {}
+      }));
+    }
     self.skipWaiting();
   })());
 });
