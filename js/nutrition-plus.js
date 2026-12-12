@@ -6,7 +6,9 @@
   var esc = window.PhaiCore.esc;
   var DATA = null, LOADING = null, ERR = '';
   var st = { meal: '', open: null, q: '' };
-  var ING_AR = {"foul_medames": "فول مدمس","tomato": "طماطم","onion": "بصل","oil": "زيت","bread_baladi": "عيش بلدي","egg": "بيض","yogurt_drained": "زبادي مصفّى","cucumber": "خيار","rice_raw": "رز (نيء)","lentil_dry": "عدس (ناشف)","pasta": "مكرونة","tomato_paste": "صلصة طماطم","chickpea_boiled": "حمص مسلوق","molokhia": "ملوخية","chicken_breast": "صدور فراخ","garlic": "توم","okra": "بامية","beef_lean": "لحمة بقري قليلة الدهن","tilapia": "بلطي","zucchini": "كوسة","cheese_white": "جبنة بيضا","carrot": "جزر","tuna_can": "تونة معلبة","tahini": "طحينة","dates": "بلح","milk": "لبن","potato_boiled": "بطاطس مسلوقة"};
+  var ING_AR = {
+    "bread_baladi": "عيش بلدي", "bread_baladi_white": "عيش فينو", "bread_whole": "عيش أسمر (سن)", "rice_raw": "رز أبيض (نيء)", "rice_boiled": "رز أبيض مسلوق", "pasta": "مكرونة", "foul_medames": "فول مدمس", "foul_dry": "فول ناشف", "lentil_dry": "عدس ناشف", "chickpea_boiled": "حمص مسلوق", "potato_boiled": "بطاطس مسلوقة", "potato_fried": "بطاطس مقلية", "tomato": "طماطم", "tomato_paste": "صلصة طماطم", "onion": "بصل", "garlic": "توم", "okra": "بامية", "molokhia": "ملوخية", "mallow": "خبيزة", "eggplant": "باذنجان", "zucchini": "كوسة", "cucumber": "خيار", "carrot": "جزر", "spinach": "سبانخ", "pepper_sweet": "فلفل رومي", "green_bean": "فاصوليا خضرا", "chicken_breast": "صدور فراخ", "chicken_whole": "فرخة كاملة", "beef_lean": "لحمة بقري قليلة الدهن", "tilapia": "سمك بلطي", "tuna_can": "تونة معلبة", "egg": "بيضة", "milk": "لبن كامل الدسم", "yogurt": "زبادي", "yogurt_drained": "زبادي مصفّى", "cheese_white": "جبنة بيضا", "ghee": "سمنة", "butter": "زبدة", "oil": "زيت سمسم", "tahini": "طحينة", "almond": "لوز", "honey": "عسل", "sugar": "سكر", "dates": "بلح", "banana": "موز", "orange": "برتقان", "apple": "تفاح"
+  };
 
 
   function ic(name) {
@@ -62,8 +64,10 @@
     if (!keys.length) return '';
     var rows = keys.map(function (k) {
       var x = items[k];
-      return '<tr data-nt-ing="' + esc((x.name || k).toLowerCase()) + '">' +
-        '<td>' + esc(x.name || k) + '</td>' +
+      var ar = ING_AR[k] || '';
+      var en = x.name || k;
+      return '<tr data-nt-ing="' + esc((ar + ' ' + en + ' ' + k).toLowerCase()) + '">' +
+        '<td><b class="nt-ing-ar">' + esc(ar || en) + '</b>' + (ar ? '<span class="nt-ing-en">' + esc(en) + '</span>' : '') + '</td>' +
         '<td class="nt-td">' + n1(x.kcal) + '</td>' +
         '<td class="nt-td">' + n1(x.protein) + '</td>' +
         '<td class="nt-td">' + n1(x.carb) + '</td>' +

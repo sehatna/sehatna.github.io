@@ -1488,3 +1488,8 @@ html:not([data-theme="dark"]){--muted:#54687e}
   .nt-tblwrap{max-height:300px}
 }
 @media (prefers-reduced-motion:reduce){.nt-skel span{animation:none}}
+
+/* أسماء المكونات: عربي ظاهر وإنجليزي صغير تحته */
+.nt-ing-ar{display:block;font-size:12.5px;font-weight:600;color:var(--text)}
+.nt-ing-en{display:block;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+.nt-tbl td:first-child{min-width:120px}
