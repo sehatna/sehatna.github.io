@@ -100,7 +100,7 @@
      عشان الكاش يشتغل من أول زيارة على أي صفحة */
   if ('serviceWorker' in navigator) {
     try {
-      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
     } catch (e) {}
   }
 

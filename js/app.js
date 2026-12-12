@@ -354,7 +354,7 @@
         location.reload();
       });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {});
       });
     }
     if (window.PhaiKeep) { try { window.PhaiKeep.init(); } catch (e) {} }
