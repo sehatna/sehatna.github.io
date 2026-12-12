@@ -322,27 +322,13 @@
 <script defer src="/js/charts.js?v=20261211b"></script>
 <script defer src="/js/ui.js?v=20261211a"></script>
 <script defer src="/js/supplements.js?v=20261209n"></script>
+<script defer src="/js/admin.js?v=20261211a"></script>
+<script defer src="/js/admin-panel.js?v=20261211d"></script>
+<script defer src="/js/admin-extra.js?v=20261210c"></script>
 <script defer src="/js/academy.js?v=20261209n"></script>
 <script defer src="/js/pages.js?v=20261214b"></script>
 <script defer src="/js/auth.js?v=20261211d"></script>
-<script>
-/* سكربتات لوحة التحكم بتتحمّل بس لو فيه جلسة مسجّلة، وبعد ما الصفحة تخلص.
-   الزائر العادي بيوفّر 4 ملفات (~26KB مضغوط) مكانش بيستخدمها. */
-(function () {
-  function loadAdmin() {
-    try { if (!localStorage.getItem('phai.v1.session')) return; } catch (e) { return; }
-    ['/js/admin.js?v=20261211a', '/js/admin-panel.js?v=20261211d',
-     '/js/admin-extra.js?v=20261210c', '/js/inline-edit.js?v=20261211c'].forEach(function (u) {
-      var s = document.createElement('script');
-      s.src = u;
-      s.async = false;
-      document.body.appendChild(s);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadAdmin);
-  else loadAdmin();
-})();
-</script>
+<script defer src="/js/inline-edit.js?v=20261211c"></script>
 <script defer src="/js/config.js?v=20261211c"></script>
 <script defer src="/js/consent.js?v=20261216a"></script>
 <script defer src="/js/ai.js?v=20261210d"></script>
