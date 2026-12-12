@@ -12,8 +12,40 @@
   var esc = window.PhaiCore.esc;
   function sess() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
 
+  /* تجديد الجلسة: نفس منطق باقي الموقع — لو التوكن انتهى بنجدده بدل ما الصفحة تقع */
+  async function refreshTok() {
+    var s = sess();
+    if (!s || !s.refresh_token) return null;
+    try {
+      var r = await fetch(SB.url + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: { apikey: SB.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: s.refresh_token })
+      });
+      if (!r.ok) return null;
+      var j = await r.json();
+      if (!j || !j.access_token) return null;
+      var next = {
+        access_token: j.access_token,
+        refresh_token: j.refresh_token || s.refresh_token,
+        user_id: (j.user && j.user.id) || s.user_id,
+        email: (j.user && j.user.email) || s.email,
+        full_name: s.full_name,
+        name: s.name,
+        expires_at: Date.now() + (Number(j.expires_in || 3600) - 60) * 1000
+      };
+      try { localStorage.setItem(LS, JSON.stringify(next)); } catch (e) {}
+      return next.access_token;
+    } catch (e) { return null; }
+  }
+  function tokExpiring(s) {
+    return !!(s && s.access_token && s.expires_at && Date.now() > (s.expires_at - 60000));
+  }
+
   async function api(path, init) {
     var s = sess();
+    /* قبل الطلب: لو التوكن قرّب يخلص، نجدده */
+    if (tokExpiring(s)) { await refreshTok(); s = sess(); }
     var headers = {
       apikey: SB.key,
       Authorization: 'Bearer ' + ((s && s.access_token) || SB.key),
@@ -23,6 +55,16 @@
     var r = await fetch(SB.url + '/rest/v1/' + path, {
       method: (init && init.method) || 'GET', headers: headers, body: init && init.body
     });
+    /* بعد الطلب: لو السيرفر رفض التوكن، نجدده ونعيد المحاولة مرة واحدة */
+    if (r.status === 401 && !(init && init._retried)) {
+      var t = await refreshTok();
+      if (t) {
+        var again = {};
+        if (init) for (var kk in init) again[kk] = init[kk];
+        again._retried = true;
+        return api(path, again);
+      }
+    }
     var txt = await r.text();
     var data = null;
     try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
