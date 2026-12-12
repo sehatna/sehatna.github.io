@@ -32,7 +32,7 @@
      بعد ما يتعمل حساب أدسنس ويطلع كود التحقق، الصق السطر هنا بهذا الشكل:
      <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
      وكود الإعلانات نفسه يتضاف في الـhead بعد اعتماد الحساب. -->
-<link rel="stylesheet" href="/styles.css?v=20261211f">
+<link rel="stylesheet" href="/styles.css?v=20261212a">
 <link rel="stylesheet" href="/consent.css?v=20261210b">
 <script>
 /* لو نسخة service worker جديدة خدت السيطرة، الصفحة اللي مفتوحة بتكون لسه على السكربتات
@@ -115,45 +115,139 @@
         <h2>صحتنا: خطة أكل وتمرين على مقاس جسمك، ومتابعة يومية</h2>
         <p>صحتنا موقع عربي مجاني بيساعدك تعرف احتياجك اليومي من السعرات والبروتين والمياه بمعادلات معروفة، وتاخد خطة أكل أسبوعية بوجبات مصرية بمقاديرها، وخطة تمرين على مستواك والأدوات اللي عندك. وبيتابع معاك وزنك ونومك ومياهك يوم بيوم. من غير اشتراك، ومن غير إعلانات، ومفيش أي خدمة خارجية بتقرأ بياناتك: المساعد الذكي بيتبعت له نص سؤالك بس، ولما تختار تسأل.</p>
 
-        <h3>إزاي بيشتغل</h3>
-        <ol>
-          <li>تكتب طولك ووزنك وسنك وهدفك ومستوى نشاطك في الملف الصحي (دقيقتين).</li>
-          <li>الموقع بيحسب معدل الحرق الأساسي ومعامل النشاط، ويطلعلك سعراتك وماكروزك وخطة أكل وتمرين.</li>
-          <li>تسجّل يومك: وزن، مياه، نوم، أكل، تمرين. وبتشوف التقييم والتقارير بتتكوّن لوحدها.</li>
-        </ol>
+        <div class="acc" id="seoAcc">
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="acc-how-h" aria-expanded="false" aria-controls="acc-how">
+              <span>إزاي بيشتغل</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="acc-how" role="region" aria-labelledby="acc-how-h">
+              <div class="acc-in">
+                <ol>
+                  <li>تكتب طولك ووزنك وسنك وهدفك ومستوى نشاطك في الملف الصحي (دقيقتين).</li>
+                  <li>الموقع بيحسب معدل الحرق الأساسي ومعامل النشاط، ويطلعلك سعراتك وماكروزك وخطة أكل وتمرين.</li>
+                  <li>تسجّل يومك: وزن، مياه، نوم، أكل، تمرين. وبتشوف التقييم والتقارير بتتكوّن لوحدها.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="acc-what-h" aria-expanded="false" aria-controls="acc-what">
+              <span>إيه اللي في الموقع</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="acc-what" role="region" aria-labelledby="acc-what-h">
+              <div class="acc-in">
+                <ul>
+                  <li>حسابات: سعرات، بروتين، كارب، دهون، ألياف، مياه، ومؤشر كتلة الجسم — <a href="/methodology.html">بمعادلاتها ومصادرها</a>.</li>
+                  <li>خطة أكل أسبوعية بوجبات مصرية (فول، كشري، ملوخية، فراخ، سمك) بمقادير وسعرات، مع استبدال أي مكوّن.</li>
+                  <li>قاعدة أكل مصري للبحث عن سعرات الأطباق، وقسم فيتامينات ومكملات مكتوب فيه قوة الدليل لكل واحدة.</li>
+                  <li>خطة تمرين حسب مستواك والأدوات المتاحة (بيت أو جيم)، مع تسجيل الجلسات.</li>
+                  <li>متابعة يومية وتطور الجسم بالقياسات، وصور تقدم اختيارية.</li>
+                  <li>تقييم صحي، تقارير أسبوعية وشهرية، تحديات ونقاط وإنجازات، تذكيرات.</li>
+                  <li>اختبارات لياقة وأكاديمية تعليمية، ومقالات موثّقة بمصادرها.</li>
+                  <li>مساعد بيدور في بنك أسئلة وأجوبة مكتوب وموثّق، ومساعد ذكي اختياري (Groq) لما السؤال مش موجود — بموافقتك وبسؤال بس.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <h3>إيه اللي في الموقع</h3>
-        <ul>
-          <li>حسابات: سعرات، بروتين، كارب، دهون، ألياف، مياه، ومؤشر كتلة الجسم — <a href="/methodology.html">بمعادلاتها ومصادرها</a>.</li>
-          <li>خطة أكل أسبوعية بوجبات مصرية (فول، كشري، ملوخية، فراخ، سمك) بمقادير وسعرات، مع استبدال أي مكوّن.</li>
-          <li>قاعدة أكل مصري للبحث عن سعرات الأطباق، وقسم فيتامينات ومكملات مكتوب فيه قوة الدليل لكل واحدة.</li>
-          <li>خطة تمرين حسب مستواك والأدوات المتاحة (بيت أو جيم)، مع تسجيل الجلسات.</li>
-          <li>متابعة يومية وتطور الجسم بالقياسات، وصور تقدم اختيارية.</li>
-          <li>تقييم صحي، تقارير أسبوعية وشهرية، تحديات ونقاط وإنجازات، تذكيرات.</li>
-          <li>اختبارات لياقة وأكاديمية تعليمية، ومقالات موثّقة بمصادرها.</li>
-          <li>مساعد بيدور في بنك أسئلة وأجوبة مكتوب وموثّق، ومساعد ذكي اختياري (Groq) لما السؤال مش موجود — بموافقتك وبسؤال بس.</li>
-        </ul>
-
-        <h3>أسئلة شائعة</h3>
-        <dl>
-          <dt>هل الموقع مجاني؟</dt>
-          <dd>أيوه، مجاني بالكامل، ومفيش اشتراك ولا نسخة مدفوعة، ومفيش إعلانات معروضة حاليًا.</dd>
-          <dt>بياناتي بتروح فين؟</dt>
-          <dd>من غير حساب: كل حاجة على جهازك في المتصفح. بحساب (اختياري): بتتزامن مع قاعدة بيانات مستضافة عند Supabase في أوروبا، وكل صف مربوط بحسابك وسياسة أمان على مستوى الصفوف بتمنع أي حد تاني يشوفه. التفاصيل في <a href="/privacy.html">سياسة الخصوصية</a>.</dd>
-          <dt>الأرقام دي تشخيص طبي؟</dt>
-          <dd>لأ. كلها تقديرات مبنية على معادلات معروفة وبياناتك، ومش بديل عن طبيب أو أخصائي تغذية. لو عندك حالة مزمنة راجع طبيبك قبل أي خطة.</dd>
-          <dt>هل ينفع أقل من 18 سنة؟</dt>
-          <dd>الموقع مش موجّه لمن هم تحت 18، ومابيحسبش لهم أهداف نزول وزن ولا عجز سعرات. تقدر تستخدمه مع ولي أمرك على سعرات الثبات، ولو محتاج خطة راجع مختص.</dd>
-          <dt>محتاج أسجل حساب؟</dt>
-          <dd>لأ، اختياري. الحساب بس بيخلي بياناتك تظهر على أي جهاز، وتقدر تصدّر نسخة منها أو تمسحها في أي وقت.</dd>
-          <dt>بيشتغل من غير إنترنت؟</dt>
-          <dd>بعد أول زيارة بيفضل شغال أوفلاين على نفس الجهاز، لأن الملفات متخزنة عندك.</dd>
-        </dl>
+        <h3 class="acc-faqtitle">أسئلة شائعة</h3>
+        <div class="acc" id="seoFaq">
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq1-h" aria-expanded="false" aria-controls="faq1">
+              <span>هل الموقع مجاني؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq1" role="region" aria-labelledby="faq1-h">
+              <div class="acc-in">
+                <p>أيوه، مجاني بالكامل، ومفيش اشتراك ولا نسخة مدفوعة، ومفيش إعلانات معروضة حاليًا.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq2-h" aria-expanded="false" aria-controls="faq2">
+              <span>بياناتي بتروح فين؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq2" role="region" aria-labelledby="faq2-h">
+              <div class="acc-in">
+                <p>من غير حساب: كل حاجة على جهازك في المتصفح. بحساب (اختياري): بتتزامن مع قاعدة بيانات مستضافة عند Supabase في أوروبا، وكل صف مربوط بحسابك وسياسة أمان على مستوى الصفوف بتمنع أي حد تاني يشوفه. التفاصيل في <a href="/privacy.html">سياسة الخصوصية</a>.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq3-h" aria-expanded="false" aria-controls="faq3">
+              <span>الأرقام دي تشخيص طبي؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq3" role="region" aria-labelledby="faq3-h">
+              <div class="acc-in">
+                <p>لأ. كلها تقديرات مبنية على معادلات معروفة وبياناتك، ومش بديل عن طبيب أو أخصائي تغذية. لو عندك حالة مزمنة راجع طبيبك قبل أي خطة.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq4-h" aria-expanded="false" aria-controls="faq4">
+              <span>هل ينفع أقل من 18 سنة؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq4" role="region" aria-labelledby="faq4-h">
+              <div class="acc-in">
+                <p>الموقع مش موجّه لمن هم تحت 18، ومابيحسبش لهم أهداف نزول وزن ولا عجز سعرات. تقدر تستخدمه مع ولي أمرك على سعرات الثبات، ولو محتاج خطة راجع مختص.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq5-h" aria-expanded="false" aria-controls="faq5">
+              <span>محتاج أسجل حساب؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq5" role="region" aria-labelledby="faq5-h">
+              <div class="acc-in">
+                <p>لأ، اختياري. الحساب بس بيخلي بياناتك تظهر على أي جهاز، وتقدر تصدّر نسخة منها أو تمسحها في أي وقت.</p>
+              </div>
+            </div>
+          </div>
+          <div class="acc-item">
+            <button type="button" class="acc-h" id="faq6-h" aria-expanded="false" aria-controls="faq6">
+              <span>بيشتغل من غير إنترنت؟</span><svg class="acc-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acc-p" id="faq6" role="region" aria-labelledby="faq6-h">
+              <div class="acc-in">
+                <p>بعد أول زيارة بيفضل شغال أوفلاين على نفس الجهاز، لأن الملفات متخزنة عندك.</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <p class="seo-cta"><a class="btn btn-primary" href="#/dashboard">افتح التطبيق وابدأ ملفك الصحي</a></p>
         <p class="seo-note">معلومات الموقع عامة وتثقيفية ومش بديل عن تشخيص أو استشارة طبية. في حالة طارئة اتصل بالإسعاف على 123.</p>
       </div>
     </section>
+    <script>
+      (function () {
+        var ACC = document.querySelectorAll('.acc');
+        Array.prototype.forEach.call(ACC, function (box) {
+          Array.prototype.forEach.call(box.querySelectorAll('.acc-h'), function (btn) {
+            btn.addEventListener('click', function () {
+              var panel = document.getElementById(btn.getAttribute('aria-controls'));
+              if (!panel) return;
+              var open = btn.getAttribute('aria-expanded') === 'true';
+              if (open) {
+                panel.style.height = panel.scrollHeight + 'px';
+                requestAnimationFrame(function () { panel.style.height = '0px'; panel.style.opacity = '0'; });
+                btn.setAttribute('aria-expanded', 'false');
+              } else {
+                panel.style.height = panel.scrollHeight + 'px';
+                panel.style.opacity = '1';
+                btn.setAttribute('aria-expanded', 'true');
+                var done = function (ev) {
+                  if (ev && ev.propertyName !== 'height') return;
+                  panel.style.height = 'auto';
+                  panel.removeEventListener('transitionend', done);
+                };
+                panel.addEventListener('transitionend', done);
+              }
+            });
+          });
+        });
+      })();
+    </script>
     <footer class="appfoot">
       <div class="appfoot-links">
         <a href="/about.html">مين إحنا</a>

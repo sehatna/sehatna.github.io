@@ -1226,3 +1226,32 @@ html[data-theme="dark"] a:not([class]):hover{color:var(--text)}
 .btn-sm{min-height:44px;padding-top:10px;padding-bottom:10px}
 .ie-btn{min-height:44px;padding:11px 14px}
 .admin-row-actions .btn{min-height:44px}
+
+/* ===== كروت قابلة للفتح (الصفحة الرئيسية) ===== */
+.acc{ display:flex; flex-direction:column; gap:10px; margin:14px 0 20px; }
+.acc-item{ border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
+.acc-h{
+  width:100%; min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 16px; margin:0; background:none; border:0; font:inherit; font-size:15.5px; font-weight:700;
+  color:var(--navy); text-align:start; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.acc-h:hover{ background:rgba(11,27,43,.035); }
+.acc-h:focus-visible{ outline:2px solid var(--link); outline-offset:-3px; border-radius:14px; }
+.acc-chev{ flex:0 0 auto; color:var(--muted); transition:transform .25s ease; }
+.acc-h[aria-expanded="true"] .acc-chev{ transform:rotate(180deg); }
+.acc-p{ height:0; opacity:0; overflow:hidden; transition:height .3s cubic-bezier(.4,0,.2,1), opacity .24s ease; }
+.acc-in{ padding:2px 16px 16px; font-size:14.5px; line-height:1.9; color:var(--ink); }
+.acc-in > :first-child{ margin-top:0; }
+.acc-in > :last-child{ margin-bottom:0; }
+.acc-in ol, .acc-in ul{ margin:0; padding-inline-start:20px; }
+.acc-in li{ margin:6px 0; }
+.acc-in p{ margin:0; }
+.acc-faqtitle{ margin-top:26px !important; }
+@media (max-width:480px){
+  .acc-h{ font-size:15px; padding:13px 14px; min-height:52px; }
+  .acc-in{ padding:2px 14px 15px; font-size:14px; line-height:1.85; }
+}
+@media (prefers-reduced-motion: reduce){
+  .acc-p{ transition:none; }
+  .acc-chev{ transition:none; }
+}
