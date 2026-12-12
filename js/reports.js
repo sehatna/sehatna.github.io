@@ -239,20 +239,20 @@
     say('بنبعت…', '');
 
     function post(body) {
-      return fetch(SB.url + '/rest/v1/site_reports?select=id', {
+      return fetch(SB.url + '/rest/v1/site_reports', {
         method: 'POST',
         headers: {
           apikey: SB.key,
           Authorization: 'Bearer ' + SB.key,
           'Content-Type': 'application/json',
-          Prefer: 'return=representation'
+          Prefer: 'return=minimal'
         },
         body: JSON.stringify(body)
       });
     }
 
     post(row).then(function (r) {
-      if (r.ok) return r.json().then(function (j) { return { ok: true, id: (j && j[0] && j[0].id) || null }; });
+      if (r.ok) return { ok: true };
       return r.text().then(function (t) {
         var j = null;
         try { j = JSON.parse(t); } catch (e) {}
@@ -266,7 +266,7 @@
         delete anon.user_id;
         return post(anon).then(function (r2) {
           if (!r2.ok) throw new Error('http ' + r2.status);
-          return r2.json().then(function (j) { return { ok: true, id: (j && j[0] && j[0].id) || null }; });
+          return { ok: true };
         });
       }
       throw new Error(res.msg || 'send failed');
@@ -274,7 +274,7 @@
       bumpSent();
       ta.value = '';
       countEl.textContent = '0 / ' + MAX_LEN;
-      say(res.id ? ('وصل البلاغ، شكرًا لك. رقم البلاغ: #' + res.id) : 'وصل البلاغ، شكرًا لك.', 'ok');
+      say('وصل البلاغ، شكرًا لك. لو سبت وسيلة تواصل هنرد عليك.', 'ok');
       sendBtn.disabled = false;
     }).catch(function () {
       say('مش قادرين نبعت البلاغ دلوقتي. جرّب تاني بعد شوية أو ابعتلنا من صفحة «تواصل معنا».', 'err');
