@@ -48,7 +48,7 @@
     if (tokExpiring(s)) { await refreshTok(); s = sess(); }
     var headers = {
       apikey: SB.key,
-      Authorization: 'Bearer ' + ((s && s.access_token) || SB.key),
+      Authorization: 'Bearer ' + ((init && init._anon) ? SB.key : ((s && s.access_token) || SB.key)),
       'Content-Type': 'application/json'
     };
     if (init && init.headers) for (var k in init.headers) headers[k] = init.headers[k];
@@ -58,12 +58,14 @@
     /* بعد الطلب: لو السيرفر رفض التوكن، نجدده ونعيد المحاولة مرة واحدة */
     if (r.status === 401 && !(init && init._retried)) {
       var t = await refreshTok();
-      if (t) {
-        var again = {};
-        if (init) for (var kk in init) again[kk] = init[kk];
-        again._retried = true;
-        return api(path, again);
-      }
+      var again = {};
+      if (init) for (var kk in init) again[kk] = init[kk];
+      again._retried = true;
+      if (t) return api(path, again);
+      /* لو الجلسة خلصت ومفيش تجديد: نكمّل بمفتاح الموقع العام (قراءة بس)
+         عشان المقال يفتح عادي بدل ما الصفحة تقع */
+      again._anon = true;
+      return api(path, again);
     }
     var txt = await r.text();
     var data = null;
