@@ -673,29 +673,33 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 
 /* ===== المساعد الصحي العائم ===== */
 .aiw{position:fixed;left:14px;right:auto;bottom:16px;z-index:10001;font-family:inherit}
-.aiw-btn{width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;overflow:visible;
-  box-shadow:0 12px 28px rgba(8,26,44,.34),0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(120,190,255,.35);
+.aiw-btn{width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;
+  background:linear-gradient(160deg,#173f63,#0a2137);
+  box-shadow:0 12px 28px rgba(8,26,44,.34),0 0 0 1px rgba(120,190,255,.28) inset;
   display:grid;place-items:center;
-  animation:aiwIn .5s cubic-bezier(.2,.8,.25,1) both;
+  animation:aiwIn .4s cubic-bezier(.2,.8,.25,1) both;
   transition:transform .2s ease,box-shadow .2s ease}
-.aiw-face{display:block;border-radius:50%;transform-origin:50% 60%;animation:aiwBreathe 4.6s ease-in-out 1.1s infinite}
-.aiw-eyes{transform-box:fill-box;transform-origin:center;animation:aiwBlink 5.6s ease-in-out 2.2s infinite}
-.aiw-btn::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(110,190,255,.5);
-  animation:aiwPulse 3.6s ease-out 1.4s infinite;pointer-events:none}
-.aiw-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 16px 34px rgba(8,26,44,.42),0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(120,190,255,.5)}
-@keyframes aiwIn{from{opacity:0;transform:translateY(16px) scale(.82)}to{opacity:1;transform:none}}
-@keyframes aiwBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@keyframes aiwBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}97%{transform:scaleY(1)}}
-.aiw-tip{position:absolute;left:calc(100% + 12px);bottom:15px;white-space:nowrap;background:var(--card,#fff);
-  color:#0d3a5c;font-size:12.5px;line-height:1;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f2;
-  box-shadow:0 10px 24px rgba(6,22,40,.14);opacity:0;transform:translateX(-8px);pointer-events:none;
+.aiw-glyph{display:block;transform-origin:50% 60%;animation:aiwBreathe 4s ease-in-out 1s infinite}
+.aiw-btn::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(110,190,255,.42);
+  animation:aiwPulse 4s ease-out 1.2s infinite;pointer-events:none}
+.aiw-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 16px 34px rgba(8,26,44,.42),0 0 0 1px rgba(120,190,255,.45) inset}
+@keyframes aiwIn{from{opacity:0;transform:translateY(14px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes aiwBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes aiwBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.14)}97%{transform:scaleY(1)}}
+.aiw-face{display:block;border-radius:50%}
+.aiw-eyes{transform-box:fill-box;transform-origin:center;animation:aiwBlink 5.6s ease-in-out 2.4s infinite}
+.aiw-tip{position:absolute;left:calc(100% + 12px);bottom:8px;display:flex;align-items:center;gap:9px;max-width:min(280px,60vw);
+  background:var(--card,#fff);color:#123a5c;font-size:13px;line-height:1.5;padding:9px 10px 9px 12px;border-radius:14px;
+  border:1px solid #dbe7f2;box-shadow:0 12px 26px rgba(6,22,40,.16);opacity:0;transform:translateX(-8px);pointer-events:none;
   transition:opacity .3s ease,transform .3s ease}
-.aiw.tip-on .aiw-tip{opacity:1;transform:none}
-.aiw.tip-on .aiw-tip::before{content:"";position:absolute;left:-5.5px;bottom:11px;width:10px;height:10px;background:var(--card,#fff);
+.aiw.tip-on .aiw-tip{opacity:1;transform:none;pointer-events:auto}
+.aiw.tip-on .aiw-tip::before{content:"";position:absolute;left:-5.5px;bottom:16px;width:10px;height:10px;background:var(--card,#fff);
   border-left:1px solid #dbe7f2;border-bottom:1px solid #dbe7f2;transform:rotate(45deg)}
-.aiw-btn:focus-visible{outline:3px solid var(--accent,#2f7fd6);outline-offset:3px}
-.aiw-btn.hidden{opacity:0;pointer-events:none;transform:scale(.85)}
-@keyframes aiwPulse{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.42);opacity:0}100%{opacity:0}}
+.aiw-tipav{flex:0 0 auto;display:block;width:34px;height:34px}
+.aiw-tiptx{flex:1 1 auto}
+.aiw-tipx{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:#7b8fa6;
+  font:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.aiw-tipx:hover{background:#eef4fa;color:#123a5c}
 .aiw.behind-modal{opacity:0;pointer-events:none;visibility:hidden}
 
 .aiw-panel{position:absolute;bottom:0;left:0;right:auto;width:370px;max-width:calc(100vw - 24px);
@@ -759,15 +763,14 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 @media (max-width:480px){
   .aiw{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .aiw-btn{width:60px;height:60px}
-  .aiw-face{width:60px;height:60px}
-  .aiw-tip{font-size:12px;padding:8px 11px;bottom:16px}
+  .aiw-tip{font-size:12.5px;padding:8px 9px 8px 11px;max-width:min(240px,64vw)}
   .aiw-panel{width:calc(100vw - 24px);height:min(78vh,560px)}
   .aiw-cats{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   .aiw-btn{animation:none}
   .aiw-btn::after{animation:none}
-  .aiw-face{animation:none}
+  .aiw-glyph{animation:none}
   .aiw-eyes{animation:none}
   .aiw-tip{transition:none}
   .aiw-panel{transition:none}

@@ -83,13 +83,18 @@
     root = document.createElement('div');
     root.className = 'aiw';
     root.innerHTML =
-      '<button type="button" class="aiw-btn" id="aiwBtn" aria-label="افتح المساعد الصحي" aria-expanded="false">' +
-        '<img src="/assistant-64.png" alt="" width="34" height="34">' +
+      '<button type="button" class="aiw-btn" id="aiwBtn" aria-label="افتح مساعد صحتنا" aria-expanded="false">' +
+        '<svg class="aiw-glyph" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6c0 3.9-3.8 7-8.5 7-1 0-2-.1-2.9-.4l-4.6 1.6 1.3-3.4c-1.4-1.3-2.3-3-2.3-4.8 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><circle cx="8.6" cy="11.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="11.6" r="1.05" fill="currentColor" stroke="none"/></svg>' +
       '</button>' +
-      '<section class="aiw-panel" id="aiwPanel" aria-label="المساعد الصحي" aria-hidden="true">' +
+      '<span class="aiw-tip" id="aiwTip">' +
+        '<span class="aiw-tipav"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b73"/><stop offset="1" stop-color="#0b2540"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><circle cx="32" cy="29" r="16" fill="#f4f8fc"/><path d="M16 28.4c1.4-8.8 7.6-14.2 16-14.2s14.6 5.4 16 14.2c-4.2-3.8-9.2-5.7-16-5.7s-11.8 1.9-16 5.7z" fill="#0b2540"/><g class="aiw-eyes" fill="#0b2540"><ellipse cx="26.4" cy="30.6" rx="2.2" ry="2.8"/><ellipse cx="37.6" cy="30.6" rx="2.2" ry="2.8"/></g><path d="M26.2 35.8c1.9 2.3 3.8 3.4 5.8 3.4s3.9-1.1 5.8-3.4" fill="none" stroke="#0b2540" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><circle cx="21.8" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/><circle cx="42.2" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/></g></svg></span>' +
+        '<span class="aiw-tiptx">عايز تعرف سعراتك؟ اسألني</span>' +
+        '<button type="button" class="aiw-tipx" data-act="tipx" aria-label="اقفل الرسالة">×</button>' +
+      '</span>' +
+      '<section class="aiw-panel" id="aiwPanel" aria-label="مساعد صحتنا" aria-hidden="true">' +
         '<header class="aiw-head">' +
-          '<img src="/assistant-32.png" alt="" width="26" height="26" class="aiw-avatar">' +
-          '<div class="aiw-titles"><strong>المساعد الصحي</strong><span>بحث في قاعدة أسئلة وأجوبة موثقة</span></div>' +
+          '<span class="aiw-avatar"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b73"/><stop offset="1" stop-color="#0b2540"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><circle cx="32" cy="29" r="16" fill="#f4f8fc"/><path d="M16 28.4c1.4-8.8 7.6-14.2 16-14.2s14.6 5.4 16 14.2c-4.2-3.8-9.2-5.7-16-5.7s-11.8 1.9-16 5.7z" fill="#0b2540"/><g class="aiw-eyes" fill="#0b2540"><ellipse cx="26.4" cy="30.6" rx="2.2" ry="2.8"/><ellipse cx="37.6" cy="30.6" rx="2.2" ry="2.8"/></g><path d="M26.2 35.8c1.9 2.3 3.8 3.4 5.8 3.4s3.9-1.1 5.8-3.4" fill="none" stroke="#0b2540" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><circle cx="21.8" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/><circle cx="42.2" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/></g></svg></span>' +
+          '<div class="aiw-titles"><strong>مساعد صحتنا</strong><span>بحث في قاعدة أسئلة وأجوبة موثقة</span></div>' +
           '<button type="button" class="aiw-icon" data-act="min" aria-label="صغّر">–</button>' +
           '<button type="button" class="aiw-icon" data-act="close" aria-label="اقفل">×</button>' +
         '</header>' +
@@ -111,12 +116,21 @@
       if (e.key === 'Enter') { e.preventDefault(); askNow(); }
     });
     setOpen(read(LS.open, false), true);
+    /* كارت نداء مرة واحدة في الجلسة: بيظهر لوحده وبيختفي، ومش بيفتح اللوحة */
+    try {
+      if (!sessionStorage.getItem('phai.aiwTip')) {
+        sessionStorage.setItem('phai.aiwTip', '1');
+        setTimeout(function () { if (root && !panel.classList.contains('open')) root.classList.add('tip-on'); }, 1800);
+        setTimeout(function () { if (root) root.classList.remove('tip-on'); }, 12000);
+      }
+    } catch (e) {}
   }
 
   function onClick(e) {
     var b = e.target.closest('[data-act],[data-tab],[data-cat],[data-item],[data-fav],[data-rate]');
     if (!b) return;
     var act = b.getAttribute('data-act');
+    if (act === 'tipx') { root.classList.remove('tip-on'); return; }
     if (act === 'close') { setOpen(false); return; }
     if (act === 'min') { setOpen(false); return; }
     if (act === 'back') { state.view = 'home'; state.item = null; render(); return; }
