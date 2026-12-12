@@ -1413,3 +1413,78 @@ html:not([data-theme="dark"]){--muted:#54687e}
   .trn-h3{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){.trn-sys,.trn-eq{transition:none}.trn-sys:hover,.trn-eq:hover{transform:none}.trn-skel span{animation:none}}
+
+/* ===== التغذية والأكل المصري والوصفات ===== */
+.nt-card{margin-top:16px}
+.nt-p{font-size:14px;line-height:1.85;color:var(--text-2);margin:0 0 10px}
+.nt-ul,.nt-ol{font-size:13.5px;line-height:1.85;color:var(--text-2);margin:0 0 10px;padding-inline-start:20px}
+.nt-ul li,.nt-ol li{margin:4px 0}
+.nt-h4{font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--text)}
+.nt-h5{font-size:13px;font-weight:700;margin:12px 0 6px;color:var(--text)}
+.nt-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.nt-box{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--card-2,var(--surface));margin-bottom:10px}
+.nt-box.warn{border-color:rgba(200,140,40,.32);background:rgba(220,160,60,.06)}
+.nt-box-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.nt-box .nt-ul{margin:0}
+.nt-safety{border:1px solid rgba(200,140,40,.35);background:rgba(220,160,60,.07);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.nt-safety-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#8a5a10;margin-bottom:6px}
+.nt-safety .nt-ul{margin:0;font-size:13px}
+.nt-plate{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.nt-plate-row{display:grid;grid-template-columns:110px 90px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--border);font-size:13px}
+.nt-plate-0{background:rgba(46,160,110,.08);border-color:rgba(46,160,110,.28)}
+.nt-plate-1{background:rgba(200,80,80,.07);border-color:rgba(200,80,80,.24)}
+.nt-plate-2{background:rgba(220,170,60,.10);border-color:rgba(220,170,60,.3)}
+.nt-plate-3{background:rgba(90,160,220,.08);border-color:rgba(90,160,220,.28)}
+.nt-plate-part{font-weight:700;color:var(--text)}
+.nt-plate-what{color:var(--text);font-weight:600}
+.nt-plate-ex{color:var(--text-2);line-height:1.6}
+.nt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.nt-chip{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.nt-chip.on{background:var(--blue-500);border-color:var(--blue-500);color:#fff;font-weight:600}
+.nt-recipes{display:flex;flex-direction:column;gap:8px}
+.nt-recipe{border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden}
+.nt-recipe.open{border-color:var(--blue-500);box-shadow:0 8px 22px rgba(12,30,50,.07)}
+.nt-recipe-h{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:start;font:inherit;background:none;border:0;padding:12px 14px;cursor:pointer}
+.nt-recipe-n{font-size:14px;font-weight:700;color:var(--text)}
+.nt-recipe-m{font-size:11.5px;color:var(--muted)}
+.nt-recipe-k{grid-column:1/-1;font-size:12.5px;color:var(--text-2)}
+.nt-recipe-k b{color:var(--blue-600);font-size:14px}
+.nt-recipe-b{padding:0 14px 14px}
+.nt-macros{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.nt-macros span{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 9px}
+.nt-macros b{color:var(--text)}
+.nt-ing{list-style:none;padding:0;margin:0 0 10px;font-size:13px}
+.nt-ing li{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border);color:var(--text-2)}
+.nt-ing li:last-child{border-bottom:0}
+.nt-tip{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:#1c7a52;background:rgba(46,160,110,.07);border:1px solid rgba(46,160,110,.25);border-radius:12px;padding:9px 11px;margin:10px 0 6px}
+.nt-day{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--card)}
+.nt-day-row{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px;color:var(--text-2)}
+.nt-day-row span:first-child{font-weight:700;color:var(--text)}
+.nt-day-row:last-of-type{border-bottom:0}
+.nt-day-total{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;color:var(--text)}
+.nt-note{font-size:12px;color:var(--muted);line-height:1.7;margin:8px 0 0}
+.nt-faq details{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.nt-faq summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)}
+.nt-faq p{margin:8px 0 0;font-size:13px;line-height:1.8;color:var(--text-2)}
+.nt-src{list-style:none;padding:0;margin:0;font-size:12.5px;line-height:1.7}
+.nt-src li{margin:6px 0}
+.nt-src a{color:var(--blue-500);text-decoration:underline}
+.nt-src-u{display:block;color:var(--muted);font-size:11.5px}
+.nt-search{margin:8px 0}
+.nt-search input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--card);font:inherit;font-size:13px;color:var(--text)}
+.nt-tblwrap{max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:12px}
+.nt-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.nt-tbl th{position:sticky;top:0;background:var(--surface);font-size:11.5px;font-weight:700;color:var(--muted);text-align:start;padding:8px 10px;border-bottom:1px solid var(--border)}
+.nt-tbl td{padding:7px 10px;border-bottom:1px dashed var(--border);color:var(--text-2)}
+.nt-td{text-align:center;white-space:nowrap}
+.nt-skel{display:grid;gap:8px}
+.nt-skel span{display:block;height:46px;border-radius:12px;background:var(--surface);animation:ntSkel 1.2s ease-in-out infinite}
+@keyframes ntSkel{0%,100%{opacity:.6}50%{opacity:1}}
+@media (max-width:900px){.nt-two{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .nt-plate-row{grid-template-columns:1fr;gap:3px}
+  .nt-plate-part{font-size:12px;color:var(--muted)}
+  .nt-day-row{grid-template-columns:60px 1fr auto}
+  .nt-tblwrap{max-height:300px}
+}
+@media (prefers-reduced-motion:reduce){.nt-skel span{animation:none}}

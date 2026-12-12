@@ -906,6 +906,7 @@
       '<button class="btn btn-primary" data-action="rebuild-nutrition">' + icon('spark') + 'أعد حساب الخطة</button>');
     if (!p) html += '<div class="notice info">' + icon('info') + '<div>الحساب محتاج الطول والوزن وتاريخ الميلاد من ملفك الصحي.</div></div>';
     html += '<div id="nutritionBody"><article class="card"><div class="empty">' + icon('apple') + '<strong>بحسب احتياجك…</strong></div></article></div>';
+    html += '<div class="mt-16"></div>' + (window.PhaiNutrition ? window.PhaiNutrition.html('basics') : '');
     return html;
   }
 
@@ -1520,6 +1521,7 @@
     html += '<div class="rec-grid" id="recipeList"></div>';
     html += '<div id="recipeOpen" class="mt-16"></div>';
     html += '<p class="sub" style="font-size:11.5px;color:var(--muted);margin-top:12px">الوصفات تعليمية، ولو عندك حالة صحية أو حساسية من مكوّن، راجع طبيب أو أخصائي تغذية قبل ما تعتمد عليها.</p>';
+    html += '<div class="mt-16"></div>' + (window.PhaiNutrition ? window.PhaiNutrition.html('recipes') : '');
     return html;
   }
 
@@ -1864,16 +1866,17 @@
     if (route === 'profile') wireProfileForm();
     if (route === 'fitness') { loadWorkoutPage(); if (window.PhaiTraining) window.PhaiTraining.mount(); }
     if (route === 'coach') wireCoach();
-    if (route === 'recipes') wireRecipes();
+    if (route === 'recipes') { wireRecipes(); if (window.PhaiNutrition) window.PhaiNutrition.mount('recipes'); }
     if (route === 'articles') wireArticles();
     if (route === 'supplements') wireSupplements();
     if (route === 'assistant') wireAssistant();
     if (route === 'reminders') wireReminders();
-    if (route === 'food') { loadFoodPage(); wireFoodPage(); }
+    if (route === 'food') { loadFoodPage(); wireFoodPage(); if (window.PhaiNutrition) window.PhaiNutrition.mount('plate'); }
     if (route === 'body') { loadBodyPage(); wireBodyPage(); }
     if (route === 'settings') { loadAccountCard(); wireAccountCard(); }
     if (route === 'nutrition') {
       loadNutritionPage();
+      if (window.PhaiNutrition) window.PhaiNutrition.mount('basics');
       const box = document.getElementById('nutritionBody');
       if (box) box.addEventListener('change', function (e) {
         const sel = e.target.closest('select[data-swap]');
@@ -2100,6 +2103,7 @@
       '<div id="fdAdd" class="fd-add" hidden></div>' +
       '<ul class="fd-list" id="fdList"><li class="fd-empty">بيتحمّل…</li></ul></article>';
     html += '<div id="fdLog" class="mt-16"></div>';
+    html += '<div class="mt-16"></div>' + (window.PhaiNutrition ? window.PhaiNutrition.html('plate') : '');
     return html;
   }
 
