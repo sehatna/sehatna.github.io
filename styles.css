@@ -688,7 +688,7 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 @keyframes aiwBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.14)}97%{transform:scaleY(1)}}
 .aiw-face{display:block;border-radius:50%}
 .aiw-eyes{transform-box:fill-box;transform-origin:center;animation:aiwBlink 5.6s ease-in-out 2.4s infinite}
-.aiw-tip{position:absolute;left:calc(100% + 12px);bottom:8px;display:flex;align-items:center;gap:9px;max-width:min(280px,60vw);
+.aiw-tip{position:absolute;left:calc(100% + 12px);bottom:8px;display:flex;align-items:center;gap:9px;width:max-content;max-width:min(320px,70vw);
   background:var(--card,#fff);color:#123a5c;font-size:13px;line-height:1.5;padding:9px 10px 9px 12px;border-radius:14px;
   border:1px solid #dbe7f2;box-shadow:0 12px 26px rgba(6,22,40,.16);opacity:0;transform:translateX(-8px);pointer-events:none;
   transition:opacity .3s ease,transform .3s ease}
@@ -696,7 +696,7 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 .aiw.tip-on .aiw-tip::before{content:"";position:absolute;left:-5.5px;bottom:16px;width:10px;height:10px;background:var(--card,#fff);
   border-left:1px solid #dbe7f2;border-bottom:1px solid #dbe7f2;transform:rotate(45deg)}
 .aiw-tipav{flex:0 0 auto;display:block;width:34px;height:34px}
-.aiw-tiptx{flex:1 1 auto}
+.aiw-tiptx{flex:1 1 auto;white-space:nowrap}
 .aiw-tipx{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:#7b8fa6;
   font:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
 .aiw-tipx:hover{background:#eef4fa;color:#123a5c}
