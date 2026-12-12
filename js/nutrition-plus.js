@@ -81,7 +81,7 @@
       var ar = ING_AR[k] || '';
       var en = x.name || k;
       return '<tr data-nt-ing="' + esc((ar + ' ' + en + ' ' + k).toLowerCase()) + '">' +
-        '<td><b class="nt-ing-ar">' + esc(ar || en) + '</b>' + (ar ? '<span class="nt-ing-en">' + esc(en) + '</span>' : '') + '</td>' +
+        '<td><b class="nt-ing-ar">' + esc(ar || en) + '</b></td>' +
         '<td class="nt-td">' + n1(x.kcal) + '</td>' +
         '<td class="nt-td">' + n1(x.protein) + '</td>' +
         '<td class="nt-td">' + n1(x.carb) + '</td>' +
