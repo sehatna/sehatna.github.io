@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2545">
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="الصفحة اللي بتدور عليها مش موجودة في صحتنا. ارجع للصفحة الرئيسية أو افتح المدونة.">
+<title>الصفحة مش موجودة — صحتنا</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B2545'/%3E%3Cpath d='M8 18h4l2-6 3 12 2.5-6H24' fill='none' stroke='%235AC8FA' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/legal.css?v=20261210c">
+<script>
+/* روابط المقالات القديمة بالشكل /blog/<slug>.html بتحوّل لصفحة المقال الحقيقية */
+(function () {
+  var m = location.pathname.match(/^\/blog\/([^\/]+?)\.html$/);
+  if (m && m[1] && m[1] !== 'index') {
+    location.replace('/blog/?p=' + encodeURIComponent(m[1]));
+  }
+})();
+</script>
+</head>
+<body>
+  <header class="lg-head">
+    <div class="lg-head-in">
+      <a class="lg-brand" href="/">
+        <span class="lg-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 18h4l2-6 3 12 2.5-6H24" fill="none" stroke="#5AC8FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lg-brand-t"><strong>صحتنا</strong><small>Personal Health AI</small></span>
+      </a>
+    </div>
+  </header>
+  <main class="lg-main">
+    <article class="lg-doc">
+      <h1>الصفحة مش موجودة</h1>
+      <p class="lg-lead">الرابط اللي فتحته مش موجود أو اتنقل. جرّب من هنا:</p>
+      <ul>
+        <li><a href="/">الموقع</a></li>
+        <li><a href="/blog/">المدونة</a></li>
+        <li><a href="/articles/index.html">المقالات</a></li>
+        <li><a href="/about.html">مين إحنا</a></li>
+        <li><a href="/contact.html">تواصل معنا</a></li>
+      </ul>
+    </article>
+  </main>
+<script src="/js/analytics.js?v=20261216a" defer></script>
+</body>
+</html>
