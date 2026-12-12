@@ -96,6 +96,14 @@
     set: save
   };
 
+  /* تسجيل الـservice worker من كل صفحة (مش الصفحة الرئيسية بس)،
+     عشان الكاش يشتغل من أول زيارة على أي صفحة */
+  if ('serviceWorker' in navigator) {
+    try {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    } catch (e) {}
+  }
+
   function boot() {
     var c = read();
     document.documentElement.setAttribute('data-consent-ads', c ? (c.ads ? 'granted' : 'denied') : 'unset');

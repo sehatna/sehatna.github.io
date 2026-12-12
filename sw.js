@@ -1,15 +1,24 @@
 /* صحتنا — service worker: بيخلي الموقع يفتح أوفلاين ويحمّل بسرعة على نت ضعيف.
-   استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة، والأصول مخزّن-أولًا مع تحديث في الخلفية. */
-const VERSION = 'sehatna-v48';
+   استراتيجية: HTML شبكة-أولًا مع نسخة محفوظة (عشان المحتوى يفضل حديث)،
+   والأصول الثابتة (CSS/JS/خطوط/صور/داتا) مخزّن-أولًا بمفتاح كامل بالـ?v=
+   عشان أي نسخة جديدة تتنزّل مرة واحدة وبعدها الزيارات كلها تيجي من الكاش. */
+const VERSION = 'sehatna-v49';
 const CORE = [
-  '/js/training.js',
   '/', '/index.html', '/styles.css', '/consent.css', '/fonts/fonts.css',
-  '/js/core.js', '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
-  '/js/admin.js', '/js/admin-panel.js', '/js/admin-extra.js', '/js/ads.js', '/js/seo.js', '/js/auth.js', '/js/inline-edit.js', '/js/academy.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js', '/js/reminders.js',
+  '/js/config.js', '/js/core.js', '/js/lib-bundle.js', '/js/api.js', '/js/charts.js', '/js/ui.js', '/js/supplements.js',
+  '/js/admin.js', '/js/admin-panel.js', '/js/admin-extra.js', '/js/ads.js', '/js/seo.js', '/js/auth.js', '/js/inline-edit.js', '/js/pages.js', '/js/consent.js', '/js/app.js', '/js/polish.js', '/js/assistant.js', '/js/reminders.js', '/js/training.js', '/js/academy.js',
   '/data/qa.json', '/data/academy.json',
   '/logo-192.png', '/logo-512.png', '/manifest.webmanifest',
-  '/about.html', '/contact.html', '/privacy.html', '/terms.html', '/disclaimer.html'
+  '/about.html', '/contact.html', '/privacy.html', '/terms.html', '/disclaimer.html', '/methodology.html'
 ];
+
+/* صفحات لوحة التحكم والـAPI ما تتخزنش أبدًا */
+function isPrivate(url) {
+  return url.pathname.indexOf('/supabase') === 0 ||
+         url.pathname.indexOf('/rest/v1') === 0 ||
+         url.pathname.indexOf('/auth/v1') === 0 ||
+         /(^|\/)admin\.html$/.test(url.pathname);
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -30,19 +39,29 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+/* تحديث نسخة الكاش في الخلفية بعد ما نرجّع المحفوظ فورًا */
+function revalidate(req, cache) {
+  fetch(req).then((res) => {
+    if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+  }).catch(() => {});
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; /* سوبابيز وأي خدمة تانية مش بتتخزن */
+  if (isPrivate(url)) return; /* لوحة التحكم والـAPI دايمًا من الشبكة */
 
+  /* التنقّل بين الصفحات: الشبكة الأول بسقف قصير، والكاش بديل فوري */
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(VERSION);
       try {
-        const fresh = await fetch(req);
-        /* بنحفظ كل صفحة تحت رابطها هي، مش تحت /index.html، عشان اللي يزور
-           /blog/ الأول ما يشوفش المدونة مكان التطبيق وهو أوفلاين */
+        const fresh = await Promise.race([
+          fetch(req),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))
+        ]);
         if (fresh && fresh.ok) cache.put(req.url, fresh.clone());
         return fresh;
       } catch (err) {
@@ -56,22 +75,23 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  /* الأصول الثابتة: مخزّن-أولًا بمفتاح كامل (بالـ?v=)، والتحديث في الخلفية.
+     مفتاح كامل = أي رفع برقم نسخة جديد بيتنزّل مرة واحدة بس، وبعدها الكاش. */
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    /* الأصول بتتخزن من غير ?v=، فالمقارنة لازم تتجاهل الـquery */
-    const hit = await cache.match(req, { ignoreSearch: true });
-    /* الشبكة الأول بسقف 3 ثواني، والكاش بديل لو النت قطع.
-       قبل كده كان الكاش الأول، وده اللي كان بيخلي أول تحميل بعد أي نشر
-       ياخد السكربت القديم لحد ما الصفحة تتعملها reload. */
+    const hit = await cache.match(req);
+    if (hit) {
+      revalidate(req, cache);
+      return hit;
+    }
     try {
-      const res = await Promise.race([
-        fetch(req),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200))
-      ]);
+      const res = await fetch(req);
       if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
     } catch (err) {
-      if (hit) return hit;
+      /* آخر محاولة: نفس الملف بأي رقم نسخة قديم محفوظ عندنا */
+      const any = await cache.match(req, { ignoreSearch: true });
+      if (any) return any;
       return new Response('', { status: 504 });
     }
   })());
@@ -87,4 +107,3 @@ self.addEventListener('notificationclick', (e) => {
     if (clients.openWindow) await clients.openWindow('/');
   })());
 });
-
