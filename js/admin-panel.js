@@ -23,6 +23,8 @@
     comments: [],
     commentFilter: 'pending',
     reports: [],
+    srReports: [],
+    srFilter: 'new',
     settings: {}
   };
 
@@ -157,6 +159,7 @@
     ['ads', 'الإعلانات', 'bolt'],
     ['content', 'محتوى الموقع', 'grid'],
     ['messages', 'الرسايل', 'chat'],
+    ['reports', 'البلاغات', 'info'],
     ['settings', 'الإعدادات', 'settings'],
     ['qa', 'بنك الأسئلة', 'info']
   ];
@@ -299,6 +302,7 @@
     else if (st.tab === 'users') html += usersTab();
     else if (st.tab === 'comments') html += commentsTab();
     else if (st.tab === 'messages') html += messagesTab();
+    else if (st.tab === 'reports') html += reportsTab();
     else if (st.tab === 'settings') html += card('إعدادات الموقع', settingsTab(), 'settings');
     else if (st.tab === 'qa') html += '<div id="admQa"></div>';
     else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) html += window.AdminExtra.html(st.tab);
@@ -352,6 +356,43 @@
     return html;
   }
 
+  var SR_KIND = { bug: 'مشكلة تقنية', feature: 'حاجة ناقصة', improve: 'تحسين', content: 'محتوى', other: 'تانية' };
+  var SR_STATUS = { 'new': 'جديد', seen: 'اتشاف', working: 'شغال عليه', done: 'خلص', rejected: 'مرفوض' };
+  async function loadReports() {
+    try {
+      st.srReports = (await rest('site_reports?select=id,created_at,kind,page_path,message,contact,status,admin_note,resolved_at&order=created_at.desc&limit=300')) || [];
+      st.err = '';
+    } catch (e) { st.err = e.message; st.srReports = []; }
+  }
+  function reportsTab() {
+    var all = st.srReports || [];
+    var filt = st.srFilter || 'new';
+    var rows = filt === 'all' ? all : all.filter(function (r) { return r.status === filt; });
+    var open = all.filter(function (r) { return r.status === 'new' || r.status === 'working'; }).length;
+    var html = '<div class="admin-bar"><span class="hint">' + fmtNum(all.length) + ' بلاغ · ' + fmtNum(open) + ' محتاج شغل</span></div>';
+    html += '<div class="chips" style="margin-bottom:12px">' +
+      [['new', 'جديد'], ['working', 'شغال عليه'], ['done', 'خلص'], ['rejected', 'مرفوض'], ['all', 'الكل']].map(function (f) {
+        return '<button type="button" class="chip' + (filt === f[0] ? ' on' : '') + '" data-sr-filter="' + f[0] + '">' + esc(f[1]) + '</button>';
+      }).join('') + '</div>';
+    if (!rows.length) {
+      return html + '<div class="empty">' + icon('info') + '<strong>مفيش بلاغات في الفلتر ده</strong><span>أي بلاغ من زر «عندك مشكلة أو اقتراح؟» في الموقع هيظهر هنا.</span></div>';
+    }
+    html += '<div class="admin-list">' + rows.map(function (r) {
+      var stChip = r.status === 'new' ? ' <span class="chip chip-warn">جديد</span>' : '';
+      return '<div class="admin-row"><div class="admin-row-main"><b>' + esc(SR_KIND[r.kind] || r.kind) + stChip + '</b>' +
+        '<span class="admin-meta">' + esc(fmtDate(r.created_at)) + ' · ' + esc(SR_STATUS[r.status] || r.status) + (r.contact ? ' · ' + esc(r.contact) : '') + '</span>' +
+        '<p style="margin:6px 0 0;font-size:13px;white-space:pre-wrap">' + esc(r.message) + '</p>' +
+        (r.page_path ? '<span class="admin-meta" style="word-break:break-all">' + esc(r.page_path) + '</span>' : '') +
+        '</div><div class="admin-row-actions">' +
+        (r.status === 'new' ? '<button type="button" class="btn btn-ghost btn-sm" data-sr-status="working" data-sr-id="' + esc(r.id) + '">شغال عليه</button>' : '') +
+        (r.status !== 'done' ? '<button type="button" class="btn btn-ghost btn-sm" data-sr-status="done" data-sr-id="' + esc(r.id) + '">خلص</button>' : '') +
+        (r.status !== 'rejected' ? '<button type="button" class="btn btn-ghost btn-sm" data-sr-status="rejected" data-sr-id="' + esc(r.id) + '">مرفوض</button>' : '') +
+        '<button type="button" class="btn btn-ghost btn-sm danger" data-sr-del="' + esc(r.id) + '">حذف</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+
   async function loadComments() {
     try {
       st.comments = (await rest('comments?select=id,post_id,author_name,body,status,created_at&order=created_at.desc&limit=200')) || [];
@@ -378,6 +419,7 @@
     else if (st.tab === 'users') await loadUsers();
     else if (st.tab === 'comments') await loadComments();
     else if (st.tab === 'messages') await loadMessages();
+    else if (st.tab === 'reports') await loadReports();
     else if (st.tab === 'settings') await loadSettings();
     else if (window.AdminExtra && window.AdminExtra.tabs.indexOf(st.tab) >= 0) await window.AdminExtra.load(st.tab);
   }
@@ -502,6 +544,39 @@
         b.disabled = true;
         try { await rest('comments?id=eq.' + id, { method: 'PATCH', body: { status: 'approved' } }); st.msg = 'التعليق اتنشر.'; await loadComments(); }
         catch (e) { st.err = e.message; }
+        paint();
+      });
+    });
+    view.querySelectorAll('[data-sr-filter]').forEach(function (b) {
+      b.addEventListener('click', function () { st.srFilter = b.getAttribute('data-sr-filter'); paint(); });
+    });
+    view.querySelectorAll('[data-sr-status]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var id = b.getAttribute('data-sr-id');
+        var next = b.getAttribute('data-sr-status');
+        b.disabled = true;
+        try {
+          await rest('site_reports?id=eq.' + encodeURIComponent(id), {
+            method: 'PATCH',
+            body: { status: next, resolved_at: next === 'done' ? new Date().toISOString() : null }
+          });
+          st.msg = 'حالة البلاغ بقت: ' + (SR_STATUS[next] || next) + '.';
+          st.err = '';
+          await loadReports();
+        } catch (e) { st.err = e.message; }
+        paint();
+      });
+    });
+    view.querySelectorAll('[data-sr-del]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        if (!window.confirm('حذف البلاغ نهائي؟')) return;
+        b.disabled = true;
+        try {
+          await rest('site_reports?id=eq.' + encodeURIComponent(b.getAttribute('data-sr-del')), { method: 'DELETE' });
+          st.msg = 'البلاغ اتحذف.';
+          st.err = '';
+          await loadReports();
+        } catch (e) { st.err = e.message; }
         paint();
       });
     });
