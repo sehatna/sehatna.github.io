@@ -673,16 +673,29 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 
 /* ===== المساعد الصحي العائم ===== */
 .aiw{position:fixed;left:14px;right:auto;bottom:16px;z-index:10001;font-family:inherit}
-.aiw-btn{width:56px;height:56px;border-radius:50%;border:0;padding:0;cursor:pointer;background:linear-gradient(160deg,#0d2b46,#07182a);
-  box-shadow:0 10px 26px rgba(8,26,44,.38),0 0 0 1px rgba(120,190,255,.25) inset;display:grid;place-items:center;
-  transition:transform .18s ease,box-shadow .18s ease}
-.aiw-btn img{border-radius:50%;display:block}
-.aiw-btn::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(110,190,255,.45);
-  animation:aiwPulse 2.8s ease-out infinite;pointer-events:none}
-.aiw-btn:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 30px rgba(8,26,44,.45)}
+.aiw-btn{width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;overflow:visible;
+  box-shadow:0 12px 28px rgba(8,26,44,.34),0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(120,190,255,.35);
+  display:grid;place-items:center;
+  animation:aiwIn .5s cubic-bezier(.2,.8,.25,1) both;
+  transition:transform .2s ease,box-shadow .2s ease}
+.aiw-face{display:block;border-radius:50%;transform-origin:50% 60%;animation:aiwBreathe 4.6s ease-in-out 1.1s infinite}
+.aiw-eyes{transform-box:fill-box;transform-origin:center;animation:aiwBlink 5.6s ease-in-out 2.2s infinite}
+.aiw-btn::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(110,190,255,.5);
+  animation:aiwPulse 3.6s ease-out 1.4s infinite;pointer-events:none}
+.aiw-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 16px 34px rgba(8,26,44,.42),0 0 0 2px rgba(255,255,255,.95),0 0 0 3px rgba(120,190,255,.5)}
+@keyframes aiwIn{from{opacity:0;transform:translateY(16px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes aiwBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes aiwBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}97%{transform:scaleY(1)}}
+.aiw-tip{position:absolute;left:calc(100% + 12px);bottom:15px;white-space:nowrap;background:var(--card,#fff);
+  color:#0d3a5c;font-size:12.5px;line-height:1;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f2;
+  box-shadow:0 10px 24px rgba(6,22,40,.14);opacity:0;transform:translateX(-8px);pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease}
+.aiw.tip-on .aiw-tip{opacity:1;transform:none}
+.aiw.tip-on .aiw-tip::before{content:"";position:absolute;left:-5.5px;bottom:11px;width:10px;height:10px;background:var(--card,#fff);
+  border-left:1px solid #dbe7f2;border-bottom:1px solid #dbe7f2;transform:rotate(45deg)}
 .aiw-btn:focus-visible{outline:3px solid var(--accent,#2f7fd6);outline-offset:3px}
 .aiw-btn.hidden{opacity:0;pointer-events:none;transform:scale(.85)}
-@keyframes aiwPulse{0%{transform:scale(1);opacity:.65}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+@keyframes aiwPulse{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.42);opacity:0}100%{opacity:0}}
 .aiw.behind-modal{opacity:0;pointer-events:none;visibility:hidden}
 
 .aiw-panel{position:absolute;bottom:0;left:0;right:auto;width:370px;max-width:calc(100vw - 24px);
@@ -692,7 +705,7 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
   transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease}
 .aiw-panel.open{transform:none;opacity:1;pointer-events:auto;visibility:visible}
 .aiw-head{display:flex;align-items:center;gap:9px;padding:12px 12px 10px;border-bottom:1px solid var(--line,#e2e8f0)}
-.aiw-avatar{border-radius:50%;flex:0 0 auto}
+.aiw-avatar{border-radius:50%;flex:0 0 auto;display:block;width:30px;height:30px;box-shadow:0 0 0 1px rgba(120,190,255,.4)}
 .aiw-titles{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .aiw-titles strong{font-size:14px}
 .aiw-titles span{font-size:12px;color:var(--muted,#64748b)}
@@ -744,12 +757,19 @@ html[data-theme="dark"] .fd-add{background:rgba(56,142,255,.10);border-color:rgb
 .aiw-related{border-top:1px solid var(--line,#e2e8f0);padding-top:9px;margin-top:2px}
 .aiw-related-t{font-size:13px;font-weight:600;margin-bottom:6px}
 @media (max-width:480px){
-  .aiw{left:10px;right:auto;bottom:10px}
-  .aiw-panel{width:calc(100vw - 20px);height:min(78vh,560px)}
+  .aiw{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .aiw-btn{width:60px;height:60px}
+  .aiw-face{width:60px;height:60px}
+  .aiw-tip{font-size:12px;padding:8px 11px;bottom:16px}
+  .aiw-panel{width:calc(100vw - 24px);height:min(78vh,560px)}
   .aiw-cats{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
+  .aiw-btn{animation:none}
   .aiw-btn::after{animation:none}
+  .aiw-face{animation:none}
+  .aiw-eyes{animation:none}
+  .aiw-tip{transition:none}
   .aiw-panel{transition:none}
 }
 
@@ -1254,4 +1274,56 @@ html[data-theme="dark"] a:not([class]):hover{color:var(--text)}
 @media (prefers-reduced-motion: reduce){
   .acc-p{ transition:none; }
   .acc-chev{ transition:none; }
+}
+
+
+/* ===== صقل بصري نهائي (2026-12-13) — شكل فقط، مفيش أي تغيير في البنية أو الهوية ===== */
+/* ١) إيقاع رأسي ومسافات أهدى */
+.view{padding:28px 30px 44px}
+.page-head{margin-bottom:24px;gap:16px}
+.page-head h1{font-size:26px;line-height:1.3}
+.page-head .sub{font-size:14px;line-height:1.7}
+.grid{gap:18px}
+.card{padding:20px;box-shadow:0 1px 2px rgba(12,30,50,.04),0 10px 26px rgba(12,30,50,.055)}
+.card-head{margin-bottom:16px;padding-bottom:0}
+.card-head h2,.card-head h3{font-size:15px;font-weight:700;letter-spacing:-.1px}
+.card-head .hint{font-size:13px}
+
+/* ٢) نص أقرأ: سطر أوسع شوية وتناقض أعلى */
+body{font-size:15px;line-height:1.7}
+p{line-height:1.8}
+html:not([data-theme="dark"]){--muted:#54687e}
+.stat-note,.quick small,.card-head .hint{line-height:1.6}
+
+/* ٣) أزرار أوضح وأسهل في اللمس */
+.btn{min-height:44px;padding:10px 18px;font-size:14px;font-weight:600;border-radius:12px}
+.btn svg{width:18px;height:18px}
+.btn-sm{min-height:34px;padding:6px 12px;font-size:12.5px}
+.btn-primary{box-shadow:0 6px 16px rgba(31,111,178,.22)}
+.btn-primary:hover{box-shadow:0 10px 24px rgba(31,111,178,.3)}
+.btn-ghost:hover{background:var(--surface)}
+
+/* ٤) أرقام ثابتة العرض */
+.stat-value,.kpi-num,.dc-v{font-variant-numeric:tabular-nums}
+
+/* ٥) تركيز واضح ومتسق */
+:where(a,button,[role="button"],input,select,textarea,summary):focus-visible{
+  outline:2px solid var(--blue-500);outline-offset:2px;border-radius:10px
+}
+
+/* ٦) الموبايل أولاً: مسافات ولمس مريح */
+@media (max-width:600px){
+  .view{padding:18px 14px 44px}
+  .page-head{margin-bottom:18px;gap:10px}
+  .page-head h1{font-size:21px}
+  .page-head .sub{font-size:13.5px}
+  .grid{gap:12px}
+  .card{padding:15px 14px;border-radius:16px}
+  .card-head{margin-bottom:12px}
+  .card-head h2,.card-head h3{font-size:14.5px}
+  .btn{min-height:46px}
+  .quick-grid{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,a.card:hover,.quick:hover,.stat:hover{transition:none;transform:none}
 }
