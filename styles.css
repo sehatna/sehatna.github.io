@@ -1493,3 +1493,8 @@ html:not([data-theme="dark"]){--muted:#54687e}
 .nt-ing-ar{display:block;font-size:12.5px;font-weight:600;color:var(--text)}
 .nt-ing-en{display:block;font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:1px}
 .nt-tbl td:first-child{min-width:120px}
+
+/* الفخاخ: عنوان + السبب + البديل */
+.nt-why{display:block;color:var(--text-2);margin-top:2px}
+.nt-swap{display:block;color:#1c7a52;margin-top:2px}
+.nt-swap::before{content:"البديل: ";font-weight:600}

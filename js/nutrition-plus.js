@@ -25,9 +25,23 @@
     }[name] || '';
     return '<svg class="nt-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
+  function itemText(x) {
+    if (x == null) return '';
+    if (typeof x === 'string') return x;
+    if (typeof x === 'object') {
+      var head = x.trap_ar || x.title_ar || x.name_ar || x.text_ar || '';
+      var why = x.why_ar || x.detail_ar || '';
+      var swap = x.swap_ar || x.fix_ar || '';
+      var out = esc(head);
+      if (why) out += ' <span class="nt-why">' + esc(why) + '</span>';
+      if (swap) out += ' <span class="nt-swap">' + esc(swap) + '</span>';
+      return out;
+    }
+    return esc(String(x));
+  }
   function ul(list, cls) {
     if (!list || !list.length) return '';
-    return '<ul class="' + (cls || 'nt-ul') + '">' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    return '<ul class="' + (cls || 'nt-ul') + '">' + list.map(function (x) { return '<li>' + itemText(x) + '</li>'; }).join('') + '</ul>';
   }
   function ps(list) {
     if (!list || !list.length) return '';
