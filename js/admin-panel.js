@@ -607,7 +607,7 @@
   installNav();
 
   /* إظهار رابط اللوحة في القائمة للمدير بس، من غير ما نلمس app.js */
-  document.addEventListener('DOMContentLoaded', function () {
+  function __bootAdminPanel() {
     setTimeout(async function () {
       if (!sess()) return;
       var cached = null;
@@ -623,5 +623,9 @@
         if (window.App && window.App.rerender) window.App.rerender();
       }
     }, 400);
-  });
+  }
+  /* نفس السلوك بالظبط، بس بيشتغل كمان لو الملف اتحمّل بعد DOMContentLoaded
+     (لما نأجل تحميل سكربتات الأدمن لغير المدير). */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bootAdminPanel);
+  else __bootAdminPanel();
 })();

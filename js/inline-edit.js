@@ -374,7 +374,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 500); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 500); });
+    else setTimeout(boot, 500);
   } else {
     setTimeout(boot, 500);
   }
