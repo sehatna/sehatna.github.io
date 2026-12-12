@@ -198,7 +198,7 @@
         '<div class="lp-hero-grid">' +
           '<div class="lp-copy">' +
             '<div class="lp-badge">مجاني · بدون اشتراك · بياناتك على جهازك</div>' +
-            '<h1>خطة تمرين وأكل <span>محسوبة على جسمك</span>، جاهزة في دقيقتين</h1>' +
+            '<h2 class="lp-title">خطة تمرين وأكل <span>محسوبة على جسمك</span>، جاهزة في دقيقتين</h2>' +
             '<p class="lp-sub">بتدخل طولك ووزنك وهدفك، والموقع يطلعلك خطة الأسبوع، وسعراتك وماكروزك، ووجبات مصرية بمقاديرها. ' +
               'مش كلام عام ولا برنامج جاهز لأي حد.</p>' +
             '<div class="lp-cta">' +
@@ -245,7 +245,7 @@
         ? '<section class="lp-start" id="startForm"><div class="auth-card" style="text-align:center">' +
             '<div class="auth-brand" style="justify-content:center">' +
               '<span class="brand-mark"><img src="/logo-192.png" alt="" width="34" height="34"></span>' +
-              '<div><h1>جاهز تبدأ؟</h1><p>محتاج ٦ أرقام: السن، الطول، الوزن، النشاط، الهدف، ومكان التمرين</p></div>' +
+              '<div><h2>جاهز تبدأ؟</h2><p>محتاج ٦ أرقام: السن، الطول، الوزن، النشاط، الهدف، ومكان التمرين</p></div>' +
             '</div>' +
             '<a class="btn btn-primary" href="#/profile" style="width:100%;justify-content:center;margin-top:6px">' + icon('user') + 'كمّل ملفك الصحي</a>' +
             '<p class="auth-foot">بعد الملف، لوحة التحكم بتبان بأرقامك انت: سعراتك، خطة الأسبوع، وتقريرك.</p>' +
@@ -254,7 +254,7 @@
             '<div class="auth-card">' +
               '<div class="auth-brand">' +
                 '<span class="brand-mark"><img src="/logo-192.png" alt="" width="34" height="34"></span>' +
-                '<div><h1>صحتنا</h1><p>خطوتك الأولى: حساب على الجهاز</p></div>' +
+                '<div><h2>صحتنا</h2><p>خطوتك الأولى: حساب على الجهاز</p></div>' +
               '</div>' +
               '<div class="tabs"><button type="button" class="on" data-tab="signup">حساب جديد</button><button type="button" data-tab="login">عندي حساب</button></div>' +
               '<form id="authForm" novalidate>' +
