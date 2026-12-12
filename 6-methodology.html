@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2545">
+<title>منهجية الحساب — صحتنا</title>
+<meta name="description" content="المعادلات المستخدمة في موقع صحتنا لحساب السعرات والبروتين والمياه ومؤشر كتلة الجسم، ومصادرها، وقواعد الأمان اللي بتحمي الفئات الحساسة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B2545'/%3E%3Cpath d='M8 18h4l2-6 3 12 2.5-6H24' fill='none' stroke='%235AC8FA' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/legal.css?v=20261210c">
+<link rel="stylesheet" href="/consent.css">
+<link rel="canonical" href="https://sehatna.github.io/methodology.html">
+</head>
+<body>
+  <header class="lg-head">
+    <div class="lg-head-in">
+      <a class="lg-brand" href="/">
+        <span class="lg-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 18h4l2-6 3 12 2.5-6H24" fill="none" stroke="#5AC8FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lg-brand-t"><strong>صحتنا</strong><small>Personal Health AI · خطة ومتابعة صحية بالعربي</small></span>
+      </a>
+
+      <nav class="lg-nav" aria-label="روابط الموقع">
+        <a href="/" class="lg-home">الموقع</a>
+        <a href="/about.html" data-nav="about">مين إحنا</a>
+        <a href="/methodology.html" data-nav="methodology">المنهجية</a>
+        <a href="/methodology.html" data-nav="methodology" class="is-active">المنهجية</a>
+        <a href="/contact.html" data-nav="contact">تواصل معنا</a>
+        <a href="/privacy.html" data-nav="privacy">الخصوصية</a>
+        <a href="/terms.html" data-nav="terms">الشروط</a>
+        <a href="/disclaimer.html" data-nav="disclaimer">إخلاء المسؤولية</a>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="lg-main">
+    <article class="lg-doc">
+
+      <h1>منهجية الحساب</h1>
+      <p class="lg-lead">كل رقم في الموقع بيطلع من معادلة مكتوبة هنا. النسخة: 1.0 — آخر تحديث: 10 ديسمبر 2026.</p>
+
+      <p>الصفحة دي بتشرح بالظبط إزاي الموقع بيحسب احتياجك، وإيه الحدود اللي بيوقف عندها، ومصدر كل معادلة. لو لقيت فرق بين الرقم اللي في التطبيق واللي مكتوب هنا، ده خطأ فينا وابعتلنا من <a href="/contact.html">صفحة التواصل</a>.</p>
+
+      <h2>١. معدل الحرق الأساسي (BMR)</h2>
+      <p>بنستخدم معادلة Mifflin-St Jeor:</p>
+      <ul>
+        <li><strong>رجال:</strong> BMR = 10 × الوزن (كجم) + 6.25 × الطول (سم) − 5 × العمر (سنة) + 5</li>
+        <li><strong>نساء:</strong> BMR = 10 × الوزن (كجم) + 6.25 × الطول (سم) − 5 × العمر (سنة) − 161</li>
+      </ul>
+      <p>المصدر: Mifflin MD وآخرين، "A new predictive equation for resting energy expenditure in healthy individuals"، American Journal of Clinical Nutrition، 1990.</p>
+
+      <h2>٢. معامل النشاط وإجمالي الحرق (TDEE)</h2>
+      <p>TDEE = BMR × معامل النشاط، والمعاملات المستخدمة في الكود بالظبط:</p>
+      <ul>
+        <li>قليل جدًا (شغل مكتبي وحركة قليلة): 1.2</li>
+        <li>قليل (حركة خفيفة خلال اليوم): 1.375</li>
+        <li>متوسط (مشي وحركة منتظمة): 1.55</li>
+        <li>عالي (شغل بدني أو تدريب منتظم): 1.725</li>
+        <li>عالي جدًا (تدريب شبه يومي وشغل بدني): 1.9</li>
+      </ul>
+      <p>المعاملات دي قيم متعارف عليها في حساب الطاقة التقديري، ولو مفيش مستوى نشاط مختار بنستخدم 1.375 كافتراضي.</p>
+
+      <h2>٣. هدف السعرات وقواعد الأمان</h2>
+      <ul>
+        <li>خسارة دهون: −18% من TDEE · بناء عضل: +10% · زيادة القوة: +5% · تحسين التحمل: +5% · تناسق وتوازن: +3% · لياقة عامة: بدون تغيير.</li>
+        <li><strong>سقف العجز:</strong> العجز اليومي مابيزيدش عن 500 سعرة أو 20% من TDEE (الأقل بينهم).</li>
+        <li><strong>الحد الأدنى للسعرات:</strong> 1200 سعرة للنساء و1500 للرجال، ومابينزلش أبدًا تحت BMR المحسوب.</li>
+        <li><strong>أقل من 18 سنة:</strong> مفيش أهداف نزول وزن ولا عجز سعرات. الموقع بيحسب سعرات الثبات بس وبيوجّه لطبيب أو أخصائي تغذية مع ولي الأمر.</li>
+        <li><strong>مؤشر كتلة الجسم أقل من 18.5:</strong> هدف النزول مرفوض، مع نصيحة بمراجعة أخصائي.</li>
+        <li><strong>فحص سريع</strong> (حمل/رضاعة، حالة مزمنة، أدوية منتظمة): لو الإجابة «أيوه»، بيظهر تحذير وبيتوقف عجز السعرات والخطط القوية. الإجابة دي بتتخزن على جهازك بس ومش بتتبعت للسيرفر.</li>
+      </ul>
+      <p>المصدر: NHS — Healthy weight (توصية بخسارة 0.5–1 كجم في الأسبوع كحد أقصى معتدل): <a href="https://www.nhs.uk/live-well/healthy-weight/" target="_blank" rel="noopener">nhs.uk/live-well/healthy-weight</a>.</p>
+
+      <h2>٤. الماكروز</h2>
+      <ul>
+        <li><strong>البروتين:</strong> 2.0 جم/كجم في خسارة الدهون، 1.8 في بناء العضل، 1.6 في باقي الأهداف.</li>
+        <li><strong>الدهون:</strong> 27% من السعرات، وبحد أدنى 0.8 جم/كجم من الوزن.</li>
+        <li><strong>الكارب:</strong> باقي السعرات، وبحد أدنى 60 جم (لو قلّ عن كده بنرفع الكارب ونظبط البروتين).</li>
+        <li><strong>الألياف:</strong> 14 جم لكل 1000 سعرة (توصية USDA/DGA المتعارف عليها).</li>
+      </ul>
+      <p>نطاق البروتين للأشخاص اللي بيتمرنوا (1.6–2.2 جم/كجم) متوافق مع توصيات الكلية الأمريكية للطب الرياضي (ACSM): <a href="https://www.acsm.org/" target="_blank" rel="noopener">acsm.org</a>.</p>
+
+      <h2>٥. المياه ومؤشر كتلة الجسم</h2>
+      <ul>
+        <li><strong>المياه:</strong> 35 مل لكل كجم من الوزن + 500 مل، ومقربة لأقرب 50 مل. ده تقدير عام.</li>
+        <li><strong>مؤشر كتلة الجسم:</strong> الوزن (كجم) ÷ مربع الطول (متر). التصنيف: أقل من 18.5 نقص وزن · 18.5–24.9 وزن طبيعي · 25–29.9 زيادة وزن · 30 وأكثر سمنة.</li>
+      </ul>
+
+      <h2>٦. التغيير المتوقع</h2>
+      <p>التغيير المتوقع في الوزن = (هدف السعرات − TDEE) × 7 ÷ 7700، وبينعرض في صفحة التغذية كنقطة استرشاد. الرقم ده تقديري ومابيعتبرش تغيّر المياه والعضل.</p>
+
+      <h2>٧. مراجعة المحتوى</h2>
+      <!-- TODO(owner): يتحدث لما يتحدد مراجع طبي -->
+      <p id="reviewStatus">المعادلات والمحتوى الصحي اتكتبوا من المطوّر اعتمادًا على مصادر عامة (NIH وNHS وWHO وCDC)، <strong>ولسه ما اتراجعوش من مختص تغذية أو طبيب مسجّل</strong>. أي تصحيح هيتم على مصدر أوضح، والنسخة والتاريخ فوق بيتحدثوا مع أي تعديل.</p>
+
+      <h2>٨. حدود المنهجية</h2>
+      <ul>
+        <li>المعادلات دي تقديرات لمتوسطين، ومابتفرقش بين كتلة عضلية ودهن، ومابتاخدش في حسبتها أمراض الغدة أو الأدوية.</li>
+        <li>مفيش أي تشخيص أو علاج أو جرعات في الموقع، ولا في المساعد.</li>
+        <li>أي خطة لازم تتراجع مع مختص لو عندك حالة مزمنة أو حمل أو إصابة.</li>
+      </ul>
+
+    </article>
+
+    <footer class="lg-foot">
+      <div class="lg-foot-links">
+        <a href="/">الموقع</a>
+        <a href="/about.html">مين إحنا</a>
+        <a href="/methodology.html">منهجية الحساب</a>
+        <a href="/contact.html">تواصل معنا</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/disclaimer.html">إخلاء المسؤولية الطبي</a>
+        <button type="button" class="lg-linkbtn" onclick="window.PhaiConsent && window.PhaiConsent.open()">إعدادات الكوكيز</button>
+      </div>
+      <p class="lg-foot-note">المعلومات في الموقع عامة وتثقيفية، ومش بديل عن تشخيص أو استشارة طبيب. لو عندك أعراض خطيرة اطلب رعاية طبية فورًا.</p>
+      <p class="lg-foot-copy">© 2026 صحتنا</p>
+    <p class="made-in"><span class="made-flag" aria-hidden="true"><svg viewBox="0 0 30 20" width="30" height="20"><rect width="30" height="6.67" y="0" fill="#CE1126"/><rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/><rect width="30" height="6.66" y="13.34" fill="#0B1B2B"/><circle cx="15" cy="10" r="2.1" fill="#C9A227"/></svg></span>اتصنع في مصر <span class="made-en">Made in Egypt</span></p></footer>
+
+  </main>
+  <script src="/js/config.js?v=20261210b"></script>
+<script src="/js/consent.js"></script>
+<script src="/js/analytics.js?v=20261216a" defer></script>
+</body>
+</html>
