@@ -6,6 +6,8 @@
   var esc = window.PhaiCore.esc;
   var DATA = null, LOADING = null, ERR = '';
   var st = { meal: '', open: null, q: '' };
+  var ING_AR = {"foul_medames": "فول مدمس","tomato": "طماطم","onion": "بصل","oil": "زيت","bread_baladi": "عيش بلدي","egg": "بيض","yogurt_drained": "زبادي مصفّى","cucumber": "خيار","rice_raw": "رز (نيء)","lentil_dry": "عدس (ناشف)","pasta": "مكرونة","tomato_paste": "صلصة طماطم","chickpea_boiled": "حمص مسلوق","molokhia": "ملوخية","chicken_breast": "صدور فراخ","garlic": "توم","okra": "بامية","beef_lean": "لحمة بقري قليلة الدهن","tilapia": "بلطي","zucchini": "كوسة","cheese_white": "جبنة بيضا","carrot": "جزر","tuna_can": "تونة معلبة","tahini": "طحينة","dates": "بلح","milk": "لبن","potato_boiled": "بطاطس مسلوقة"};
+
 
   function ic(name) {
     var p = {
@@ -95,7 +97,7 @@
       if (r.ingredients && r.ingredients.length) {
         h += '<h5 class="nt-h5">المكوّنات (' + esc(String(r.servings)) + ' فرد)</h5><ul class="nt-ing">' +
           r.ingredients.map(function (x) {
-            return '<li><span>' + esc(x.item || x.name_en || '') + '</span><span>' + esc(String(x.grams)) + ' جم</span><span>' + n1(x.kcal) + ' سعرة</span></li>';
+            return '<li><span>' + esc(ING_AR[x.item] || x.item || x.name_en || '') + '</span><span>' + esc(String(x.grams)) + ' جم</span><span>' + n1(x.kcal) + ' سعرة</span></li>';
           }).join('') + '</ul>';
       }
       if (r.steps_ar && r.steps_ar.length) {
