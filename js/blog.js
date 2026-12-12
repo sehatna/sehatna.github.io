@@ -286,12 +286,15 @@
 
   function commentsHtml(p) {
     var s = sess();
+    var canRep = !!(s && s.access_token);
     var h = '<section class="bl-comments" id="blComments"><h2>التعليقات (' + st.comments.length + ')</h2>';
     if (st.comments.length) {
       h += '<ul class="bl-clist">' + st.comments.map(function (c) {
         return '<li><strong>' + esc(c.author_name || 'مستخدم') + '</strong>' +
           '<span class="bl-cdate">' + esc((c.created_at || '').slice(0, 10)) + '</span>' +
-          '<p>' + esc(c.body) + '</p></li>';
+          '<p>' + esc(c.body) + '</p>' +
+          (canRep ? '<button type="button" class="bl-creport" data-rep="' + esc(c.id) + '">بلّغ عن التعليق</button>' : '') +
+          '</li>';
       }).join('') + '</ul>';
     } else {
       h += '<p class="bl-empty">مفيش تعليقات لسه.</p>';
@@ -339,6 +342,25 @@
     });
     var ct = root.querySelector('#blClearTag');
     if (ct) ct.addEventListener('click', function () { st.tag = ''; setUrl(); render(); });
+    root.querySelectorAll('[data-rep]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var s = sess();
+        if (!s || !s.access_token) return;
+        b.disabled = true;
+        try {
+          await api('comment_reports', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ comment_id: b.getAttribute('data-rep'), user_id: s.user_id, reason: 'inappropriate' })
+          });
+          b.textContent = 'تم التبليغ، شكرًا';
+        } catch (e) {
+          var em = (e && e.message) ? String(e.message) : '';
+          if (/duplicate|unique|مكرر/i.test(em)) { b.textContent = 'إنت بلّغت عنه قبل كده'; }
+          else { b.textContent = 'مش قادرين نبلّغ دلوقتي'; b.disabled = false; }
+        }
+      });
+    });
     var cf = root.querySelector('#blCommentForm');
     if (cf) cf.addEventListener('submit', async function (ev) {
       ev.preventDefault();

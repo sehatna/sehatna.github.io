@@ -22,6 +22,7 @@
     userQuery: '',
     comments: [],
     commentFilter: 'pending',
+    reports: [],
     settings: {}
   };
 
@@ -248,12 +249,15 @@
       return html + '<div class="empty">' + icon('chat') + '<strong>مفيش تعليقات هنا</strong><span>التعليقات بتظهر بعد ما تتحول لصفحات المقالات.</span></div>';
     }
     html += '<div class="admin-list">' + rows.map(function (c) {
+      var reps = reportsFor(c.id);
       return '<div class="admin-row"><div class="admin-row-main"><b>' + esc(c.author_name || 'زائر') + '</b>' +
-        '<span class="admin-meta">' + esc(fmtDate(c.created_at)) + ' · ' + esc(c.status) + '</span>' +
+        '<span class="admin-meta">' + esc(fmtDate(c.created_at)) + ' · ' + esc(c.status) +
+        (reps.length ? ' · <b style="color:#b4232a">' + fmtNum(reps.length) + ' بلاغ</b>' : '') + '</span>' +
         '<p style="margin:6px 0 0;font-size:13px">' + esc(c.body) + '</p></div>' +
         '<div class="admin-row-actions">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-cmt-ok="' + esc(c.id) + '">موافقة</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-cmt-spam="' + esc(c.id) + '">سبام</button>' +
+        (reps.length ? '<button type="button" class="btn btn-ghost btn-sm" data-rep-clear="' + esc(c.id) + '">تجاهل البلاغات</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-sm danger" data-cmt-del="' + esc(c.id) + '">حذف</button>' +
         '</div></div>';
     }).join('') + '</div>';
@@ -352,6 +356,12 @@
     try {
       st.comments = (await rest('comments?select=id,post_id,author_name,body,status,created_at&order=created_at.desc&limit=200')) || [];
     } catch (e) { st.err = e.message; }
+    try {
+      st.reports = (await rest('comment_reports?select=id,comment_id,reason,created_at&handled=eq.false&order=created_at.desc&limit=500')) || [];
+    } catch (e) { st.reports = []; }
+  }
+  function reportsFor(cid) {
+    return (st.reports || []).filter(function (r) { return r.comment_id === cid; });
   }
   async function loadSettings() {
     try {
@@ -492,6 +502,18 @@
         b.disabled = true;
         try { await rest('comments?id=eq.' + id, { method: 'PATCH', body: { status: 'approved' } }); st.msg = 'التعليق اتنشر.'; await loadComments(); }
         catch (e) { st.err = e.message; }
+        paint();
+      });
+    });
+    view.querySelectorAll('[data-rep-clear]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var cid = b.getAttribute('data-rep-clear');
+        b.disabled = true;
+        try {
+          await rest('comment_reports?comment_id=eq.' + encodeURIComponent(cid) + '&handled=eq.false', { method: 'PATCH', body: { handled: true } });
+          st.msg = 'البلاغات اتجاهلت.';
+          await loadComments();
+        } catch (e) { st.err = e.message; }
         paint();
       });
     });
