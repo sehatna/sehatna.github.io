@@ -101,7 +101,10 @@
       start.disabled = true; msg('');
       api('factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'صحتنا' } }).then(function (d) {
         var t = (d && d.totp) || {};
-        state.pending = { id: d.id, qr: t.qr_code || '', secret: t.secret || '' };
+        var qr = t.qr_code || '';
+        /* سوبابيز بترجع الـQR كـ SVG نصي، مش data URI */
+        if (qr && qr.charAt(0) === '<') qr = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr);
+        state.pending = { id: d.id, qr: qr, secret: t.secret || '' };
         paint(root);
       }).catch(function (e) { start.disabled = false; msg(e.message); });
     });
