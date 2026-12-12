@@ -77,6 +77,7 @@
       body = '<p style="font-size:13px;color:var(--text-2);line-height:1.8">امسح الكود ده بتطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP)، وبعدين اكتب الكود اللي هيظهر.</p>' +
         '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:10px 0">' +
         (state.pending.qr ? '<img alt="QR" style="width:150px;height:150px;background:#fff;padding:6px;border-radius:10px;border:1px solid var(--border)" src="' + esc(state.pending.qr) + '">' : '') +
+        (state.pending.uri ? '<div style="font-size:12px;color:var(--text-2);line-height:1.9">أو افتح الرابط ده على التليفون:<br><a href="' + esc(state.pending.uri) + '" style="direction:ltr;display:inline-block;font-size:11px;word-break:break-all">otpauth</a></div>' : '') +
         '<div style="font-size:12px;color:var(--text-2);line-height:1.9">أو اكتب المفتاح يدويًا:<br><code style="font-size:12px;direction:ltr;display:inline-block;background:var(--surface);padding:4px 6px;border-radius:6px">' + esc(state.pending.secret || '') + '</code></div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
@@ -104,7 +105,7 @@
         var qr = t.qr_code || '';
         /* سوبابيز بترجع الـQR كـ SVG نصي، مش data URI */
         if (qr && qr.charAt(0) === '<') qr = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr);
-        state.pending = { id: d.id, qr: qr, secret: t.secret || '' };
+        state.pending = { id: d.id, qr: qr, secret: t.secret || '', uri: t.uri || '' };
         paint(root);
       }).catch(function (e) { start.disabled = false; msg(e.message); });
     });
