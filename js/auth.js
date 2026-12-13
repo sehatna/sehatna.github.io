@@ -264,7 +264,7 @@
       return html;
     }
     if (sess()) return html + signedInView();
-    return html + card('تسجيل الدخول أو حساب جديد', authForms(), 'lock');
+    return html + card(cloudOff() ? 'تسجيل الدخول' : 'تسجيل الدخول أو حساب جديد', authForms(), 'lock');
   }
 
   function refreshChrome() {
