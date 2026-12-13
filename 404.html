@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ivhgwqfjwsttslbocapz.supabase.co; font-src 'self'; connect-src 'self' https://ivhgwqfjwsttslbocapz.supabase.co https://cloudflareinsights.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B2545">
@@ -11,15 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B2545'/%3E%3Cpath d='M8 18h4l2-6 3 12 2.5-6H24' fill='none' stroke='%235AC8FA' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/legal.css?v=20261210c">
-<script>
-/* روابط المقالات القديمة بالشكل /blog/<slug>.html بتحوّل لصفحة المقال الحقيقية */
-(function () {
-  var m = location.pathname.match(/^\/blog\/([^\/]+?)\.html$/);
-  if (m && m[1] && m[1] !== 'index') {
-    location.replace('/blog/?p=' + encodeURIComponent(m[1]));
-  }
-})();
-</script>
+<script src="/js/legacy-redirect.js?v=20261220c"></script>
 </head>
 <body>
   <header class="lg-head">
