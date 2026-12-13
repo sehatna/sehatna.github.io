@@ -306,6 +306,25 @@
     } catch (e) { st.comments = []; }
   }
 
+  /* مساحات الإعلان في المقال: نيتف بعد أول قسم، وبانر 300×250 بعد آخر فقرة.
+     المسافات محجوزة من CSS عشان مفيش قفزة في التخطيط (CLS)، ومفيش إعلان فوق الشاشة الأولى. */
+  function adSlot(name) {
+    return '<div class="ad-slot" id="' + name + '" data-ad="' + name + '"><span class="ad-tag">مساحة إعلانية</span></div>';
+  }
+  function withAds(html) {
+    var out = String(html || '');
+    var first = out.indexOf('<h2');
+    var second = first > -1 ? out.indexOf('<h2', first + 4) : -1;
+    if (second > -1) out = out.slice(0, second) + adSlot('ad-article-top') + out.slice(second);
+    else {
+      var lastPEarly = out.lastIndexOf('</p>');
+      if (lastPEarly > -1) out = out.slice(0, lastPEarly + 4) + adSlot('ad-article-top') + out.slice(lastPEarly + 4);
+    }
+    var lastP = out.lastIndexOf('</p>');
+    if (lastP > -1) out = out.slice(0, lastP + 4) + adSlot('ad-article-bottom') + out.slice(lastP + 4);
+    return out;
+  }
+
   function articleHtml() {
     var p = st.post;
     if (!p) return '<div class="bl-empty">' + esc(st.err || 'المقال مش موجود.') + ' <a href="/blog/">كل المقالات</a></div>';
@@ -315,14 +334,13 @@
       '<p class="bl-meta">' + esc((p.published_at || '').slice(0, 10)) +
       (p.author_name ? ' · ' + esc(p.author_name) : '') + '</p>' +
       (p.cover_url ? '<img class="bl-hero" src="' + esc(p.cover_url) + '" alt="' + esc(p.cover_alt || p.title) + '" loading="lazy">' : '') +
-      '<div class="bl-body">' + (p.body_html ? p.body_html : md(p.body_md)) + '</div>';
+      '<div class="bl-body">' + withAds(p.body_html ? p.body_html : md(p.body_md)) + '</div>';
     if ((p.tags || []).length) {
       h += '<p class="bl-tags">' + p.tags.map(function (t) {
         return '<a class="bl-chip" href="/blog/?tag=' + encodeURIComponent(t) + '">#' + esc(t) + '</a>';
       }).join(' ') + '</p>';
     }
     h += '<p class="bl-note">المحتوى تعليمي عام ومش نصيحة طبية شخصية. <a href="/disclaimer.html">إخلاء المسؤولية</a>.</p>';
-    h += '<div class="ad-slot" id="ad-article" data-ad="ad-article"><span class="ad-tag">مساحة إعلانية</span></div>';
     h += commentsHtml(p);
     h += '</article>';
     return h;
