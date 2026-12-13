@@ -92,3 +92,9 @@
 
 /* مساحة الإعلان متظهرش للزائر غير لما إعلان فعلي يتحمّل جواها */
 .ad-slot:not(.has-ad){ display:none; }
+
+/* مساحة محجوزة للارتفاع قبل تحميل الإعلان — مفيش قفزة في التخطيط */
+.ad-slot[data-ad="ad-article-top"]{ min-height:280px; }
+.ad-slot[data-ad="ad-article-top"] .ad-frame{ min-height:280px; }
+.ad-slot[data-ad="ad-article-bottom"]{ min-height:250px; }
+.ad-slot[data-ad="ad-article-bottom"] .ad-frame{ width:300px; max-width:100%; height:250px; min-height:250px; margin:0 auto; }
