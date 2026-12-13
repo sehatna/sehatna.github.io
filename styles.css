@@ -1201,7 +1201,7 @@ html[data-theme="dark"] .lp-hero-split h1 span{color:var(--sky-300)}
 .aiw-ai-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.7}
 
 /* ===== نافذة الموافقة على المساعد الذكي (ai.js) ===== */
-.modal-back{position:fixed;inset:0;z-index:9999;background:rgba(8,20,35,.55);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.modal-back{position:fixed;inset:0;z-index:10060;background:rgba(8,20,35,.55);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 .modal-back:not(.show){display:none}
 .modal-card{background:var(--card,#fff);color:var(--text,#0d1b2a);border:1px solid var(--border,#e2e8f0);border-radius:16px;max-width:430px;width:100%;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(8,20,35,.28);font-size:13px;line-height:1.8}
 .modal-card h2{margin:0 0 8px;font-size:16.5px}
