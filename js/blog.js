@@ -243,7 +243,6 @@
     }
     if (st.tag) h += '<p class="bl-tagline">وسم: <b>' + esc(st.tag) + '</b> <button type="button" class="bl-linkbtn" id="blClearTag">مسح</button></p>';
     h += '<div id="blList">' + listHtml() + '</div>';
-    h += '<div class="ad-slot" id="ad-blog-list" data-ad="ad-blog-list"><span class="ad-tag">مساحة إعلانية</span></div>';
     return h;
   }
 
