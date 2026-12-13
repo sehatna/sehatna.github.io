@@ -13,8 +13,13 @@ window.PHAI_CONFIG = {
   /* رقم خط الدعم النفسي الرسمي: سيبها null لحد ما يتأكد من مصدر رسمي */
   MENTAL_HEALTH_HOTLINE: null,
 
-  /* المساعد الذكي (Groq): مفعّل — المفتاح في Supabase secrets، والدالة ai-ask على السيرفر */
-  AI_ENABLED: true,
+  /* فلاج الحسابات السحابية: false = التسجيل الجديد والمزامنة وزر المساعد الذكي (Groq) مقفولين،
+     والموقع شغال بالوضع المحلي على الجهاز + بنك الأسئلة. الرجوع: خليه true.
+     مفيش أي مسح تلقائي لبيانات — الحسابات والبيانات اللي موجودة بتفضل زي ما هي. */
+  CLOUD_ENABLED: false,
+
+  /* المساعد الذكي (Groq): مقفول مع فلاج الحسابات السحابية */
+  AI_ENABLED: false,
   AI_FUNCTION_URL: 'https://ivhgwqfjwsttslbocapz.supabase.co/functions/v1/ai-ask',
 
   /* رقم الإصدار المعروض: بيتغير هنا في مكان واحد بس */

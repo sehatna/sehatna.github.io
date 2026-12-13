@@ -533,6 +533,11 @@
 
   /* full sync: push everything on this device, then pull what this device is missing */
   async function syncNow() {
+    var cfg = window.PHAI_CONFIG || {};
+    if (cfg.CLOUD_ENABLED === false) {
+      /* المزامنة مقفولة بالفلاج: البيانات بتفضل على الجهاز زي ما هي، ومفيش أي مسح */
+      return { disabled: true, pushed: 0, pulled: 0, at: new Date().toISOString() };
+    }
     var s = await ensureToken();
     if (!s) throw new Error('محتاج تسجل الدخول الأول.');
     var result = { pushed: 0, pulled: 0, at: new Date().toISOString() };
@@ -1002,6 +1007,10 @@
       return Promise.resolve({ authenticated: true, signupOpen: false, local: !s, user: s ? { email: s.email, id: s.user_id } : null });
     },
     signup: async function (email, password) {
+      var cfg = window.PHAI_CONFIG || {};
+      if (cfg.CLOUD_ENABLED === false) {
+        return Promise.reject(new Error('التسجيل الجديد متوقف مؤقتًا. الموقع شغال بالوضع المحلي على جهازك من غير حساب.'));
+      }
       var e = String(email || '').trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return Promise.reject(new Error('اكتب إيميل صحيح.'));
       if (String(password || '').length < 8) return Promise.reject(new Error('كلمة السر لازم ٨ حروف على الأقل.'));

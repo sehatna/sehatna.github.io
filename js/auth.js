@@ -111,12 +111,19 @@
     return h;
   }
 
+  function cloudOff() {
+    return !!(window.PHAI_CONFIG && window.PHAI_CONFIG.CLOUD_ENABLED === false);
+  }
+
   function authForms() {
-    var isLogin = st.mode === 'login';
+    var isLogin = st.mode === 'login' || cloudOff();
     var tabs = '<div class="chips" style="margin-bottom:16px">' +
       '<button type="button" class="chip' + (isLogin ? ' on' : '') + '" data-authmode="login">دخول</button>' +
-      '<button type="button" class="chip' + (!isLogin ? ' on' : '') + '" data-authmode="signup">حساب جديد</button>' +
+      (cloudOff() ? '' : '<button type="button" class="chip' + (!isLogin ? ' on' : '') + '" data-authmode="signup">حساب جديد</button>') +
       '</div>';
+    if (cloudOff()) {
+      tabs += '<div class="notice info" style="margin-bottom:14px"><div>التسجيل الجديد متوقف مؤقتًا. الموقع شغال بالوضع المحلي على جهازك من غير حساب، وبياناتك بتفضل عندك. لو عندك حساب قديم، تقدر تدخل عشان تصدّر بياناتك أو تمسحها.</div></div>';
+    }
 
     if (st.mode === 'forgot') {
       return tabs + '<form id="authForm" class="form-grid">' +

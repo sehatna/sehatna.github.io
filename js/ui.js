@@ -54,17 +54,19 @@
     ]},
     { group: 'المعرفة', items: [
       { route: 'articles', label: 'المقالات', icon: 'chat' },
-      { route: 'blog', label: 'المدونة', icon: 'spark', href: '/blog/' },
-      { route: 'academy', label: 'أكاديمية اللياقة', icon: 'trophy' }
+      { route: 'blog', label: 'المدونة', icon: 'spark', href: '/blog/' }
     ]},
     { group: 'المتابعة والتحليل', items: [
       { route: 'assistant', label: 'المساعد الصحي', icon: 'chat' },
       { route: 'scores', label: 'التقييم الصحي', icon: 'activity' },
-      { route: 'tests', label: 'اختبارات اللياقة', icon: 'spark' },
       { route: 'reports', label: 'التقارير', icon: 'chart' },
-      { route: 'challenges', label: 'التحديات والنقاط', icon: 'flame' },
       { route: 'achievements', label: 'الإنجازات', icon: 'trophy' },
       { route: 'reminders', label: 'التذكيرات', icon: 'bell' }
+    ]},
+    { group: 'المزيد', items: [
+      { route: 'tests', label: 'اختبارات اللياقة', icon: 'spark' },
+      { route: 'challenges', label: 'التحديات والنقاط', icon: 'flame' },
+      { route: 'academy', label: 'أكاديمية اللياقة', icon: 'trophy' }
     ]},
     { group: 'النظام', items: [
       { route: 'settings', label: 'الإعدادات والبيانات', icon: 'settings' }

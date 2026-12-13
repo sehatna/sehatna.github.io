@@ -77,7 +77,7 @@
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'صحتنا',
-      alternateName: 'Personal Health AI',
+      alternateName: 'صحتنا',
       url: BASE + '/',
       inLanguage: 'ar',
       description: 'موقع عربي لمتابعة الصحة واللياقة: سعرات وتمارين ونوم ومتابعة يومية، مجاني بالكامل.',

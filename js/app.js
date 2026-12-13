@@ -223,6 +223,14 @@
         '</div>' +
       '</header>' +
 
+      '<section class="lp-steps" id="steps"><h2>تلات خطوات وخلاص</h2>' +
+        '<p class="lp-h2s">من غير تسجيل، ومن غير أي تعقيد.</p>' +
+        '<div class="who-grid">' +
+          '<div class="who"><strong>١. احسب أرقامك</strong><span>السن والطول والوزن ومستوى النشاط والهدف — دقيقتين، وبيطلعلك سعراتك وماكروزك ومياهك.</span></div>' +
+          '<div class="who"><strong>٢. خد خطتك</strong><span>خطة تمرين الأسبوع ووجبات بمقاديرها، محسوبة على أرقامك انت مش على أرقام عامة.</span></div>' +
+          '<div class="who"><strong>٣. سجّل يومك</strong><span>تسجيل سريع للأكل والمياه والنوم، ومؤشراتك وتقرير أسبوعي بيوريك انت فين.</span></div>' +
+        '</div></section>' +
+
       '<section class="lp-feats" id="features"><h2>اللي بتاخده أول ما تبدأ</h2>' +
         '<p class="lp-h2s">كل حاجة هنا شغالة على بياناتك انت، ومش محتاجة اشتراك.</p>' +
         '<div class="feat-grid">' + cards + '</div>' +
