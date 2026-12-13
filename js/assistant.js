@@ -87,14 +87,14 @@
         '<svg class="aiw-glyph" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6c0 3.9-3.8 7-8.5 7-1 0-2-.1-2.9-.4l-4.6 1.6 1.3-3.4c-1.4-1.3-2.3-3-2.3-4.8 0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><circle cx="8.6" cy="11.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="11.6" r="1.05" fill="currentColor" stroke="none"/></svg>' +
       '</button>' +
       '<span class="aiw-tip" id="aiwTip">' +
-        '<span class="aiw-tipav"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b73"/><stop offset="1" stop-color="#0b2540"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><circle cx="32" cy="29" r="16" fill="#f4f8fc"/><path d="M16 28.4c1.4-8.8 7.6-14.2 16-14.2s14.6 5.4 16 14.2c-4.2-3.8-9.2-5.7-16-5.7s-11.8 1.9-16 5.7z" fill="#0b2540"/><g class="aiw-eyes" fill="#0b2540"><ellipse cx="26.4" cy="30.6" rx="2.2" ry="2.8"/><ellipse cx="37.6" cy="30.6" rx="2.2" ry="2.8"/></g><path d="M26.2 35.8c1.9 2.3 3.8 3.4 5.8 3.4s3.9-1.1 5.8-3.4" fill="none" stroke="#0b2540" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><circle cx="21.8" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/><circle cx="42.2" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/></g></svg></span>' +
+        '<span class="aiw-tipav"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#0B2545"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><path d="M32 12.5c10.6 0 18.6 6.3 18.6 14.6S42.6 41.7 32 41.7c-1.8 0-3.5-.2-5.1-.5L18.4 46l2.1-6.3c-2.9-2.4-4.7-5.7-4.7-9.6 0-8.3 5.6-17.6 16.2-17.6z" fill="#FFFFFF"/><path d="M23 26.6h4.7l2.4-4.7 3.9 9.6 2.2-4.9H41" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>' +
         '<span class="aiw-tiptx">عايز تعرف سعراتك؟ اسألني</span>' +
         '<button type="button" class="aiw-tipx" data-act="tipx" aria-label="اقفل الرسالة">×</button>' +
       '</span>' +
       '<section class="aiw-panel" id="aiwPanel" aria-label="مساعد صحتنا" aria-hidden="true">' +
         '<header class="aiw-head">' +
-          '<span class="aiw-avatar"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4b73"/><stop offset="1" stop-color="#0b2540"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><circle cx="32" cy="29" r="16" fill="#f4f8fc"/><path d="M16 28.4c1.4-8.8 7.6-14.2 16-14.2s14.6 5.4 16 14.2c-4.2-3.8-9.2-5.7-16-5.7s-11.8 1.9-16 5.7z" fill="#0b2540"/><g class="aiw-eyes" fill="#0b2540"><ellipse cx="26.4" cy="30.6" rx="2.2" ry="2.8"/><ellipse cx="37.6" cy="30.6" rx="2.2" ry="2.8"/></g><path d="M26.2 35.8c1.9 2.3 3.8 3.4 5.8 3.4s3.9-1.1 5.8-3.4" fill="none" stroke="#0b2540" stroke-width="1.9" stroke-linecap="round" opacity=".9"/><circle cx="21.8" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/><circle cx="42.2" cy="34.9" r="1.6" fill="#e8a3a9" opacity=".45"/></g></svg></span>' +
-          '<div class="aiw-titles"><strong>مساعد صحتنا</strong><span>بحث في قاعدة أسئلة وأجوبة موثقة</span></div>' +
+          '<span class="aiw-avatar"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#0B2545"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><path d="M32 12.5c10.6 0 18.6 6.3 18.6 14.6S42.6 41.7 32 41.7c-1.8 0-3.5-.2-5.1-.5L18.4 46l2.1-6.3c-2.9-2.4-4.7-5.7-4.7-9.6 0-8.3 5.6-17.6 16.2-17.6z" fill="#FFFFFF"/><path d="M23 26.6h4.7l2.4-4.7 3.9 9.6 2.2-4.9H41" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>' +
+          '<div class="aiw-titles"><strong>مساعد صحتنا</strong><span class="aiw-status"><i></i>متصل · أجوبة موثقة</span></div>' +
           '<button type="button" class="aiw-icon" data-act="min" aria-label="صغّر">–</button>' +
           '<button type="button" class="aiw-icon" data-act="close" aria-label="اقفل">×</button>' +
         '</header>' +
@@ -199,6 +199,7 @@
       '<span class="aiw-item-c">' + esc(CATS[it.cat] || '') + '</span></button>';
   }
 
+  var AV_SMALL = '<svg class="aiw-face" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#0B2545"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><path d="M32 12.5c10.6 0 18.6 6.3 18.6 14.6S42.6 41.7 32 41.7c-1.8 0-3.5-.2-5.1-.5L18.4 46l2.1-6.3c-2.9-2.4-4.7-5.7-4.7-9.6 0-8.3 5.6-17.6 16.2-17.6z" fill="#FFFFFF"/><path d="M23 26.6h4.7l2.4-4.7 3.9 9.6 2.2-4.9H41" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
   var AI_LIMIT_MSG = 'وصلت لحد الأسئلة المسموح في الوقت ده. جرّب تاني بعد شوية، وبنك الأسئلة شغال عادي.';
 
   function aiBlock() {
@@ -207,7 +208,7 @@
         '<p class="aiw-ai-p">' + esc(state.foodAnswer) + '</p></div>';
     }
     if (!window.PhaiAI || !window.PhaiAI.enabled()) return '';
-    if (state.aiBusy) return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي</div><p class="aiw-ai-p">بفكر…</p></div>';
+    if (state.aiBusy) return '<div class="aiw-ai"><div class="aiw-ai-h">المساعد الذكي</div><p class="aiw-ai-p aiw-typing" role="status" aria-label="بفكر"><i></i><i></i><i></i></p></div>';
     if (state.aiError === 'declined') return '<div class="aiw-ai"><p class="aiw-ai-p">تمام، مفيش إرسال. تقدر ترجع لبنك الأسئلة أو تجرب كلمة تانية.</p></div>';
     if (state.aiError === 'guest_hour' || state.aiError === 'ip_hour' || state.aiError === 'ip_day' || state.aiError === 'user_day' || state.aiError === 'rate' || state.aiError === 'daily') {
       return '<div class="aiw-ai"><p class="aiw-ai-p">' + AI_LIMIT_MSG + '</p></div>';
@@ -302,7 +303,7 @@
     var res = search(state.q, '');
     var html = '<p class="aiw-ask-q">سؤالك: ' + esc(state.q) + '</p>';
     if (state.aiBusy) {
-      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div><p class="aiw-answer-p">بفكر في سؤالك…</p></div>';
+      html += '<div class="aiw-answer"><div class="aiw-answer-h">المساعد الذكي</div><p class="aiw-answer-p aiw-typing" role="status" aria-label="بفكر في سؤالك"><i></i><i></i><i></i></p></div>';
     } else if (state.aiAnswer) {
       html += '<div class="aiw-answer"><div class="aiw-answer-h">رد المساعد الذكي ' +
         '<span class="aiw-ai-tag">Groq · مش بديل عن طبيب</span></div>' +
@@ -366,7 +367,10 @@
       }
       var counts = {};
       db.items.forEach(function (i) { if (i.published !== false) counts[i.cat] = (counts[i.cat] || 0) + 1; });
-      bodyEl.innerHTML = '<div class="aiw-cats">' + Object.keys(CATS).map(function (k) {
+      var hello = '<div class="aiw-hello"><span class="aiw-hello-av">' + AV_SMALL + '</span>' +
+        '<div class="aiw-bubble"><strong>أهلاً بيك</strong>' +
+        '<p>اسألني عن سعراتك أو تمرينك، أو اختار قسم من تحت وأنا أوريك الأسئلة اللي عندي.</p></div></div>';
+      bodyEl.innerHTML = hello + '<div class="aiw-cats">' + Object.keys(CATS).map(function (k) {
         return '<button type="button" class="aiw-cat" data-cat="' + k + '">' + esc(CATS[k]) +
           '<span>' + (counts[k] || 0) + '</span></button>';
       }).join('') + '</div>';
