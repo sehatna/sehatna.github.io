@@ -158,7 +158,7 @@
     const lastLabel = last && titles[last.route] ? titles[last.route] : null;
     const rows = [
       ['وزنك الأخير', w ? fmtNum(w) + ' كجم' : (p.weightKg ? fmtNum(p.weightKg) + ' كجم (من ملفك)' : 'لسه متسجلش'), 'scale'],
-      ['احتياجك اليومي', np ? Math.round(np.kcal) + ' سعرة · ' + Math.round(np.protein) + ' جم بروتين' : 'كمّل ملفك عشان يتحسب', 'flame'],
+      ['احتياجك اليومي', np ? Math.round(np.kcal) + ' سعرة' + (np.protein == null ? ' · البروتين يحدده طبيبك' : ' · ' + Math.round(np.protein) + ' جم بروتين') : 'كمّل ملفك عشان يتحسب', 'flame'],
       ['مقالات قريتها', readN + ' من ' + arts.length, 'chat'],
       ['آخر صفحة كنت فيها', lastLabel || '—', 'arrow']
     ];
@@ -217,7 +217,7 @@
       '<span class="hint">' + (stk ? 'سلسلة ' + stk.current + ' يوم' : '') + '</span></div>' +
       '<div class="day-grid">' +
         '<div class="day-cell"><span class="dc-k">' + icon('flame') + 'السعرات</span><span class="dc-v">' + Math.round(tt.kcal) + (tg ? ' <small>من ' + Math.round(tg.kcal) + '</small>' : '') + '</span></div>' +
-        '<div class="day-cell"><span class="dc-k">' + icon('dumbbell') + 'البروتين</span><span class="dc-v">' + Math.round(tt.protein) + (tg ? ' <small>من ' + Math.round(tg.protein) + ' جم</small>' : ' جم') + '</span></div>' +
+        '<div class="day-cell"><span class="dc-k">' + icon('dumbbell') + 'البروتين</span><span class="dc-v">' + Math.round(tt.protein) + (tg && tg.protein != null ? ' <small>من ' + Math.round(tg.protein) + ' جم</small>' : ' جم') + '</span></div>' +
         '<div class="day-cell"><span class="dc-k">' + icon('drop') + 'المياه</span><span class="dc-v">' + waterToday + ' <small>من ' + waterTarget + ' كوب</small></span></div>' +
         '<div class="day-cell"><span class="dc-k">' + icon('activity') + 'الخطوات</span><span class="dc-v">' + (te && te.steps != null ? Number(te.steps).toLocaleString('en-US') : '—') + '</span></div>' +
         '<div class="day-cell"><span class="dc-k">' + icon('moon') + 'النوم</span><span class="dc-v">' + (te && te.sleep != null ? fmtNum(te.sleep) + ' <small>ساعة</small>' : '—') + '</span></div>' +
@@ -923,6 +923,10 @@
 
   function renderNutrition(plan) {
     if (!plan.available) {
+      if (plan.minor) {
+        return '<article class="card"><div class="empty">' + icon('info') + '<strong>الحساب متوقف لأقل من 18 سنة</strong><span>' +
+          (plan.notes || []).map(esc).join(' ') + '</span></div></article>';
+      }
       return '<article class="card"><div class="empty">' + icon('info') + '<strong>محتاج بيانات أكتر</strong><span>' +
         (plan.notes || []).map(esc).join(' ') + '</span></div>' +
         '<div class="form-actions" style="justify-content:center"><a class="btn btn-primary" href="#/profile">كمّل الملف الصحي</a></div></article>';
@@ -930,11 +934,11 @@
     const t = plan.targets;
     let html = safetyCard(plan) + '<div class="macros">' +
       '<div class="macro"><div class="k">' + icon('flame') + 'السعرات</div><div class="v">' + t.kcal + ' <span class="u">سعرة</span></div></div>' +
-      '<div class="macro"><div class="k">' + icon('dumbbell') + 'البروتين</div><div class="v">' + t.protein + ' <span class="u">جم</span></div></div>' +
+      '<div class="macro"><div class="k">' + icon('dumbbell') + 'البروتين</div><div class="v">' + (t.protein == null ? '—' : t.protein + ' <span class="u">جم</span>') + '</div></div>' +
       '<div class="macro"><div class="k">' + icon('apple') + 'الكارب</div><div class="v">' + t.carbs + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('heart') + 'الدهون</div><div class="v">' + t.fat + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('spark') + 'الألياف</div><div class="v">' + t.fiber + ' <span class="u">جم</span></div></div>' +
-      '<div class="macro"><div class="k">' + icon('drop') + 'المياه</div><div class="v">' + (t.waterMl / 1000).toFixed(1) + ' <span class="u">لتر</span></div></div>' +
+      '<div class="macro"><div class="k">' + icon('drop') + 'المياه</div><div class="v">' + (t.waterMl == null ? '—' : (t.waterMl / 1000).toFixed(1) + ' <span class="u">لتر</span>') + '</div></div>' +
     '</div>' + estNote(t.weeklyKg != null && t.weeklyKg !== 0 ? 'على الخطة دي التغيير المتوقع حوالي ' + (t.weeklyKg > 0 ? '+' : '') + t.weeklyKg + ' كجم في الأسبوع.' : '');
 
     html += '<div class="card mt-16"><div class="card-head" style="margin-bottom:8px">' +
@@ -2145,7 +2149,7 @@
     html += '<div class="macros">' +
       '<div class="macro"><div class="k">' + icon('flame') + 'السعرات</div><div class="v">' + Math.round(t.kcal) + ' <span class="u">سعرة</span></div>' +
       (left != null ? '<div class="fd-sub">فاضل ' + left + ' من ' + Math.round(g.kcal) + '</div>' : '') + '</div>' +
-      '<div class="macro"><div class="k">' + icon('dumbbell') + 'البروتين</div><div class="v">' + Math.round(t.protein) + ' <span class="u">جم</span></div></div>' +
+      '<div class="macro"><div class="k">' + icon('dumbbell') + 'البروتين</div><div class="v">' + (t.protein == null ? '—' : Math.round(t.protein) + ' <span class="u">جم</span>') + '</div></div>' +
       '<div class="macro"><div class="k">' + icon('apple') + 'الكارب</div><div class="v">' + Math.round(t.carbs) + ' <span class="u">جم</span></div></div>' +
       '<div class="macro"><div class="k">' + icon('drop') + 'الدهون</div><div class="v">' + Math.round(t.fat) + ' <span class="u">جم</span></div></div>' +
       '</div>';

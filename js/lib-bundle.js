@@ -441,10 +441,22 @@ function buildNutrition(profile) {
     return { createdAt: new Date().toISOString(), available: false, notes, targets: null, meals: [] };
   }
 
+  /* أقل من 18 سنة: مفيش أي حساب لسعرات أو ماكروز أو مياه، ومفيش خطة. */
+  if (age < 18) {
+    return {
+      createdAt: new Date().toISOString(), available: false, minor: true, targets: null, meals: [],
+      notes: ['الموقع مش بيحسب سعرات أو ماكروز أو مياه لحد تحت 18 سنة. راجع طبيب أو أخصائي تغذية مع ولي أمرك.']
+    };
+  }
+
   const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (female ? -161 : 5));
   const factor = ACTIVITY_FACTOR[p.activityLevel] || 1.375;
   const tdee = Math.round(bmr * factor);
   const bmi = weight && height ? weight / Math.pow(height / 100, 2) : null;
+  /* الوزن المرجعي: بنحسب البروتين والحد الأدنى للدهون على وزن مرجعي مش على الوزن الفعلي،
+     عشان الأوزان العالية جدًا ما تطلعش أهداف بروتين مبالغ فيها. */
+  const heightM = height ? height / 100 : 0;
+  const refWeight = heightM ? Math.min(weight, 30 * heightM * heightM) : weight;
   const goal = p.goal || 'لياقة عامة';
   /* الفحص القصير بيتخزن على الجهاز بس ومش بيتبعت للسيرفر */
   const screened = !!(p.__screen && p.__screen.any === true);
@@ -484,9 +496,10 @@ function buildNutrition(profile) {
   const weeklyKg = Math.round(((kcal - tdee) * 7 / 7700) * 100) / 100;
 
   const proteinPerKg = goal === 'خسارة دهون' ? 2.0 : goal === 'بناء عضل' ? 1.8 : 1.6;
-  let protein = Math.round(weight * proteinPerKg);
+  let protein = Math.round(refWeight * proteinPerKg);
   let fat = Math.round((kcal * 0.27) / 9);
-  if (fat < Math.round(weight * 0.8)) fat = Math.round(weight * 0.8);
+  const minFat = Math.round(refWeight * 0.8);
+  if (fat < minFat) fat = minFat;
   let carbs = Math.round((kcal - protein * 4 - fat * 9) / 4);
   if (carbs < 60) {
     carbs = 60;
@@ -494,7 +507,17 @@ function buildNutrition(profile) {
     notes.push('الكاربوهيدرات اترفعت لأقل حد، والبروتين اتظبط على السعرات.');
   }
   const fiber = Math.round((kcal / 1000) * 14);
-  const waterMl = Math.round((weight * 35 + 500) / 50) * 50;
+  /* سقف هدف المياه 3500 مل */
+  const waterMl = Math.min(3500, Math.round((weight * 35 + 500) / 50) * 50);
+
+  /* لو الفحص السريع قال «أيوه»: مفيش هدف بروتين ولا مياه معروض، والطبيب هو اللي يحددهم */
+  let proteinOut = protein;
+  let waterOut = waterMl;
+  if (screened) {
+    proteinOut = null;
+    waterOut = null;
+    notes.push('انت ذكرت حمل أو رضاعة أو حالة طبية مزمنة أو أدوية بانتظام، فالطبيب هو اللي يحدد هدف البروتين والمياه في حالتك.');
+  }
 
   const meals = TEMPLATES.map(function (t) {
     const targetKcal = kcal * t.share;
@@ -601,7 +624,7 @@ function buildNutrition(profile) {
     createdAt: new Date().toISOString(),
     available: true,
     targets: {
-      bmr, tdee, kcal, protein, carbs, fat, fiber, waterMl,
+      bmr, tdee, kcal, protein: proteinOut, carbs, fat, fiber, waterMl: waterOut,
       proteinPerKg, goal, bmi: bmi == null ? null : Math.round(bmi * 10) / 10,
       weeklyKg, age, screened, lossBlocked
     },
@@ -1357,7 +1380,7 @@ function water(ctx) {
   const today = ctx.entries.find(e => e.date === t);
   const last7 = ctx.entries.slice(-7).map(e => e.water).filter(v => v != null);
   const cupsTarget = ctx.nutrition && ctx.nutrition.targets && ctx.nutrition.targets.waterMl
-    ? Math.round(ctx.nutrition.targets.waterMl / 250) : 8;
+    ? Math.round(ctx.nutrition.targets.waterMl / 250) : 0;
   const out = [];
   if (today && today.water != null) out.push('النهارده شربت ' + (today.water === 1 ? 'كوب واحد' : today.water + ' أكواب') + ' من هدف حوالي ' + cupsTarget + ' كوب.');
   else out.push('لسه مسجلتش مياه النهارده، فمش هخترع رقم. سجّلها من صفحة المتابعة اليومية.');
