@@ -101,6 +101,9 @@
     const isHome = route === 'home';
     viewEl.innerHTML = isHome ? landingHtml(false) : window.Pages.render(route);
     viewEl.dataset.rendered = '1';
+    /* المحتوى اترسم: أي شاشة خطأ قديمة تتشال */
+    var cb = document.getElementById('crashBox');
+    if (cb) cb.hidden = true;
     const landingShown = isHome || (route === 'dashboard' && !window.App.profile);
     document.getElementById('crumb').textContent = isHome ? 'الصفحة الرئيسية' : (landingShown ? 'ابدأ' : (TITLES[route] || 'لوحة التحكم'));
     document.title = (landingShown ? 'صحتنا — خطة أكل وتمرين محسوبة على جسمك ومتابعة يومية' : (TITLES[route] || 'لوحة التحكم') + ' — صحتنا');
@@ -381,6 +384,12 @@
   }
   function showCrash(message) {
     var view = document.getElementById('view');
+    /* شاشة الخطأ دي للحالة الوحيدة اللي المحتوى نفسه ما اتحملش فيها:
+       الصفحة فاضية ومفيش أي حاجة اترسمت. أي خطأ تاني بيتسجل في الكونسول بس
+       ومش بيطلع للمستخدم، ومش بيفضل عايم على الشاشة بعد ما المحتوى يترسم. */
+    var blank = !view || view.dataset.rendered !== '1' || !view.innerHTML.trim();
+    try { console.error('[sehatna]', message); } catch (e) {}
+    if (!blank) return;
     var box = document.getElementById('crashBox');
     if (!box) {
       box = document.createElement('div');
@@ -389,12 +398,14 @@
       box.setAttribute('role', 'alert');
       document.body.appendChild(box);
     }
-    box.innerHTML = '<strong>حصلت مشكلة غير متوقعة</strong>' +
-      '<p>الصفحة ما اتحملتش صح. بياناتك على الجهاز زي ما هي، ومفيش حاجة ضاعت.</p>' +
+    box.innerHTML = '<strong>الصفحة محتاجة تحديث</strong>' +
+      '<p>المحتوى ما اتحملش. بياناتك على الجهاز زي ما هي، ومفيش حاجة ضاعت.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button type="button" class="btn btn-primary" onclick="location.reload()">حدّث الصفحة</button>' +
-      '<button type="button" class="btn btn-ghost" onclick="location.hash=\'#/settings\'">افتح الإعدادات والبيانات</button>' +
-      (message ? '<small style="opacity:.7">' + String(message).slice(0, 120) + '</small>' : '');
+      '<button type="button" class="btn btn-ghost" id="crashClose">تمام</button></div>';
     box.hidden = false;
+    var cl = document.getElementById('crashClose');
+    if (cl) cl.addEventListener('click', function () { box.hidden = true; });
     if (view && !view.innerHTML.trim()) view.innerHTML = '';
   }
   window.addEventListener('error', function (e) {
