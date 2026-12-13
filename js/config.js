@@ -19,7 +19,7 @@ window.PHAI_CONFIG = {
   CLOUD_ENABLED: false,
 
   /* المساعد الذكي (Groq): مقفول مع فلاج الحسابات السحابية */
-  AI_ENABLED: false,
+  AI_ENABLED: true,
   AI_FUNCTION_URL: 'https://ivhgwqfjwsttslbocapz.supabase.co/functions/v1/ai-ask',
 
   /* رقم الإصدار المعروض: بيتغير هنا في مكان واحد بس */
