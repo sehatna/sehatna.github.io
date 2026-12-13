@@ -7,7 +7,7 @@
     key: 'sb_publishable_NCfok04xWbDv8DZX2VnEAw_PN_MBNGz'
   };
   var LS = 'phai.v1.session';
-  var st = { posts: [], cat: '', tag: '', q: '', page: 1, per: 12, post: null, comments: [], loading: true, err: '', msg: '' };
+  var st = { posts: [], cat: '', tag: '', q: '', page: 1, per: 12, post: null, rel: [], comments: [], loading: true, err: '', msg: '' };
 
   var esc = window.PhaiCore.esc;
   function sess() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
@@ -273,6 +273,15 @@
           inLanguage: 'ar'
         }
       });
+      /* مقالات ذات صلة: نفس القسم الأول، وبعدين أحدث المقالات (روابط داخلية للزحف وللزائر) */
+      st.rel = [];
+      try {
+        var pool = (await api('posts?select=slug,title,excerpt,cover_url,cover_alt,category,published_at,author_name' +
+          '&status=eq.published&order=published_at.desc&limit=24')) || [];
+        pool = pool.filter(function (x) { return x.slug !== st.post.slug; });
+        var same = pool.filter(function (x) { return st.post.category && x.category === st.post.category; });
+        st.rel = same.concat(pool.filter(function (x) { return same.indexOf(x) < 0; })).slice(0, 4);
+      } catch (e) { st.rel = []; }
       await loadComments(st.post.id);
       /* عدّاد المشاهدات بقى على السيرفر (دالة increment_post_views) بدل PATCH من المتصفح،
          لأن الزائر مش مسموح له يعدّل جدول المقالات. */
@@ -342,6 +351,9 @@
     h += '<p class="bl-note">المحتوى تعليمي عام ومش نصيحة طبية شخصية. <a href="/disclaimer.html">إخلاء المسؤولية</a>.</p>';
     h += commentsHtml(p);
     h += '</article>';
+    if (st.rel && st.rel.length) {
+      h += '<h2>مقالات ذات صلة</h2><div class="bl-grid">' + st.rel.map(cardHtml).join('') + '</div>';
+    }
     return h;
   }
 
