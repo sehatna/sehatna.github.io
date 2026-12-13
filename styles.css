@@ -1663,3 +1663,17 @@ html:not([data-theme="dark"]){--muted:#54687e}
 }
 /* زر البلاغات ما يغطّيش مربع الكتابة في صفحة المساعد */
 body.has-composer .sr-fab{display:none}
+
+/* الموبايل: مربع الكتابة ملزوق تحت الشاشة في صفحة المساعد (2026-12-13) */
+@media (max-width:600px),(max-height:520px){
+  body.has-composer .app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  body.has-composer .chat-wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  body.has-composer .composer{
+    position:fixed;inset-inline:0;bottom:0;z-index:12000;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid var(--border);background:var(--card);
+    box-shadow:0 -10px 26px rgba(11,37,69,.12);
+    border-radius:16px 16px 0 0;
+  }
+  body.has-composer .aiw{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+}
