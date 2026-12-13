@@ -1665,7 +1665,7 @@ html:not([data-theme="dark"]){--muted:#54687e}
 body.has-composer .sr-fab{display:none}
 
 /* الموبايل: مربع الكتابة ملزوق تحت الشاشة في صفحة المساعد (2026-12-13) */
-@media (max-width:600px),(max-height:520px){
+@media (max-width:900px),(max-height:520px){
   body.has-composer .app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   body.has-composer .chat-wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   body.has-composer .composer{
