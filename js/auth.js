@@ -320,7 +320,14 @@
             location.reload();
             return;
           }
-          await window.API.login(email, String(fd.get('password') || ''));
+          try {
+            await window.API.login(email, String(fd.get('password') || ''));
+          } catch (e1) {
+            if (!(e1 && e1.mfa)) throw e1;
+            var code1 = window.prompt('الحساب محمي بكود تحقق. اكتب الكود من تطبيق المصادقة:');
+            if (!code1) throw new Error('الدخول محتاج كود التحقق.');
+            await window.API.mfaVerify(e1.mfa, code1);
+          }
           st.msg = 'تم تسجيل الدخول.';
           location.reload();
         } catch (e) {
