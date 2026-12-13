@@ -441,14 +441,6 @@ function buildNutrition(profile) {
     return { createdAt: new Date().toISOString(), available: false, notes, targets: null, meals: [] };
   }
 
-  /* أقل من 18 سنة: مفيش أي حساب لسعرات أو ماكروز أو مياه، ومفيش خطة. */
-  if (age < 18) {
-    return {
-      createdAt: new Date().toISOString(), available: false, minor: true, targets: null, meals: [],
-      notes: ['الموقع مش بيحسب سعرات أو ماكروز أو مياه لحد تحت 18 سنة. راجع طبيب أو أخصائي تغذية مع ولي أمرك.']
-    };
-  }
-
   const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + (female ? -161 : 5));
   const factor = ACTIVITY_FACTOR[p.activityLevel] || 1.375;
   const tdee = Math.round(bmr * factor);
@@ -463,7 +455,6 @@ function buildNutrition(profile) {
 
   /* قواعد أمان: أهداف النزول بتتوقف في الحالات الحساسة */
   const blocked = [];
-  if (age < 18) blocked.push({ code: 'under18', msg: 'عندك أقل من 18 سنة، فما بنحسبش خطط نزول وزن ولا عجز سعرات. راجع طبيب أو أخصائي تغذية مع ولي أمرك، وتقدر تستخدم الموقع على سعرات الثبات.' });
   if (bmi != null && bmi < 18.5) blocked.push({ code: 'lowbmi', msg: 'مؤشر كتلة جسمك ' + (Math.round(bmi * 10) / 10) + '، وده أقل من 18.5. النزول مش مناسب لحالتك، ولو حاسس إنك محتاج تخس راجع أخصائي تغذية الأول.' });
   if (screened) blocked.push({ code: 'screen', msg: 'انت ذكرت حمل أو رضاعة أو حالة طبية مزمنة أو أدوية بانتظام، فما بنحسبش عجز سعرات ولا خطط قوية. الأرقام هنا تقديرية وراجع طبيبك قبل أي تغيير.' });
   const wantsLoss = goal === 'خسارة دهون';
