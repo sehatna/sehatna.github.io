@@ -351,6 +351,12 @@
         var already = false;
         try { already = sessionStorage.getItem('phai.sw-reloaded') === '1'; } catch (e) {}
         if (already) return;                          /* مرة واحدة في الجلسة */
+        /* حماية تانية مش معتمدة على التخزين: لو المتصفح مانع sessionStorage
+           (ويب فيو تليجرام/انستجرام) العلامة دي بتمنع حلقة reload */
+        try {
+          var u0 = new URL(location.href);
+          if (u0.searchParams.get('swr') === '1') return;
+        } catch (e) {}
         var el = document.activeElement;
         var tag = el && el.tagName ? el.tagName : '';
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (el && el.isContentEditable)) return; /* نص إدخال */
@@ -359,6 +365,12 @@
         if (document.querySelector('[aria-invalid="true"]')) return; /* خطأ تحقق معروض */
         try { sessionStorage.setItem('phai.sw-reloaded', '1'); } catch (e) {}
         reloading = true;
+        try {
+          var u = new URL(location.href);
+          u.searchParams.set('swr', '1');
+          location.replace(u.toString());
+          return;
+        } catch (e) {}
         location.reload();
       });
       window.addEventListener('load', function () {
