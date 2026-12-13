@@ -322,6 +322,22 @@
   }
   function dropSession() { try { localStorage.removeItem(PREFIX + 'session'); } catch (e) {} }
 
+  /* بيرجع عامل TOTP متأكد عليه لو الحساب مفعّل عليه تحقق بخطوتين */
+  async function mfaFactor(s) {
+    try {
+      var r = await fetch(SB.url + '/auth/v1/factors', {
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + s.access_token }
+      });
+      if (!r.ok) return null;
+      var d = await r.json();
+      var all = (d && (d.all || d)) || [];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i] && all[i].factor_type === 'totp' && all[i].status === 'verified') return all[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function sessionFrom(json) {
     if (!json || !json.access_token) return null;
     return {
@@ -1026,8 +1042,38 @@
       var j = await sbAuth('token?grant_type=password', { email: e, password: password });
       var s = sessionFrom(j);
       if (!s) return Promise.reject(new Error('مقدرتش أسجل الدخول.'));
+      /* التحقق بخطوتين: لو الحساب مفعّل عليه عامل TOTP، مش بنحفظ الجلسة
+         غير بعد ما يتأكد الكود. كلمة السر لوحدها مش كفاية. */
+      var f = await mfaFactor(s);
+      if (f) {
+        dropSession();
+        var err = new Error('الحساب ده محمي بكود تحقق. اكتب الكود من تطبيق المصادقة.');
+        err.mfa = { factorId: f.id, access_token: s.access_token, refresh_token: s.refresh_token, email: s.email, user_id: s.user_id };
+        throw err;
+      }
       setSession(s);
       await hydrateName(s);
+      return { ok: true, session: syncState() };
+    },
+    /* الخطوة التانية: تأكيد الكود وفتح جلسة aal2 */
+    mfaVerify: async function (ctx, code) {
+      var clean = String(code || '').replace(/\D/g, '');
+      if (clean.length < 6) throw new Error('الكود ٦ أرقام.');
+      if (!ctx || !ctx.factorId || !ctx.access_token) throw new Error('ابدأ تسجيل الدخول من الأول.');
+      var hdr = { apikey: SB.key, Authorization: 'Bearer ' + ctx.access_token, 'Content-Type': 'application/json' };
+      var ch = await fetch(SB.url + '/auth/v1/factors/' + ctx.factorId + '/challenge', { method: 'POST', headers: hdr, body: '{}' });
+      var chj = await ch.json().catch(function () { return null; });
+      if (!ch.ok || !chj || !chj.id) throw new Error('مقدرتش أبدأ التحقق. جرب تاني.');
+      var r = await fetch(SB.url + '/auth/v1/factors/' + ctx.factorId + '/verify', {
+        method: 'POST', headers: hdr, body: JSON.stringify({ challenge_id: chj.id, code: clean })
+      });
+      var j = await r.json().catch(function () { return null; });
+      if (!r.ok || !j || !j.access_token) throw new Error('الكود غلط أو انتهت مدته.');
+      var s2 = sessionFrom(j);
+      if (!s2) throw new Error('مقدرتش أكمل الدخول.');
+      if (!s2.email && ctx.email) s2.email = ctx.email;
+      setSession(s2);
+      await hydrateName(s2);
       return { ok: true, session: syncState() };
     },
     logout: function () {

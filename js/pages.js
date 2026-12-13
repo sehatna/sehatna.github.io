@@ -2736,7 +2736,16 @@
         b.disabled = true; setMsg('بنتواصل بالسيرفر…');
         try {
           if (kind === 'signup') await window.API.signup(email, pass);
-          else await window.API.login(email, pass);
+          else {
+            try {
+              await window.API.login(email, pass);
+            } catch (e1) {
+              if (!(e1 && e1.mfa)) throw e1;
+              const code1 = window.prompt('الحساب محمي بكود تحقق. اكتب الكود من تطبيق المصادقة:');
+              if (!code1) throw new Error('الدخول محتاج كود التحقق.');
+              await window.API.mfaVerify(e1.mfa, code1);
+            }
+          }
           setMsg('اتسجل الدخول ✓ بندمج بياناتك…', 'ok');
           const r = await window.API.syncNow();
           await window.App.refreshData();
