@@ -26,6 +26,8 @@
     'background:#0B2545;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:14px;font-weight:700;' +
     'box-shadow:0 8px 24px rgba(11,37,69,.28);cursor:pointer;line-height:1}' +
     '.sr-fab:hover{background:#123a63}.sr-fab svg{width:18px;height:18px;flex:0 0 auto}' +
+    '.sr-fab{transition:opacity .18s ease,transform .18s ease}.sr-fab.sr-hide{opacity:0;transform:translateY(10px);pointer-events:none}' +
+    '@media(max-width:720px){.sr-fab{bottom:84px;font-size:13px;padding:10px 13px}}' +
     '.sr-back{position:fixed;inset:0;background:rgba(8,24,44,.55);z-index:1300;display:none}' +
     '.sr-back.on{display:block}' +
     '.sr-modal{position:fixed;z-index:1400;inset-inline:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;' +
@@ -292,6 +294,16 @@
     if (document.querySelector('.sr-fab')) return;
     build();
     syncComposer();
+    /* الزر بيختفي وهو بيسكرول ويرجع بعد ما الوقفة، عشان ما يغطّيش المحتوى */
+    var hideT = null, lastY = window.pageYOffset || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || 0;
+      if (Math.abs(y - lastY) < 6) return;
+      lastY = y;
+      if (fab) fab.classList.add('sr-hide');
+      clearTimeout(hideT);
+      hideT = setTimeout(function () { if (fab) fab.classList.remove('sr-hide'); }, 500);
+    }, { passive: true });
     window.addEventListener('hashchange', function () { setTimeout(syncComposer, 300); });
     try {
       var view = document.getElementById('view');
