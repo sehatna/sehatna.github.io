@@ -34,11 +34,22 @@
     } catch (e) { return false; }
   }
 
+  /* سكربت ثابت (نفس النص بالحرف) بيسأل بعد ٤ ثواني: الإعلان اترسم فعلًا ولا الشبكة ردت فاضي؟
+     لو فاضي بنخفي المساحة كلها بدل ما تسيب فراغ أبيض في نص المقال. */
+  var PROBE = '<script>setTimeout(function(){var ok=false,i;' +
+    'var im=document.body.getElementsByTagName("img");' +
+    'for(i=0;i<im.length;i++){if(im[i].naturalWidth>0){ok=true;break;}}' +
+    'if(!ok){var fr=document.body.getElementsByTagName("iframe");' +
+    'for(i=0;i<fr.length;i++){var sc=fr[i].getAttribute("src")||"";if(sc&&sc!=="about:blank"){ok=true;break;}}}' +
+    'if(!ok&&(document.body.innerText||"").replace(/\\s+/g,"").length>3){ok=true;}' +
+    'try{parent.postMessage("phai-ad:"+(ok?"filled":"empty")+":"+(window.name||""),"*");}catch(e){}}' +
+    ',4000);<\/script>';
+
   function frameDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
       '<meta name="referrer" content="no-referrer">' +
       '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif}</style>' +
-      '</head><body>' + String(code || '') + '</body></html>';
+      '</head><body>' + String(code || '') + PROBE + '</body></html>';
   }
 
   /* كل وحدة إعلان بتتحط في إطارها المعزول لوحدها */
@@ -50,6 +61,7 @@
     f.setAttribute('referrerpolicy', 'no-referrer');
     f.setAttribute('loading', 'lazy');
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
+    f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     f.srcdoc = frameDoc(code);
     slot.appendChild(f);
   }
@@ -91,6 +103,19 @@
       paint(units);
     });
   }
+
+  /* رد الإطار: لو مفيش إعلان حقيقي، نخفي المساحة عشان مفيش فراغ في نص المقال */
+  window.addEventListener('message', function (e) {
+    var d = String((e && e.data) || '');
+    if (d.indexOf('phai-ad:') !== 0) return;
+    var parts = d.split(':');
+    var name = String(parts[2] || '').replace(/^ad-/, '');
+    if (!name) return;
+    var slot = document.querySelector('[data-ad="' + name + '"]');
+    if (!slot) return;
+    if (parts[1] === 'empty') slot.classList.add('ad-empty');
+    else slot.classList.remove('ad-empty');
+  });
 
   window.Ads = { load: load, clear: clearSlots, allowedSurface: allowedSurface, consentGranted: consentGranted };
 
