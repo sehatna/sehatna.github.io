@@ -1553,3 +1553,113 @@ html:not([data-theme="dark"]){--muted:#54687e}
   .ac2-tt b{font-size:13px}
   .ac2-opt{font-size:12.5px}
 }
+
+/* ===== المساعد — نسخة 2026-12-13 (شكل فقط، بدون أي تغيير في المنطق) ===== */
+/* ===== المساعد — نسخة 2026-12-13 (شكل فقط، بدون أي تغيير في المنطق) ===== */
+.chat-wrap{
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  box-shadow:0 10px 30px rgba(11,37,69,.07);
+  overflow:hidden;
+}
+.chat{
+  gap:14px;
+  padding:20px 18px 8px;
+  min-height:340px;
+  max-height:58vh;
+  scroll-behavior:smooth;
+}
+.msg{
+  max-width:min(78%,560px);
+  padding:12px 15px;
+  border-radius:18px;
+  font-size:14.5px;
+  line-height:1.85;
+  box-shadow:0 1px 2px rgba(15,30,51,.04);
+}
+.msg.user{
+  align-self:flex-start;
+  background:linear-gradient(135deg,var(--navy-800),var(--blue-500));
+  color:#fff;
+  border-end-start-radius:6px;
+  box-shadow:0 6px 16px rgba(31,111,178,.22);
+}
+.msg.assistant{
+  align-self:flex-end;
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-end-end-radius:6px;
+}
+.msg .meta{
+  font-size:11.5px;
+  opacity:.6;
+  margin-top:6px;
+  letter-spacing:.2px;
+}
+.sugg{
+  gap:8px;
+  padding:4px 18px 14px;
+  flex-wrap:wrap;
+}
+.sugg button{
+  font-size:13px;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text-2);
+  min-height:38px;
+  transition:border-color .16s ease,color .16s ease,background .16s ease,transform .12s ease;
+}
+.sugg button:hover{border-color:var(--sky-400);color:var(--blue-500);background:var(--sky-100)}
+.sugg button:active{transform:scale(.97)}
+.composer{
+  gap:10px;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--border);
+  background:var(--card);
+  align-items:flex-end;
+}
+.composer textarea{
+  min-height:48px;
+  padding:13px 15px;
+  border-radius:14px;
+  background:var(--card-2);
+  border:1px solid var(--border);
+  font-size:14.5px;
+  line-height:1.6;
+}
+.composer textarea:focus{
+  background:var(--card);
+  border-color:var(--sky-400);
+  box-shadow:0 0 0 4px rgba(90,200,250,.18);
+  outline:none;
+}
+.composer .btn{
+  flex:0 0 auto;
+  min-height:48px;
+  padding-inline:18px;
+  border-radius:14px;
+  white-space:nowrap;
+}
+@media (max-width:600px){
+  .chat-wrap{border-radius:18px}
+  .chat{padding:16px 14px 6px;min-height:52vh;max-height:none}
+  .msg{max-width:88%;font-size:14px;padding:11px 13px}
+  .sugg{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding:2px 14px 12px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .sugg::-webkit-scrollbar{display:none}
+  .sugg button{flex:0 0 auto}
+  .composer{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .composer .btn{padding-inline:14px}
+  .composer .btn span{display:none}
+}
+/* زر البلاغات ما يغطّيش مربع الكتابة في صفحة المساعد */
+body.has-composer .sr-fab{display:none}

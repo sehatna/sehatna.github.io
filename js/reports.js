@@ -282,9 +282,23 @@
     });
   }
 
+  /* صفحة المساعد فيها مربع كتابة تحت: نخفي زر البلاغات عشان ما يغطّيهوش */
+  function syncComposer() {
+    var has = !!document.getElementById('chatInput');
+    document.body.classList.toggle('has-composer', has);
+  }
+
   function boot() {
     if (document.querySelector('.sr-fab')) return;
     build();
+    syncComposer();
+    window.addEventListener('hashchange', function () { setTimeout(syncComposer, 300); });
+    try {
+      var view = document.getElementById('view');
+      if (view && window.MutationObserver) {
+        new MutationObserver(function () { syncComposer(); }).observe(view, { childList: true });
+      }
+    } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
