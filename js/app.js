@@ -536,20 +536,37 @@
 
     // Never leave the page blank: if anything throws before the first render,
     // or the bundle never runs, say so in Arabic instead of showing an empty screen.
-    function showFatal(msg) {
+    function fatalCard(title, msg, showDetail) {
       const view = document.getElementById('view');
       if (!view) return;
       if (view.dataset.rendered === '1') return;
       view.innerHTML = '<div class="card" style="max-width:560px;margin:40px auto;padding:22px;line-height:1.9">' +
-        '<h2 style="margin:0 0 8px;font-size:18px">الموقع مش قادر يشتغل على المتصفح ده</h2>' +
-        '<p style="margin:0 0 10px;font-size:13.5px">جرّب تحديث الصفحة، أو افتح اللينك في Chrome أو متصفح محدّث.</p>' +
-        '<p style="margin:0;font-size:11.5px;opacity:.75;direction:ltr;text-align:left">' + String(msg || '').slice(0, 300) + '</p>' +
-        '<p style="margin:12px 0 0"><button class="btn btn-primary" onclick="location.reload()">تحديث الصفحة</button></p>' +
+        '<h2 style="margin:0 0 8px;font-size:18px">' + title + '</h2>' +
+        '<p style="margin:0 0 14px;font-size:13.5px">' + msg + '</p>' +
+        '<p style="margin:0 0 10px"><button class="btn btn-primary" onclick="location.reload()">تحديث الصفحة</button></p>' +
+        '<p style="margin:0;font-size:13px">أو ابدأ من هنا: ' +
+          '<a href="/blog/">المدونة</a> · <a href="/methodology.html">المنهجية</a> · <a href="/contact.html">تواصل معنا</a></p>' +
+        (showDetail ? '<p style="margin:12px 0 0;font-size:11.5px;opacity:.7;direction:ltr;text-align:left">' + String(msg || '').slice(0, 200) + '</p>' : '') +
         '</div>';
     }
-    window.addEventListener('error', function (e) { showFatal((e && e.message) || 'script error'); });
+
+    /* بطيء مش مكسور: بنطمن الزائر ونكمل تحميل في الخلفية، ومفيش رسالة موت */
+    function showSlow() {
+      fatalCard('الصفحة بتاخد وقت أطول من المعتاد',
+        'النت عندك بطيء شوية. استنى لحظة، أو حدّث الصفحة. ولو حابب تقرا حاجة دلوقتي، المقالات مفتوحة في أي وقت.');
+    }
+
+    function showFatal(msg) {
+      fatalCard('حصلت مشكلة في تحميل الصفحة',
+        'جرّب تحديث الصفحة. لو المشكلة كملت، افتح اللينك في Chrome أو متصفح تاني.', true);
+    }
+    window.addEventListener('error', function (e) {
+      var m = (e && e.message) || 'script error';
+      if (m === 'Script error.' || m === 'script error') return; /* خطأ من سكربت خارجي مش تبع الموقع */
+      showFatal(m);
+    });
     window.addEventListener('unhandledrejection', function (e) { showFatal((e && e.reason && e.reason.message) || e.reason); });
-    setTimeout(function () { if (!document.getElementById('view').dataset.rendered) showFatal('لم يتم التحميل'); }, 6000);
+    setTimeout(function () { if (!document.getElementById('view').dataset.rendered) showSlow(); }, 20000);
 
     boot().catch(function (err) { showFatal(err && err.message); });
   });
