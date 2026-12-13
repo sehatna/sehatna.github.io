@@ -94,7 +94,7 @@
       '<section class="aiw-panel" id="aiwPanel" aria-label="مساعد صحتنا" aria-hidden="true">' +
         '<header class="aiw-head">' +
           '<span class="aiw-avatar"><svg class="aiw-face" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#0B2545"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><path d="M32 12.5c10.6 0 18.6 6.3 18.6 14.6S42.6 41.7 32 41.7c-1.8 0-3.5-.2-5.1-.5L18.4 46l2.1-6.3c-2.9-2.4-4.7-5.7-4.7-9.6 0-8.3 5.6-17.6 16.2-17.6z" fill="#FFFFFF"/><path d="M23 26.6h4.7l2.4-4.7 3.9 9.6 2.2-4.9H41" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>' +
-          '<div class="aiw-titles"><strong>مساعد صحتنا</strong><span class="aiw-status"><i></i>متصل · أجوبة موثقة</span></div>' +
+          '<div class="aiw-titles"><strong>مساعد صحتنا</strong><span class="aiw-status"><i></i>' + STATUS_TXT + '</span></div>' +
           '<button type="button" class="aiw-icon" data-act="min" aria-label="صغّر">–</button>' +
           '<button type="button" class="aiw-icon" data-act="close" aria-label="اقفل">×</button>' +
         '</header>' +
@@ -199,6 +199,10 @@
       '<span class="aiw-item-c">' + esc(CATS[it.cat] || '') + '</span></button>';
   }
 
+  /* السطر اللي تحت الاسم بيوصف الحقيقة الحالية: الذكاء الاصطناعي مقفول ولا شغال */
+  var STATUS_TXT = (window.PHAI_CONFIG && window.PHAI_CONFIG.AI_ENABLED === true)
+    ? 'متصل · بنك أسئلة موثقة + مساعد ذكي'
+    : 'مساعد محلي · بيقرا بياناتك على جهازك';
   var AV_SMALL = '<svg class="aiw-face" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><defs><linearGradient id="aiwBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#0B2545"/></linearGradient><clipPath id="aiwClip"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#aiwClip)"><rect width="64" height="64" fill="url(#aiwBg)"/><path d="M32 12.5c10.6 0 18.6 6.3 18.6 14.6S42.6 41.7 32 41.7c-1.8 0-3.5-.2-5.1-.5L18.4 46l2.1-6.3c-2.9-2.4-4.7-5.7-4.7-9.6 0-8.3 5.6-17.6 16.2-17.6z" fill="#FFFFFF"/><path d="M23 26.6h4.7l2.4-4.7 3.9 9.6 2.2-4.9H41" fill="none" stroke="#0B2545" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
   var AI_LIMIT_MSG = 'وصلت لحد الأسئلة المسموح في الوقت ده. جرّب تاني بعد شوية، وبنك الأسئلة شغال عادي.';
 
