@@ -382,6 +382,8 @@
     if (slug) { root.innerHTML = st.loading ? '<div class="bl-empty">بيتحمّل…</div>' : articleHtml(); }
     else { root.innerHTML = listShell(); }
     wire();
+    /* المساحات الإعلانية بتتولد مع المقال، فبنطلب تحميلها بعد الرسم */
+    try { if (window.Ads && window.Ads.load) window.Ads.load(); } catch (e) {}
   }
 
   function wire() {
