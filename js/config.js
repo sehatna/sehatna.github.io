@@ -23,7 +23,7 @@ window.PHAI_CONFIG = {
   AI_FUNCTION_URL: 'https://ivhgwqfjwsttslbocapz.supabase.co/functions/v1/ai-ask',
 
   /* رقم الإصدار المعروض: بيتغير هنا في مكان واحد بس */
-  APP_VERSION: 'الإصدار ١.٢ · ١١ ديسمبر ٢٠٢٦',
+  APP_VERSION: 'الإصدار ١.٣ · ١٣ ديسمبر ٢٠٢٦',
 
   /* الإسعاف في مصر */
   AMBULANCE: '123'
