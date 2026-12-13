@@ -95,6 +95,14 @@
     close: close,
     set: save
   };
+  /* أي زر عليه data-consent-open بيفتح الإعدادات — بدل onclick المضمّن (CSP) */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('[data-consent-open]') : null;
+    if (!b) return;
+    e.preventDefault();
+    if (window.PhaiConsent && window.PhaiConsent.open) window.PhaiConsent.open();
+  });
 
   /* تسجيل الـservice worker من كل صفحة (مش الصفحة الرئيسية بس)،
      عشان الكاش يشتغل من أول زيارة على أي صفحة */

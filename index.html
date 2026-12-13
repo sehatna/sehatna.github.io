@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy-Report-Only" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ivhgwqfjwsttslbocapz.supabase.co; font-src 'self'; connect-src 'self' https://ivhgwqfjwsttslbocapz.supabase.co https://cloudflareinsights.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B2545">
 <title>صحتنا — خطة أكل وتمرين محسوبة على جسمك ومتابعة يومية</title>
@@ -91,32 +92,11 @@
 .hero-visual{display:none}
 .lp-art{width:100%;max-width:520px;margin:0 auto}
 .lp-art-svg{width:100%;height:auto;display:block;border-radius:20px}</style>
-<link rel="stylesheet" href="/styles.css?v=20261220c" media="print" onload="this.media='all';this.onload=null">
+<link id="fullCss" rel="stylesheet" href="/styles.css?v=20261220c" media="print">
+<script src="/js/cssflip.js?v=20261220c"></script>
 <noscript><link rel="stylesheet" href="/styles.css?v=20261220c"></noscript>
 <link rel="stylesheet" href="/consent.css?v=20261210b">
-<script>
-/* لو نسخة service worker جديدة خدت السيطرة، الصفحة اللي مفتوحة بتكون لسه على السكربتات
-   القديمة. بنعمل reload مرة واحدة بس، ومش بنعمله لو المستخدم بيكتب أو فيه فورم/مودال مفتوح. */
-(function () {
-  try {
-    if (!('serviceWorker' in navigator)) return;
-    var had = !!navigator.serviceWorker.controller;
-    /* أول زيارة خالص: مفيش تسجيل سابق، فمفيش نسخة قديمة نستبدلها */
-    var hadReg = false;
-    try { navigator.serviceWorker.getRegistration().then(function (r) { hadReg = !!r; }).catch(function () {}); } catch (e) {}
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!had && !hadReg) return;
-      try { if (sessionStorage.getItem('phai.sw-reloaded') === '1') return; } catch (e) {}
-      var el = document.activeElement;
-      var tag = el && el.tagName ? el.tagName : '';
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (el && el.isContentEditable)) return;
-      if (document.querySelector('[role="dialog"],[aria-modal="true"],[aria-invalid="true"]')) return;
-      try { sessionStorage.setItem('phai.sw-reloaded', '1'); } catch (e) {}
-      location.reload();
-    });
-  } catch (e) {}
-})();
-</script>
+<script src="/js/sw-reload.js?v=20261220c"></script>
 </head>
 <body>
 <div class="app">
@@ -279,35 +259,7 @@
         <p class="seo-note">معلومات الموقع عامة وتثقيفية ومش بديل عن تشخيص أو استشارة طبية. في حالة طارئة اتصل بالإسعاف على 123.</p>
       </div>
     </section>
-    <script>
-      (function () {
-        var ACC = document.querySelectorAll('.acc');
-        Array.prototype.forEach.call(ACC, function (box) {
-          Array.prototype.forEach.call(box.querySelectorAll('.acc-h'), function (btn) {
-            btn.addEventListener('click', function () {
-              var panel = document.getElementById(btn.getAttribute('aria-controls'));
-              if (!panel) return;
-              var open = btn.getAttribute('aria-expanded') === 'true';
-              if (open) {
-                panel.style.height = panel.scrollHeight + 'px';
-                requestAnimationFrame(function () { panel.style.height = '0px'; panel.style.opacity = '0'; });
-                btn.setAttribute('aria-expanded', 'false');
-              } else {
-                panel.style.height = panel.scrollHeight + 'px';
-                panel.style.opacity = '1';
-                btn.setAttribute('aria-expanded', 'true');
-                var done = function (ev) {
-                  if (ev && ev.propertyName !== 'height') return;
-                  panel.style.height = 'auto';
-                  panel.removeEventListener('transitionend', done);
-                };
-                panel.addEventListener('transitionend', done);
-              }
-            });
-          });
-        });
-      })();
-    </script>
+<script src="/js/acc.js?v=20261220c"></script>
     <footer class="appfoot">
       <div class="appfoot-links">
         <a href="/about.html">مين إحنا</a>
@@ -315,7 +267,7 @@
         <a href="/privacy.html">سياسة الخصوصية</a>
         <a href="/terms.html">شروط الاستخدام</a>
         <a href="/disclaimer.html">إخلاء المسؤولية الطبي</a>
-        <button type="button" class="appfoot-linkbtn" onclick="window.PhaiConsent && window.PhaiConsent.open()">إعدادات الكوكيز</button>
+        <button type="button" class="appfoot-linkbtn" data-consent-open>إعدادات الكوكيز</button>
       </div>
       <p class="appfoot-note">المعلومات في الموقع عامة وتثقيفية، ومش بديل عن تشخيص أو استشارة طبيب. لو عندك أعراض خطيرة اطلب رعاية طبية فورًا.</p><p class="made-in"><span class="made-flag" aria-hidden="true"><svg viewBox="0 0 30 20" width="30" height="20"><rect width="30" height="6.67" y="0" fill="#CE1126"/><rect width="30" height="6.67" y="6.67" fill="#FFFFFF"/><rect width="30" height="6.66" y="13.34" fill="#0B1B2B"/><circle cx="15" cy="10" r="2.1" fill="#C9A227"/></svg></span>اتصنع في مصر <span class="made-en">Made in Egypt</span></p>
     </footer>
@@ -343,41 +295,7 @@
 <script defer src="/js/polish.js?v=20261209n"></script>
 <script defer src="/js/ads.js?v=20261211c"></script>
 <script defer src="/js/seo.js?v=20261218e"></script>
-<script>
-/* سكربتات الأدمن بتتحمّل عند الحاجة بس: على مسار #/admin، أو لحساب مسجّل دخول بعد ما الصفحة تخلص.
-   الزائر العادي مش بينزّل 87 كيلو ولا 3 طلبات. */
-(function () {
-  var FILES = ['/js/admin.js?v=20261218a', '/js/admin-panel.js?v=20261218a', '/js/admin-extra.js?v=20261218a'];
-  var started = false;
-  function isAdminRoute() { return /^#\/admin/.test(location.hash || ''); }
-  function hasSession() { try { return !!JSON.parse(localStorage.getItem('phai.v1.session') || 'null'); } catch (e) { return false; } }
-  function after() {
-    if (isAdminRoute() && window.App && window.App.rerender) window.App.rerender();
-  }
-  function load() {
-    if (started) return;
-    started = true;
-    var i = 0;
-    (function next() {
-      if (i >= FILES.length) { after(); return; }
-      var el = document.createElement('script');
-      el.src = FILES[i++];
-      el.async = false;
-      el.onload = el.onerror = next;
-      document.body.appendChild(el);
-    })();
-  }
-  function boot() {
-    if (isAdminRoute()) { load(); return; }
-    if (!hasSession()) return;
-    if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 2500 });
-    else setTimeout(load, 1200);
-  }
-  window.addEventListener('hashchange', function () { if (isAdminRoute()) load(); });
-  if (document.readyState === 'complete') boot();
-  else window.addEventListener('load', boot);
-})();
-</script>
+<script src="/js/admin-lazy.js?v=20261220c"></script>
 <script src="/js/analytics.js?v=20261216a" defer></script>
 <script defer src="/js/mfa.js?v=20261217c"></script>
 <script defer src="/js/reports.js?v=20261219a"></script>
