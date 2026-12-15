@@ -101,3 +101,6 @@
 
 /* الشبكة ردت فاضي: نخفي المساحة بدل ما تسيب فراغ أبيض */
 .ad-slot.ad-empty{ display:none !important; }
+
+/* المساحة مقفولة من الأول — مفيش فراغ أبيض خالص لحد ما كرييتيف يترسم فعلًا جوه الإطار */
+.ad-slot[data-ad]:not(.has-ad){ display:block; height:0; min-height:0; overflow:hidden; margin:0; padding:0; border:0; background:none; }

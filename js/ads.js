@@ -34,16 +34,9 @@
     } catch (e) { return false; }
   }
 
-  /* سكربت ثابت (نفس النص بالحرف) بيسأل بعد ٤ ثواني: الإعلان اترسم فعلًا ولا الشبكة ردت فاضي؟
-     لو فاضي بنخفي المساحة كلها بدل ما تسيب فراغ أبيض في نص المقال. */
-  var PROBE = '<script>setTimeout(function(){var ok=false,i;' +
-    'var im=document.body.getElementsByTagName("img");' +
-    'for(i=0;i<im.length;i++){if(im[i].naturalWidth>0){ok=true;break;}}' +
-    'if(!ok){var fr=document.body.getElementsByTagName("iframe");' +
-    'for(i=0;i<fr.length;i++){var sc=fr[i].getAttribute("src")||"";if(sc&&sc!=="about:blank"){ok=true;break;}}}' +
-    'if(!ok&&(document.body.innerText||"").replace(/\\s+/g,"").length>3){ok=true;}' +
-    'try{parent.postMessage("phai-ad:"+(ok?"filled":"empty")+":"+(window.name||""),"*");}catch(e){}}' +
-    ',4000);<\/script>';
+  /* سكربت ثابت (نفس النص بالحرف) بيسأل كل ١.٥ ثانية (لحد ٧ مرات): الإعلان اترسم فعلًا ولا الشبكة ردت فاضي؟
+     المساحة مقفولة من الأول، وبتتفتح بس لما ييجي «filled»، ولو الشبكة ردت فاضي بتفضل مقفولة. */
+  var PROBE = '<script>(function(){var n=0,t=setInterval(function(){n++;var ok=false,i;var im=document.body.getElementsByTagName("img");for(i=0;i<im.length;i++){if(im[i].naturalWidth>0){ok=true;break;}}if(!ok){var fr=document.body.getElementsByTagName("iframe");for(i=0;i<fr.length;i++){var sc=fr[i].getAttribute("src")||"";if(sc&&sc!=="about:blank"){ok=true;break;}}}if(!ok&&(document.body.innerText||"").replace(/\\s+/g,"").length>3){ok=true;}if(ok){clearInterval(t);try{parent.postMessage("phai-ad:filled:"+(window.name||""),"*");}catch(e){}}else if(n>=7){clearInterval(t);try{parent.postMessage("phai-ad:empty:"+(window.name||""),"*");}catch(e){}}},1500);})();<\/script>';
 
   function frameDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
@@ -59,7 +52,6 @@
     f.setAttribute('title', 'إعلان');
     f.setAttribute('sandbox', 'allow-scripts allow-popups');
     f.setAttribute('referrerpolicy', 'no-referrer');
-    f.setAttribute('loading', 'lazy');
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     f.srcdoc = frameDoc(code);
@@ -84,7 +76,7 @@
       var mine = units.filter(function (u) { return u.placement === name && u.code; });
       if (!mine.length) return;             /* من غير كود: نسيب المكان فاضي زي ما هو */
       done[name] = true;
-      slot.classList.add('has-ad');
+      /* المساحة بتفضل مقفولة لحد ما الإطار يقول إن كرييتيف اترسم فعلًا */
       mine.forEach(function (u) { inject(slot, u.code); });
     });
   }
@@ -113,8 +105,8 @@
     if (!name) return;
     var slot = document.querySelector('[data-ad="' + name + '"]');
     if (!slot) return;
-    if (parts[1] === 'empty') slot.classList.add('ad-empty');
-    else slot.classList.remove('ad-empty');
+    if (parts[1] === 'filled') { slot.classList.add('has-ad'); slot.classList.remove('ad-empty'); }
+    else { slot.classList.remove('has-ad'); slot.classList.add('ad-empty'); }
   });
 
   window.Ads = { load: load, clear: clearSlots, allowedSurface: allowedSurface, consentGranted: consentGranted };
