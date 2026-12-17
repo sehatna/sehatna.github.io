@@ -8,6 +8,23 @@
 <style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif}</style>
 </head>
 <body>
-<script src="/js/adframe.js?v=1"></script>
+<script>
+/* مستقبل كود الإعلان من الصفحة الأم وكاتبه جوه نفسه.
+   الملف ده بيتحمّل من أصل مختلف (CDN) عشان الإعلان يشتغل من غير ما يقدر يوصل لصفحة الموقع أو بيانات المستخدمين. */
+(function () {
+  'use strict';
+  var done = false;
+  window.addEventListener('message', function (e) {
+    var d = e && e.data;
+    if (done || !d || d.type !== 'phai-ad' || typeof d.code !== 'string') return;
+    done = true;
+    document.open();
+    document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
+      '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif}</style>' +
+      '</head><body>' + d.code + (typeof d.probe === 'string' ? d.probe : '') + '</body></html>');
+    document.close();
+  }, false);
+})();
+</script>
 </body>
 </html>
