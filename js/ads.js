@@ -38,12 +38,6 @@
      المساحة مقفولة من الأول، وبتتفتح بس لما ييجي «filled»، ولو الشبكة ردت فاضي بتفضل مقفولة. */
   var PROBE = '<script>(function(){var n=0,t=setInterval(function(){n++;var ok=false,i;var im=document.body.getElementsByTagName("img");for(i=0;i<im.length;i++){if(im[i].naturalWidth>0){ok=true;break;}}if(!ok){var fr=document.body.getElementsByTagName("iframe");for(i=0;i<fr.length;i++){var sc=fr[i].getAttribute("src")||"";if(sc&&sc!=="about:blank"){ok=true;break;}}}if(!ok&&(document.body.innerText||"").replace(/\\s+/g,"").length>3){ok=true;}if(ok){clearInterval(t);try{parent.postMessage("phai-ad:filled:"+(window.name||""),"*");}catch(e){}}else if(n>=7){clearInterval(t);try{parent.postMessage("phai-ad:empty:"+(window.name||""),"*");}catch(e){}}},1500);})();<\/script>';
 
-  function frameDoc(code) {
-    return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
-      '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif}</style>' +
-      '</head><body>' + String(code || '') + PROBE + '</body></html>';
-  }
-
   /* كل وحدة إعلان بتتحط في إطارها المعزول لوحدها */
   function inject(slot, code) {
     var f = document.createElement('iframe');
@@ -52,7 +46,11 @@
     f.setAttribute('sandbox', 'allow-scripts allow-popups');
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
-    f.srcdoc = frameDoc(code);
+    /* الإطار بيتحمّل من صفحة حقيقية على الموقع عشان يبقى له URL وreferrer */
+    f.src = '/adframe.html?v=1';
+    f.addEventListener('load', function () {
+      try { f.contentWindow.postMessage({ type: 'phai-ad', code: code, probe: PROBE }, '*'); } catch (e) {}
+    });
     slot.appendChild(f);
   }
 
