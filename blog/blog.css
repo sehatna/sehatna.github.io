@@ -110,3 +110,7 @@
 .ad-slot .ad-frame{ display:block; overflow:hidden; max-height:320px; }
 .ad-slot[data-ad="ad-article-bottom"] .ad-frame{ height:250px; }
 .ad-slot.has-ad{ max-height:340px; overflow:hidden; }
+
+/* البانر السفلي بيتغيّر مقاسه حسب الشاشة: 320x50 موبايل و728x90 ديسكتوب */
+.ad-slot[data-ad="ad-article-bottom"]{ min-height:0; }
+.ad-slot[data-ad="ad-article-bottom"] .ad-frame{ width:auto; max-width:100%; height:auto; min-height:0; margin:0 auto; }
