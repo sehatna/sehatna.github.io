@@ -43,8 +43,8 @@
     var f = document.createElement('iframe');
     f.className = 'ad-frame';
     f.setAttribute('title', 'إعلان');
-    f.setAttribute('sandbox', 'allow-scripts allow-popups');
-    f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    f.style.cssText = 'display:block;width:100%;height:280px;max-height:320px;min-height:250px;overflow:hidden;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     /* الإطار بيتحمّل من صفحة حقيقية على الموقع عشان يبقى له URL وreferrer */
     f.src = '/adframe.html?v=1';
