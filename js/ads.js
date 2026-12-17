@@ -40,7 +40,6 @@
 
   function frameDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
-      '<meta name="referrer" content="no-referrer">' +
       '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif}</style>' +
       '</head><body>' + String(code || '') + PROBE + '</body></html>';
   }
@@ -51,7 +50,6 @@
     f.className = 'ad-frame';
     f.setAttribute('title', 'إعلان');
     f.setAttribute('sandbox', 'allow-scripts allow-popups');
-    f.setAttribute('referrerpolicy', 'no-referrer');
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     f.srcdoc = frameDoc(code);
