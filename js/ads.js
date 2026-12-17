@@ -71,6 +71,11 @@
       if (!name || done[name]) return;
       var mine = units.filter(function (u) { return u.placement === name && u.code; });
       if (!mine.length) return;             /* من غير كود: نسيب المكان فاضي زي ما هو */
+      /* اختيار حسب المقاس: الموبايل ياخد وحدة الموبايل والديسكتوب ياخد وحدة الديسكتوب */
+      var wide = window.innerWidth >= 760;
+      var sized = mine.filter(function (u) { return u.unit_type === (wide ? 'banner-desktop' : 'banner-mobile'); });
+      mine = sized.length ? sized : mine.filter(function (u) { return u.unit_type !== 'banner-mobile' && u.unit_type !== 'banner-desktop'; });
+      if (!mine.length) return;
       done[name] = true;
       /* المساحة بتفضل مقفولة لحد ما الإطار يقول إن كرييتيف اترسم فعلًا */
       mine.forEach(function (u) { inject(slot, u.code); });
