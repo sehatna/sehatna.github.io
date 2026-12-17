@@ -2,6 +2,14 @@
 (function () {
   'use strict';
 
+  /* esc() في core.js بس (window.PhaiCore.esc). الملف ده كان بينادي esc من غير ما يعرّفه،
+     فكان بيرمي ReferenceError على أول رسمة دايرية (صفحة التقييم الصحي) حسب ترتيب التحميل. */
+  var esc = (window.PhaiCore && window.PhaiCore.esc) || function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+
   const NS = 'http://www.w3.org/2000/svg';
   function el(name, attrs) {
     const n = document.createElementNS(NS, name);
