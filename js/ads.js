@@ -43,7 +43,7 @@
     var f = document.createElement('iframe');
     f.className = 'ad-frame';
     f.setAttribute('title', 'إعلان');
-    f.setAttribute('sandbox', 'allow-scripts allow-popups');
+    /* من غير sandbox: شبكة الإعلانات مبترفضش التملية جوه إطار معزول */
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     /* الإطار بيتحمّل من صفحة حقيقية على الموقع عشان يبقى له URL وreferrer */
