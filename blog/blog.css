@@ -104,3 +104,9 @@
 
 /* المساحة مقفولة من الأول — مفيش فراغ أبيض خالص لحد ما كرييتيف يترسم فعلًا جوه الإطار */
 .ad-slot[data-ad]:not(.has-ad){ display:block; height:0; min-height:0; overflow:hidden; margin:0; padding:0; border:0; background:none; }
+
+/* قفل مساحة الإعلان: الإطار ارتفاعه ثابت والكرييتيف مقفول جواه */
+.ad-slot{ position:relative; overflow:hidden; }
+.ad-slot .ad-frame{ display:block; overflow:hidden; max-height:320px; }
+.ad-slot[data-ad="ad-article-bottom"] .ad-frame{ height:250px; }
+.ad-slot.has-ad{ max-height:340px; overflow:hidden; }
