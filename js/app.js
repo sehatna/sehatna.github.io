@@ -210,7 +210,7 @@
                 : '<a class="btn btn-primary btn-lg" href="#startForm" data-scroll="startForm">' + icon('spark') + 'ابدأ — كمّل ملفك في دقيقتين</a>') +
               '<a class="btn btn-ghost btn-lg" href="#features" data-scroll="features">شوف إيه اللي جوه</a>' +
             '</div>' +
-            '<p class="lp-note">مفيش كارت بنك. بياناتك بتفضل على جهازك، ولو عملت حساب اختياري بتتزامن مع سيرفر محمي بحسابك.</p>' +
+            '<p class="lp-note">مفيش كارت بنك، ومفيش إعلانات بتتبعك. بياناتك بتفضل على جهازك، ولو عملت حساب اختياري بتتزامن مع سيرفر محمي بحسابك.</p>' +
             '<p class="lp-note">عايز بياناتك تتزامن مع جهاز تاني؟ <a href="#/settings">اعمل حساب من الإعدادات</a> — اختياري بالكامل.</p>' +
           '</div>' +
           '<div class="lp-art">' + heroArt() +

@@ -39,12 +39,13 @@
   var PROBE = '<script>(function(){var n=0,t=setInterval(function(){n++;var ok=false,i;var im=document.body.getElementsByTagName("img");for(i=0;i<im.length;i++){if(im[i].naturalWidth>0){ok=true;break;}}if(!ok){var fr=document.body.getElementsByTagName("iframe");for(i=0;i<fr.length;i++){var sc=fr[i].getAttribute("src")||"";if(sc&&sc!=="about:blank"){ok=true;break;}}}if(!ok&&(document.body.innerText||"").replace(/\\s+/g,"").length>3){ok=true;}if(ok){clearInterval(t);try{parent.postMessage("phai-ad:filled:"+(window.name||""),"*");}catch(e){}}else if(n>=7){clearInterval(t);try{parent.postMessage("phai-ad:empty:"+(window.name||""),"*");}catch(e){}}},1500);})();<\/script>';
 
   /* كل وحدة إعلان بتتحط في إطارها المعزول لوحدها */
-  function inject(slot, code) {
+  function inject(slot, code, height) {
+    var h = height || 280;
     var f = document.createElement('iframe');
     f.className = 'ad-frame';
     f.setAttribute('title', 'إعلان');
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-    f.style.cssText = 'display:block;width:100%;height:280px;max-height:320px;min-height:250px;overflow:hidden;border:0;margin:0;background:transparent';
+    f.style.cssText = 'display:block;width:100%;height:' + h + 'px;max-height:' + h + 'px;overflow:hidden;border:0;margin:0 auto;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     /* الإطار بيتحمّل من صفحة حقيقية على الموقع عشان يبقى له URL وreferrer */
     f.src = '/adframe.html?v=1';
@@ -77,8 +78,10 @@
       mine = sized.length ? sized : mine.filter(function (u) { return u.unit_type !== 'banner-mobile' && u.unit_type !== 'banner-desktop'; });
       if (!mine.length) return;
       done[name] = true;
+      /* ارتفاع الإطار على حسب نوع الوحدة */
+      var hh = { 'native': 280, 'banner-mobile': 50, 'banner-desktop': 90, 'banner': 250 }[mine[0].unit_type] || 280;
       /* المساحة بتفضل مقفولة لحد ما الإطار يقول إن كرييتيف اترسم فعلًا */
-      mine.forEach(function (u) { inject(slot, u.code); });
+      mine.forEach(function (u) { inject(slot, u.code, hh); });
     });
   }
 
