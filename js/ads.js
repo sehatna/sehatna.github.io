@@ -2,8 +2,8 @@
    قواعد صارمة:
    1) مفيش أي إعلان جوه التطبيق (الملف الصحي، المساعد، المتابعة، الحساب، لوحة التحكم).
       المكان الوحيد هو صفحات المقالات العامة في /blog/.
-   2) كود الإعلان بيتشغّل جوه إطار من أصل مختلف (ملف adframe.html مستضاف على CDN) وبـsandbox
-      من غير allow-top-navigation، فمستحيل يوصل لصفحتنا أو localStorage أو الكوكيز أو أي بيانات حساب أو صحة.
+   2) كود الإعلان بيتشغّل جوه إطار معزول (iframe بـsandbox من غير allow-same-origin)،
+      فمستحيل يقرأ localStorage أو الكوكيز أو DOM بتاع الصفحة أو أي بيانات حساب أو صحة.
    3) مفيش أي طلب إعلاني غير لما المستخدم يوافق على «موافق على الكل» من شريط الكوكيز.
    4) مفيش أي كود إعلانات متحط جوه الملف ده: كل الكود جاي من قاعدة البيانات وبيتحط من اللوحة. */
 (function () {
@@ -43,11 +43,11 @@
     var f = document.createElement('iframe');
     f.className = 'ad-frame';
     f.setAttribute('title', 'إعلان');
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+    f.setAttribute('sandbox', 'allow-scripts allow-popups');
     f.style.cssText = 'display:block;width:100%;min-height:250px;border:0;margin:0;background:transparent';
     f.name = 'ad-' + (slot.getAttribute('data-ad') || '');
     /* الإطار بيتحمّل من صفحة حقيقية على الموقع عشان يبقى له URL وreferrer */
-    f.src = 'https://raw.githack.com/sehatna/sehatna.github.io/main/adframe.html?v=1';
+    f.src = '/adframe.html?v=1';
     f.addEventListener('load', function () {
       try { f.contentWindow.postMessage({ type: 'phai-ad', code: code, probe: PROBE }, '*'); } catch (e) {}
     });
