@@ -147,7 +147,8 @@
     tag('meta[property="og:description"]', { property: 'og:description', content: (o.desc || '').slice(0, 300) });
     tag('meta[property="og:type"]', { property: 'og:type', content: o.type || 'website' });
     tag('meta[property="og:url"]', { property: 'og:url', content: o.url });
-    if (o.image) tag('meta[property="og:image"]', { property: 'og:image', content: o.image });
+    if (o.image) tag('meta[property="og:image"]', { property: 'og:image',
+      content: /^https?:/i.test(o.image) ? o.image : 'https://sehatna.github.io' + (o.image.charAt(0) === '/' ? '' : '/') + o.image });
     tag('meta[name="twitter:card"]', { name: 'twitter:card', content: o.image ? 'summary_large_image' : 'summary' });
     var old = document.getElementById('blogJsonLd');
     if (old) old.parentNode.removeChild(old);
